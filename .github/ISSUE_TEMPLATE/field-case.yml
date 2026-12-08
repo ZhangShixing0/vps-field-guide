@@ -1,0 +1,28 @@
+name: 提交一组对照结果
+description: 用一个可复做的对照补充这本手册。
+title: "[案例] "
+body:
+  - type: markdown
+    attributes:
+      value: 用“本地 / VPS / 上游”代称地址即可。请省略订阅、凭据、二维码和完整配置。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 测试条件
+      description: 设备、客户端版本、Wi-Fi 或移动数据、规则或全局模式、预期出口。
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: 改动前后，你实际看到了什么？
+      description: 写出唯一改变的变量、操作步骤和两次结果。若测切换，请写明计时起点和第一个成功的新请求。
+    validations:
+      required: true
+  - type: textarea
+    id: remaining
+    attributes:
+      label: 已确认什么？还有什么没测？
+      description: 可附脱敏的验收表；欢迎记录没有复现的情况。
+    validations:
+      required: true

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+*.pem
+*.key
+*.conf
+*.age
+*.dpapi
+*.log
+*.pcap*
+*.zip
+private/
+captures/
+my-report*
