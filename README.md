@@ -1,10 +1,20 @@
+<div align="center">
+
 # 新机 VPS 自建 VPN 与代理验收手册
 
-给刚买第一台 VPS、用 Windows 或安卓上网的人。从第一次 SSH 登录，到在自己的网络上证明 **网页从哪里出去、备用节点多久能接手、断线后怎么回来**。
+[![从接入到出口：RackNerd 与 QQG 实测笔记。点击阅读新手教程](docs/figures/cover.svg)](docs/beginner-walkthrough.md)
 
-**第一次搭建，请从[新手教程：从买机、搭建到验收](docs/beginner-walkthrough.md)开始。** 准备好服务商面板和一部能切换 Wi-Fi / 移动数据的手机，按步骤搭通第一个节点，再判断是否需要备用或固定出口。
+**从第一次 SSH 登录开始，在自己的网络上验证网页出口、备用节点接手时间和断线后的恢复。**
+
+[新手教程：从买机、搭建到验收](docs/beginner-walkthrough.md) · [两台 VPS 的实录](docs/cases.md) · [一页验收表](templates/acceptance.md)
+
+[![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
+
+</div>
 
 ## 你要解决哪个问题？
+
+第一次买 VPS，先准备好服务商面板和一部能切换 Wi-Fi / 移动数据的手机，搭通第一个节点，再根据实测决定是否加备用或固定出口。[从第一步开始](docs/beginner-walkthrough.md)
 
 | 你现在看到什么 | 先做哪件事 |
 | --- | --- |
@@ -19,9 +29,17 @@
 
 想查原文，可以按问题翻[34 位作者的 45 条 X 帖子](docs/x-reading-list.md)，涵盖新机交接、线路、主备、出口和备份。看到 Ubuntu 教程让你写一个 `99-*.conf` 时，先看看[怎样验证 SSH 真正生效的设置](docs/community-notes.md#ssh)。
 
+## 同一个页面，为什么会显示两个出口
+
+![QQG 修复前的 FlClash 路径：同一浏览器中，国内回显请求命中 DIRECT，看到本地运营商。另一回显请求经过 QQG 和指定上游，看到上游出口。](docs/figures/request-paths.svg)
+
+检测页的每一栏可以发往不同域名。那次在 FlClash 的连接记录里查 `my.ip.cn`，发现它命中了国内直连规则。如果你也看到两个地区，先点开对应域名的一次新连接，看命中的规则和最终节点，再分别查 DNS 和 WebRTC。[当时的规则与修复前后对照](docs/cases.md#browser)
+
 ## 同一台 VPS，为什么一次等了 17 秒
 
-Windows 经同一 Wi-Fi，通过 REALITY 主路和 Trojan 备用访问同一组 HTTPS 站点。我们只在隔离测试客户端上改变主路，服务端继续运行。下表从故障开始，计到**经备用节点发出的第一个新请求成功**。
+Windows 经同一 Wi-Fi，通过 REALITY 主路和 Trojan 备用访问同一组 HTTPS 站点。我们只在隔离测试客户端上改变主路，服务端继续运行。图中从故障开始，计到**经备用节点发出的第一个新请求成功**。表格另列主路恢复后的回切时间。
+
+![QQG 在同一 Wi-Fi 上实测：主路立即断开时，两轮分别用 1.515 秒和 1.546 秒切到备用；TCP 已建立但 TLS 无响应时用了 17.265 秒。](docs/figures/failover-times.svg)
 
 | 测试客户端看到的主路故障 | 切到备用 | 恢复后首次经主路成功 |
 | --- | ---: | ---: |

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+  <title id="title">VPS Field Guide · 从接入到出口</title>
+  <desc id="desc">RackNerd 与 QQG 实测手册封面。等距视角的服务器连接两条线路，书名旁标出从接入到出口的阅读主题。</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#91b7b2" opacity=".27"/>
+    </pattern>
+    <pattern id="vents" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="skewY(21)">
+      <rect width="3" height="4" rx="1" fill="#0c2a31"/>
+    </pattern>
+    <g id="drawer" stroke-linejoin="round">
+      <path d="M0 0 142 53 242 4 100 -48Z" fill="#a8cfc1" stroke="#bcd8c9" stroke-width="2"/>
+      <path d="M0 0 142 53 142 82 0 29Z" fill="#396568" stroke="#a3c3b6" stroke-width="2"/>
+      <path d="M142 53 242 4 242 33 142 82Z" fill="#224c53" stroke="#83a7a0" stroke-width="2"/>
+      <path d="M49 23 123 50 123 65 49 37Z" fill="url(#vents)"/>
+      <path d="M9 9 30 17 30 26 9 18Z" fill="#0a2930" stroke="#9abcb1" stroke-width="1.4"/>
+      <path d="M12 12 23 16" fill="none" stroke="#f7aa62" stroke-width="2.3"/>
+      <path d="M154 55 204 30m-50 33 50-25" fill="none" stroke="#648a85" stroke-width="2.2"/>
+      <circle cx="131" cy="62" r="2.2" fill="#ddf6cb"/>
+    </g>
+  </defs>
+  <rect width="1000" height="430" fill="#102a32"/>
+  <rect x="474" width="526" height="430" fill="url(#grid)"/>
+  <g fill="none" stroke="#799f98" opacity=".26" stroke-width="1.2">
+    <path d="m449 250 333 125 218-107M475 280l304 114 221-109M484 211l298 112 218-107M570 172l316 118M572 334l290-141M665 370l291-142"/>
+    <path d="M882 54v279M627 121v215" stroke-dasharray="4 7"/>
+    <ellipse cx="748" cy="271" rx="223" ry="79" transform="rotate(-9 748 271)" stroke-dasharray="4 9"/>
+  </g>
+  <g font-family="Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+    <path d="M50 49h19m-19 7h12" fill="none" stroke="#f5aa68" stroke-width="3.3"/>
+    <text x="80" y="59" font-size="21" letter-spacing="3.3" font-weight="700" fill="#d1e1d6">VPS FIELD GUIDE</text>
+    <text x="46" y="173" font-size="83" font-weight="700" letter-spacing="-3" fill="#f2f2de">从接入</text>
+    <text x="46" y="266" font-size="83" font-weight="700" letter-spacing="-3" fill="#f2f2de">到出口</text>
+    <path d="M52 306h87" fill="none" stroke="#f5aa68" stroke-width="4"/>
+    <text x="50" y="359" font-size="29" font-weight="600" fill="#d1e1d6">RackNerd / QQG 实测笔记</text>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m939 80-34-13-64 32-2 35-34 16" stroke="#0f242b" stroke-width="13"/>
+    <path d="m939 80-34-13-64 32-2 35-34 16" stroke="#f5aa68" stroke-width="5"/>
+    <circle cx="939" cy="80" r="7" stroke="#f5aa68" stroke-width="3" fill="#102a32"/>
+    <path d="m909 47-30-11-65 32" stroke="#648981" stroke-width="2"/>
+  </g>
+  <g>
+    <use href="#drawer" transform="translate(617 241)"/>
+    <use href="#drawer" transform="translate(617 198)"/>
+    <use href="#drawer" transform="translate(617 155)"/>
+    <path d="m626 154 92-43 129 48-89 43Z" fill="#8fb8ae" stroke="#527b76" stroke-width="1.3"/>
+    <path d="m644 153 72-33 84 31-70 35Z" fill="#a5c7b7" stroke="#587f78"/>
+    <g fill="none" stroke="#648d82" stroke-width="2">
+      <path d="m660 150 45 17 50-24M670 145l45 17 30-14M680 140l45 17 14-7"/>
+    </g>
+    <path d="m778 167 24-12 18 7-24 12Z" fill="#eec397" stroke="#657f72"/>
+    <path d="m788 167 15-7" stroke="#9f704f" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m632 210-51 25-53-20-44 22" stroke="#102a32" stroke-width="12"/>
+    <path d="m632 210-51 25-53-20-44 22" stroke="#95d5c4" stroke-width="5.5"/>
+    <circle cx="484" cy="237" r="7.5" fill="#102a32" stroke="#95d5c4" stroke-width="3"/>
+    <path d="m635 255-69 33-25-10-50 24" stroke="#e9a66a" stroke-width="4.5" stroke-dasharray="9 7"/>
+    <circle cx="491" cy="302" r="6" fill="#102a32" stroke="#e9a66a" stroke-width="3"/>
+    <path d="m794 308 29 11 42-20 37 14 37-19" stroke="#608c86" stroke-width="2.5"/>
+  </g>
+  <path d="M50 397h900" stroke="#688981" stroke-width="1" opacity=".65"/>
+</svg>

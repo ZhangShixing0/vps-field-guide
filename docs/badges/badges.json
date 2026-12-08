@@ -1,0 +1,23 @@
+{
+  "style": "flat-square-v1",
+  "badges": [
+    {
+      "file": "clients.svg",
+      "label": "实测端",
+      "value": "Windows / Android",
+      "label_width": 46,
+      "value_width": 116,
+      "category": "platform",
+      "evidence": "../cases.md"
+    },
+    {
+      "file": "exit-tool.svg",
+      "label": "出口自查工具",
+      "value": "Python 3.9+",
+      "label_width": 78,
+      "value_width": 80,
+      "category": "runtime",
+      "evidence": "../../README.md"
+    }
+  ]
+}

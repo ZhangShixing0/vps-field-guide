@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="20" viewBox="0 0 162 20" role="img" aria-labelledby="title desc">
+<title id="title">实测端: Windows / Android</title>
+<desc id="desc">Project information: 实测端 Windows / Android.</desc>
+<rect width="46" height="20" fill="#555555"/>
+<rect x="46" width="116" height="20" fill="#a86b3a"/>
+<g font-family="Verdana,Arial,'Microsoft YaHei',sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">
+<text x="23.0" y="14">实测端</text>
+<text x="104.0" y="14">Windows / Android</text>
+</g></svg>

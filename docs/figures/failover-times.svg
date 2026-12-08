@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="310" viewBox="0 0 680 310" role="img" aria-labelledby="title desc">
+  <title id="title">QQG 主路故障后，首个备用 HTTPS 请求成功的时间</title>
+  <desc id="desc">零起点、同一比例尺。立即断开两轮分别为 1.515 秒、1.546 秒。TCP 已建立后 TLS 无响应一轮为 17.265 秒。回切时间另见正文表格。</desc>
+  <rect x="1" y="1" width="678" height="308" rx="12" fill="#f8f7ef" stroke="#c6cec4" stroke-width="2"/>
+  <g font-family="Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" fill="#17373c">
+    <text x="27" y="47" font-size="29" font-weight="700">主路故障后，多久切到备用？</text>
+    <text x="28" y="78" font-size="19" fill="#4d6668">QQG · Windows Wi-Fi · 计至首个备用 HTTPS 请求成功</text>
+    <g stroke="#c2ccc2" stroke-width="1" stroke-dasharray="3 4">
+      <path d="M290 101v145m100-145v145m100-145v145m100-145v145"/>
+    </g>
+    <path d="M190 99v148h400" fill="none" stroke="#849991" stroke-width="1.7"/>
+    <g font-size="21">
+      <text x="27" y="131">立即断开（1）</text>
+      <text x="27" y="177">立即断开（2）</text>
+      <text x="27" y="223">TLS 无响应</text>
+    </g>
+    <path d="M190 111h30.3v24H190Zm0 46h30.92v24H190Z" fill="#297965"/>
+    <path d="M190 203h345.3v24H190Z" fill="#a7602f"/>
+    <g font-size="21" font-weight="700" font-family="Consolas,'Courier New',monospace">
+      <text x="231" y="131">1.515 s</text><text x="231" y="177">1.546 s</text>
+      <text x="546" y="223">17.265 s</text>
+    </g>
+    <g font-size="20" fill="#4d6668" text-anchor="middle">
+      <text x="190" y="277">0</text><text x="290" y="277">5</text><text x="390" y="277">10</text><text x="490" y="277">15</text><text x="590" y="277">20 秒</text>
+    </g>
+  </g>
+</svg>
