@@ -13,7 +13,9 @@
 | 想知道两个协议够不够 | [测主备切换和回切，再看它们共用什么](docs/acceptance.md#failover) |
 | 商家标了住宅 IP，检测站却写 Hosting | [分别核对实际出口、登记组织和网络用途](docs/cases.md#isp) |
 
-想核对网上的装机建议，可以读[从七条 X 帖子学到什么](docs/community-notes.md)。里面有一个容易踩的坑：Ubuntu 上配置文件名以 `99-` 开头，也未必能覆盖先读到的 SSH 设置。
+买的是 QQG 9929，网上测速很好，自己的手机却一直超时？有人测的是三地 TCP 延迟，有人测的是 Hysteria 2 连通后的下载速度，我们记下的是手机发起连接时服务端收到的 UDP 包数。三个结果可以同时成立。[社区测评与双机实录对读](docs/community-notes.md#qqg)
+
+想查原文，可以按问题翻[34 位作者的 45 条 X 帖子](docs/x-reading-list.md)，涵盖新机交接、线路、主备、出口和备份。看到 Ubuntu 教程让你写一个 `99-*.conf` 时，先看看[怎样验证 SSH 真正生效的设置](docs/community-notes.md#ssh)。
 
 ## 同一台 VPS，为什么一次等了 17 秒
 
