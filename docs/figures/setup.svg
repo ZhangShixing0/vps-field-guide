@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="356" viewBox="0 0 660 356" role="img" aria-labelledby="title desc">
+  <title id="title">从服务器填到 FlClash</title>
+  <desc id="desc">端口、密码、证书指纹逐项对应。证书私钥由服务器保管。</desc>
+  <rect x="1" y="1" width="658" height="354" rx="12" fill="#f8f7ef" stroke="#c6cec4" stroke-width="2"/>
+  <g font-family="Arial,Microsoft YaHei,PingFang SC,sans-serif" fill="#17373c">
+    <text x="24" y="43" font-size="27" font-weight="bold">从服务器填到 FlClash</text>
+    <text x="26" y="84" fill="#41635f" font-size="22">服务器上的值</text>
+    <text x="364" y="84" fill="#41635f" font-size="22">客户端 YAML 字段</text>
+    <rect x="20" y="100" width="265" height="52" rx="6" fill="#e2ece4"/>
+    <rect x="350" y="100" width="290" height="52" rx="6" fill="#f2e5d2"/>
+    <path d="M298 126h38m-9 -7 9 7-9 7" stroke="#33786a" stroke-width="3" fill="none"/>
+    <text x="34" y="134" font-size="22">公网 TCP 端口</text>
+    <text x="364" y="134" font-size="22">port</text>
+    <rect x="20" y="165" width="265" height="52" rx="6" fill="#e2ece4"/>
+    <rect x="350" y="165" width="290" height="52" rx="6" fill="#f2e5d2"/>
+    <path d="M298 191h38m-9 -7 9 7-9 7" stroke="#33786a" stroke-width="3" fill="none"/>
+    <text x="34" y="199" font-size="22">users[0].password</text>
+    <text x="364" y="199" font-size="22">password</text>
+    <rect x="20" y="230" width="265" height="52" rx="6" fill="#e2ece4"/>
+    <rect x="350" y="230" width="290" height="52" rx="6" fill="#f2e5d2"/>
+    <path d="M298 256h38m-9 -7 9 7-9 7" stroke="#33786a" stroke-width="3" fill="none"/>
+    <text x="34" y="264" font-size="22">证书的 SHA-256</text>
+    <text x="364" y="264" font-size="22">fingerprint</text>
+    <path d="M22 301h616" stroke="#bacac2"/>
+    <text x="23" y="333" font-size="20">server 填公网地址。server.key 是私钥，留在服务器。</text>
+  </g>
+</svg>

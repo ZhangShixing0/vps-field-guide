@@ -3,7 +3,7 @@
   "badges": [
     {
       "file": "clients.svg",
-      "label": "实测端",
+      "label": "Clients",
       "value": "Windows / Android",
       "label_width": 46,
       "value_width": 116,
@@ -12,7 +12,7 @@
     },
     {
       "file": "exit-tool.svg",
-      "label": "出口自查工具",
+      "label": "Exit check",
       "value": "Python 3.9+",
       "label_width": 78,
       "value_width": 80,

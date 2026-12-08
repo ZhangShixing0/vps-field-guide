@@ -2,6 +2,8 @@
 
 # 新机 VPS 自建 VPN 与代理验收手册
 
+**[简体中文](README.md)** · [English](README.en.md)
+
 [![从接入到出口：RackNerd 与 QQG 实测笔记。点击阅读新手教程](docs/figures/cover.svg)](docs/beginner-walkthrough.md)
 
 **从第一次 SSH 登录开始，在自己的网络上验证网页出口、备用节点接手时间和断线后的恢复。**
@@ -14,7 +16,7 @@
 
 ## 你要解决哪个问题？
 
-第一次买 VPS，先准备好服务商面板和一部能切换 Wi-Fi / 移动数据的手机，搭通第一个节点，再根据实测决定是否加备用或固定出口。[从第一步开始](docs/beginner-walkthrough.md)
+这份自建 VPN 教程覆盖 Ubuntu 新机、WireGuard、FlClash 节点搭建和超时排查。第一次买 VPS，先准备好服务商面板和一部能切换 Wi-Fi / 移动数据的手机，搭通第一个节点，再根据实测决定是否加备用或固定出口。[从第一步开始](docs/beginner-walkthrough.md)
 
 | 你现在看到什么 | 先做哪件事 |
 | --- | --- |

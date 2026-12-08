@@ -1,5 +1,7 @@
 # 两台 VPS 的故障记录
 
+**[简体中文](cases.md)** · [English](cases.en.md)
+
 本文保留对照条件、结果和未知项。所有入口和出口都以角色称呼。
 
 <a id="racknerd"></a>

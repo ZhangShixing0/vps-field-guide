@@ -1,5 +1,7 @@
 # 我的 VPS 验收记录
 
+**[简体中文](acceptance.md)** · [English](acceptance.en.md)
+
 - 日期与时区、设备系统、客户端版本：（待填）
 - 网络：□ 家庭 Wi-Fi　□ 移动数据　□ 其他
 - 预期出口：□ VPS　□ 指定上游　□ 按规则分流

@@ -1,5 +1,7 @@
 # 第一台 VPS：从买机、搭建到验收
 
+**[简体中文](beginner-walkthrough.md)** · [English](beginner-walkthrough.en.md)
+
 买完机器，怎样知道它在**你家宽带和你的手机**上都能用？按下面顺序，先保住登录入口，搭通一台设备，再决定要不要加备用。准备一份[空白验收表](../templates/acceptance.md)，每次测试记下设备、网络、时间和结果。
 
 | 你现在到哪了 | 从哪里开始 |
@@ -62,6 +64,8 @@ ssh -p $VpsPort -i $VpsKey -o IdentitiesOnly=yes -o PreferredAuthentications=pub
 | Windows / 安卓用 FlClash，先要一个可验证的网页出口 | 下面的 Trojan + TLS（TCP） | 一台新机即可测试，证书指纹经已验证的 SSH 交给自己的设备。换证时各客户端都要同步更新。 |
 | 想让系统级流量进入 VPN，或访问自己的内网，接入网络支持 UDP | [按固定版本搭 WireGuard](first-vps.md) | 文中有安装、校验、导入和握手检查。选自有内网网段或默认路由前，先确定哪些流量要过隧道。[Ubuntu 默认网关示例](https://ubuntu.com/server/docs/wireguard-vpn-defaultgw/) |
 | 已经有一个能工作的节点 | [直接验收](#verify) | 保留一份原配置，先建立可复测的结果，再决定是否值得加协议、机器或上游。 |
+
+![服务端端口、密码与证书指纹怎样对应到 FlClash，证书私钥留在服务端](figures/setup.svg)
 
 ### 在空白 Ubuntu 24.04 上搭一个 FlClash 能用的 TCP 节点
 
@@ -151,6 +155,8 @@ QQG 上曾出现同一检测页的“国内”与“海外”两栏显示不同�
 
 <a id="diagnose"></a>
 ## 5. Timeout 时，先做哪一个对照
+
+![同一手机换网络后仍超时，按入站、握手、网页出口逐步检查](figures/timeout.svg)
 
 | 现象 | 下一步只做一件事 |
 | --- | --- |
