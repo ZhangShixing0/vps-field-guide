@@ -1,21 +1,21 @@
 <div align="center">
 
-# 新机 VPS 自建 VPN 与代理验收手册
+# VPS 自建 VPN 新手指南
 
 **简体中文** · [English](README.en.md)
 
-跟着在线手册选机、搭建，再用自己的电脑和手机验证连接。
+[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=2.1.1)](https://zhangshixing0.github.io/vps-field-guide/)
 
-**[在线阅读](https://zhangshixing0.github.io/vps-field-guide/)　·　[AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html)**
+手册会一步步教你选服务器、搭建 VPN，再用手机和电脑验证连接。
 
-[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
+[![在线阅读](docs/badges/read.svg)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
-[![从接入到出口，RackNerd 与 QQG 实测笔记。点击打开在线手册](docs/figures/cover.svg)](https://zhangshixing0.github.io/vps-field-guide/)
+[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)　·　[开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html)　·　[故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
 </div>
 
 <details>
-<summary>更多工具与资料（测线、AI 陪跑、验收）</summary>
+<summary>更多工具与资料</summary>
 
 - **登录与测线**　[首次登录](https://zhangshixing0.github.io/vps-field-guide/unbox.html) · [定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [SSH 交接与高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)
 - **AI 陪跑**　[逐步指导](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [让 AI 阅读本项目](AI-START-HERE.md) · [下载 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)

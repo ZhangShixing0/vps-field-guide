@@ -1,21 +1,21 @@
 <div align="center">
 
-# Self-hosted VPN and proxy setup on a VPS
+# Your first self-hosted VPN on a VPS
 
 [简体中文](README.md) · **English**
 
-Choose a server, set it up and test the connection on your own devices.
+[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=2.1.1)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-**[Read online](https://zhangshixing0.github.io/vps-field-guide/en/)　·　[Set up with AI](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)**
+Choose a server, connect your devices and check your VPN at each step.
+
+[![Read online](docs/badges/read.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
 [Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
-
-[![RackNerd and QQG field notes. Open the online guide.](docs/figures/cover.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
 </div>
 
 <details>
-<summary>More tools and guides (testing, AI help and reports)</summary>
+<summary>More tools and guides</summary>
 
 - **Access and testing**　[First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [SSH and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html)
 - **AI assistance**　[Step-by-step help](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [AI instructions](AI-START-HERE.md) · [Download skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
-  <title id="title">VPS Field Guide · From login to exit</title>
+  <title id="title">VPS Field Guide · Build your first VPN</title>
   <desc id="desc">A server and two paths illustrate the RackNerd and QQG field notes.</desc>
   <defs>
     <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
@@ -29,8 +29,8 @@
   <g font-family="Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
     <path d="M50 49h19m-19 7h12" fill="none" stroke="#f5aa68" stroke-width="3.3"/>
     <text x="80" y="59" font-size="21" letter-spacing="3.3" font-weight="700" fill="#d1e1d6">VPS FIELD GUIDE</text>
-    <text x="46" y="173" font-size="78" font-weight="700" letter-spacing="-3" fill="#f2f2de">First login</text>
-    <text x="46" y="266" font-size="78" font-weight="700" letter-spacing="-3" fill="#f2f2de">to exit</text>
+    <text x="46" y="173" font-size="78" font-weight="700" letter-spacing="-3" fill="#f2f2de">Build your</text>
+    <text x="46" y="266" font-size="78" font-weight="700" letter-spacing="-3" fill="#f2f2de">first VPN</text>
     <path d="M52 306h87" fill="none" stroke="#f5aa68" stroke-width="4"/>
     <text x="50" y="359" font-size="29" font-weight="600" fill="#d1e1d6">RackNerd / QQG field notes</text>
   </g>

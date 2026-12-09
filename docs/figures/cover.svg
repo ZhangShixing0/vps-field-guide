@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
-  <title id="title">VPS Field Guide · 从接入到出口</title>
-  <desc id="desc">RackNerd 与 QQG 实测手册封面。等距视角的服务器连接两条线路，书名旁标出从接入到出口的阅读主题。</desc>
+  <title id="title">VPS Field Guide · 从选购 VPS 到搭好 VPN</title>
+  <desc id="desc">RackNerd 与 QQG 实测手册封面。等距视角的服务器连接两条线路，书名旁标出从选购 VPS 到搭建 VPN 的学习路线。</desc>
   <defs>
     <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
       <circle cx="1" cy="1" r="1.1" fill="#91b7b2" opacity=".27"/>
@@ -29,8 +29,8 @@
   <g font-family="Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
     <path d="M50 49h19m-19 7h12" fill="none" stroke="#f5aa68" stroke-width="3.3"/>
     <text x="80" y="59" font-size="21" letter-spacing="3.3" font-weight="700" fill="#d1e1d6">VPS FIELD GUIDE</text>
-    <text x="46" y="173" font-size="83" font-weight="700" letter-spacing="-3" fill="#f2f2de">从接入</text>
-    <text x="46" y="266" font-size="83" font-weight="700" letter-spacing="-3" fill="#f2f2de">到出口</text>
+    <text x="46" y="173" font-size="72" font-weight="700" letter-spacing="-3" fill="#f2f2de">从选购 VPS</text>
+    <text x="46" y="266" font-size="72" font-weight="700" letter-spacing="-3" fill="#f2f2de">到搭好 VPN</text>
     <path d="M52 306h87" fill="none" stroke="#f5aa68" stroke-width="4"/>
     <text x="50" y="359" font-size="29" font-weight="600" fill="#d1e1d6">RackNerd / QQG 实测笔记</text>
   </g>
