@@ -2,6 +2,8 @@
 
 [简体中文](beginner-walkthrough.md) · **[English](beginner-walkthrough.en.md)** · [Home](../README.en.md)
 
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
 Start with one device and a copy of the [test sheet](../templates/acceptance.en.md). Record time, access network, client and outcome for each run. The same profile can behave differently on home Wi-Fi and mobile data.
 
 [Buy](#buy) · [Log in](#access) · [Build](#build) · [Verify](#verify) · [Diagnose](#diagnose) · [Fail over](#backup) · [Recover](#recover)

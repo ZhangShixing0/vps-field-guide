@@ -2,6 +2,8 @@
 
 [简体中文](cases.md) · **[English](cases.en.md)** · [Walkthrough](beginner-walkthrough.en.md)
 
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
 <a id="racknerd"></a>
 ## RackNerd after an address change
 

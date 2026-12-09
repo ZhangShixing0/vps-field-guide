@@ -8,7 +8,7 @@
 
 **Set up a first node, check which exit your browser uses, and measure how long a backup takes to carry a new request.**
 
-[Start here](docs/beginner-walkthrough.en.md) · [Field cases](docs/cases.en.md) · [Test sheet](templates/acceptance.en.md)
+[Start here](docs/beginner-walkthrough.en.md) · [24 questions](docs/faq.en.md) · [Field cases](docs/cases.en.md) · [Test sheet](templates/acceptance.en.md)
 
 [![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
@@ -21,11 +21,13 @@ For a first setup, have your provider console handy and a phone that can switch 
 | Symptom | First check |
 | --- | --- |
 | Fresh Ubuntu VPS | [Test console recovery and choose a tunnel or proxy](docs/first-vps.en.md) |
-| Only Hysteria 2 times out | [Match a phone retry to UDP arrivals on the server](docs/cases.en.md#udp) |
+| Hysteria 2 timeout on Wi-Fi and mobile data | [Match a phone retry to UDP arrivals on the server](docs/hysteria-timeout.en.md) |
 | Phone works, laptop fails | [Hold the profile constant while changing networks](docs/cases.en.md#racknerd) |
-| Global mode still shows a local IP | [Check the active rule, DNS resolvers and WebRTC](docs/cases.en.md#browser) |
-| Will two nodes cover an outage? | [Test failover, recovery and shared dependencies](docs/beginner-walkthrough.en.md#backup) |
+| Global mode still shows a local IP | [Check the active rule, DNS resolvers and WebRTC](docs/global-ip-leak.en.md) |
+| How do I verify VPN failover and failback? | [Test failover, recovery and shared dependencies](docs/failover-test.en.md) |
 | A residential exit is classified as hosting | [Check the observed address, registration and access network separately](docs/cases.en.md#isp) |
+
+The [troubleshooting FAQ](docs/faq.en.md) groups 24 questions by setup, recovery, connectivity, privacy, failover and maintenance. Each section links to a test you can run.
 
 A review of QQG's Los Angeles 9929 service measured TCP latency. Another user compared throughput after both protocols connected. Our phone test counted incoming UDP packets during a failed connection. Each observation answers a different question. [Comparison in Chinese](docs/community-notes.md#qqg)
 

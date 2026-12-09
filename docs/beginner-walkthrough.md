@@ -2,6 +2,8 @@
 
 **[简体中文](beginner-walkthrough.md)** · [English](beginner-walkthrough.en.md)
 
+[常见问题](faq.md) · [Hysteria 2 超时](hysteria-timeout.md) · [网页、DNS 与 WebRTC](global-ip-leak.md) · [主备演练](failover-test.md)
+
 买完机器，怎样知道它在**你家宽带和你的手机**上都能用？按下面顺序，先保住登录入口，搭通一台设备，再决定要不要加备用。准备一份[空白验收表](../templates/acceptance.md)，每次测试记下设备、网络、时间和结果。
 
 | 你现在到哪了 | 从哪里开始 |

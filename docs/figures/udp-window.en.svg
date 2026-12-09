@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="406" viewBox="0 0 660 406" role="img" aria-labelledby="title desc">
+  <title id="title">Trace one UDP attempt</title>
+  <desc id="desc">Match the retry to the public interface, then follow the observed direction.</desc>
+  <rect x="0" y="0" width="660" height="406" rx="10" fill="#f8f7ef"/>
+  <g font-family="Arial,Microsoft YaHei,PingFang SC,sans-serif">
+    <text x="26" y="43" font-size="30" fill="#17373c" font-weight="700" text-anchor="start">Trace one UDP attempt</text>
+    <text x="630" y="41" font-size="18" fill="#086860" font-weight="700" text-anchor="end">01 / 03</text>
+    <rect x="24" y="71" width="204" height="65" rx="10" fill="#d8ede7"/>
+    <rect x="432" y="71" width="204" height="65" rx="10" fill="#d8ede7"/>
+    <text x="126" y="111" font-size="23" fill="#086860" font-weight="700" text-anchor="middle">Phone retry</text>
+    <text x="534" y="111" font-size="22" fill="#086860" font-weight="700" text-anchor="middle">Public interface</text>
+    <path d="M242 112H415l-10 -7m10 7l-10 7" fill="none" stroke="#086860" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="330" y="98" font-size="19" fill="#086860" font-weight="700" text-anchor="middle">UDP</text>
+    <path d="M42 172H618" fill="none" stroke="#c6cec4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="43" cy="200" r="8" fill="#93411d"/>
+    <text x="67" y="208" font-size="23" fill="#93411d" font-weight="700" text-anchor="start">No arrival</text>
+    <text x="226" y="208" font-size="20" fill="#17373c" font-weight="400" text-anchor="start">Check sender, address and path</text>
+    <path d="M42 236H618" fill="none" stroke="#c6cec4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="43" cy="264" r="8" fill="#086860"/>
+    <text x="67" y="272" font-size="23" fill="#086860" font-weight="700" text-anchor="start">Inbound only</text>
+    <text x="226" y="272" font-size="20" fill="#17373c" font-weight="400" text-anchor="start">Check listener, filtering and replies</text>
+    <path d="M42 300H618" fill="none" stroke="#c6cec4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="43" cy="328" r="8" fill="#086860"/>
+    <text x="67" y="336" font-size="23" fill="#086860" font-weight="700" text-anchor="start">Both ways</text>
+    <text x="226" y="336" font-size="20" fill="#17373c" font-weight="400" text-anchor="start">Compare handshake logs at both ends</text>
+    <text x="26" y="382" font-size="19" fill="#93411d" font-weight="400" text-anchor="start">A zero count applies only to this interface, filter and time window.</text>
+  </g>
+</svg>

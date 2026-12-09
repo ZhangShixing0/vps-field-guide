@@ -2,6 +2,8 @@
 
 **[简体中文](cases.md)** · [English](cases.en.md)
 
+[常见问题](faq.md) · [Hysteria 2 超时](hysteria-timeout.md) · [网页、DNS 与 WebRTC](global-ip-leak.md) · [主备演练](failover-test.md)
+
 本文保留对照条件、结果和未知项。所有入口和出口都以角色称呼。
 
 <a id="racknerd"></a>

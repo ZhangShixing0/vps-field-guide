@@ -19,6 +19,17 @@ Copy this sheet for each device and network. Record the date, time zone, OS, cli
 | Decrypted backup in an empty directory | | |
 | Restored configuration contains the last working change | | |
 
+[Failover drill](../docs/failover-test.en.md). Duplicate this block for each trial. Record one time zone, target, allowed interruption, polling gap and observation deadline. Mark missing events unobserved.
+
+| Event | Timestamp | Final node and redacted result |
+| --- | --- | --- |
+| T0 fault applied | | |
+| T1 first new success on backup | | |
+| T2 primary restored | | |
+| T3 first new success on primary | | |
+
+Backup delay = T1 − T0. Return delay = T3 − T2. Record ongoing sessions separately.
+
 | Fault and trial | Probe interval / timeout | First success on backup | First success after return | How the node was verified |
 | --- | --- | --- | --- | --- |
 | Immediate disconnect | | | | |

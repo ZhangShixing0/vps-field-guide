@@ -2,6 +2,8 @@
 
 [简体中文](acceptance.md) · **[English](acceptance.en.md)** · [Blank test sheet](../templates/acceptance.en.md)
 
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
 Write down the expected path first. A local exit may be intentional for a split rule. The same observation would fail a requirement to use a fixed upstream for every test destination.
 
 ## Trace a fresh request

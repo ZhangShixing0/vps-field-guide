@@ -2,6 +2,8 @@
 
 **[简体中文](acceptance.md)** · [English](acceptance.en.md)
 
+[常见问题](faq.md) · [Hysteria 2 超时](hysteria-timeout.md) · [网页、DNS 与 WebRTC](global-ip-leak.md) · [主备演练](failover-test.md)
+
 开始前写下预期。有的配置让国内网站直连、其他流量走代理；有的配置要求所有测试站点都经 VPS 或指定上游。这两种设置对同一张检测截图会给出不同结论。
 
 ## 从本机到网站，一段一段看

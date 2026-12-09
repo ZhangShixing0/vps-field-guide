@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="390" viewBox="0 0 660 390" role="img" aria-labelledby="title desc">
+  <title id="title">一次故障，分两段计时</title>
+  <desc id="desc">主路恢复后才开始计算回切。</desc>
+  <rect x="0" y="0" width="660" height="390" rx="10" fill="#f8f7ef"/>
+  <g font-family="Arial,Microsoft YaHei,PingFang SC,sans-serif">
+    <text x="26" y="43" font-size="30" fill="#17373c" font-weight="700" text-anchor="start">一次故障，分两段计时</text>
+    <text x="630" y="41" font-size="18" fill="#086860" font-weight="700" text-anchor="end">03 / 03</text>
+    <text x="26" y="97" font-size="24" fill="#93411d" font-weight="700" text-anchor="start">切到备用</text>
+    <text x="629" y="97" font-size="23" fill="#93411d" font-weight="700" text-anchor="end">T1 − T0</text>
+    <path d="M48 133H610l-11 -8m11 8l-11 8" fill="none" stroke="#93411d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48" cy="133" r="8" fill="#93411d"/>
+    <text x="27" y="172" font-size="22" fill="#17373c" font-weight="400" text-anchor="start">T0   故障开始</text>
+    <text x="629" y="172" font-size="22" fill="#17373c" font-weight="400" text-anchor="end">T1   首次经备用成功</text>
+    <text x="26" y="230" font-size="24" fill="#086860" font-weight="700" text-anchor="start">回到主路</text>
+    <text x="629" y="230" font-size="23" fill="#086860" font-weight="700" text-anchor="end">T3 − T2</text>
+    <path d="M48 266H610l-11 -8m11 8l-11 8" fill="none" stroke="#086860" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48" cy="266" r="8" fill="#086860"/>
+    <text x="27" y="305" font-size="22" fill="#17373c" font-weight="400" text-anchor="start">T2   恢复主路</text>
+    <text x="629" y="305" font-size="22" fill="#17373c" font-weight="400" text-anchor="end">T3   首次经主路成功</text>
+    <text x="26" y="361" font-size="20" fill="#086860" font-weight="400" text-anchor="start">用新请求计时。在连接记录里核对实际承载它的节点。</text>
+  </g>
+</svg>

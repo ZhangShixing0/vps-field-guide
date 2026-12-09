@@ -8,7 +8,7 @@
 
 **从第一次 SSH 登录开始，在自己的网络上验证网页出口、备用节点接手时间和断线后的恢复。**
 
-[新手教程：从买机、搭建到验收](docs/beginner-walkthrough.md) · [两台 VPS 的实录](docs/cases.md) · [一页验收表](templates/acceptance.md)
+[新手教程：从买机、搭建到验收](docs/beginner-walkthrough.md) · [常见问题 24 问](docs/faq.md) · [两台 VPS 的实录](docs/cases.md) · [一页验收表](templates/acceptance.md)
 
 [![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
@@ -21,11 +21,13 @@
 | 你现在看到什么 | 先做哪件事 |
 | --- | --- |
 | 刚拿到新机，还没装服务 | [确认控制台能找回机器，再搭第一个节点](docs/first-vps.md) |
-| Hysteria 2 一直 Timeout，另一个节点能用 | [用同一部手机切 Wi-Fi 和移动数据，对齐服务端收包时间](docs/cases.md#udp) |
+| Hysteria 2 一直 Timeout，另一个节点能用 | [用同一部手机切 Wi-Fi 和移动数据，对齐服务端收包时间](docs/hysteria-timeout.md) |
 | 面板全绿，手机能用，电脑打不开 | [用同一条订阅区分设备、入口和出口](docs/cases.md#racknerd) |
-| 点了全局，网页还能看到本地运营商 | [逐项验证网页、DNS 和浏览器 WebRTC](docs/cases.md#browser) |
-| 想知道两个协议够不够 | [测主备切换和回切，再看它们共用什么](docs/acceptance.md#failover) |
+| FlClash 全局仍显示本地 IP，怀疑 DNS 泄露 | [逐项验证网页、DNS 和浏览器 WebRTC](docs/global-ip-leak.md) |
+| 怎样实测 VPN 主备切换和回切？ | [测主备切换和回切，再看它们共用什么](docs/failover-test.md) |
 | 商家标了住宅 IP，检测站却写 Hosting | [分别核对实际出口、登记组织和网络用途](docs/cases.md#isp) |
+
+[按症状查 24 个常见问题](docs/faq.md)。从买机、登录恢复、连接超时、出口隐私、主备性能到日常维护，每类都能找到可复测的步骤。
 
 买的是 QQG 9929，网上测速很好，自己的手机却一直超时？有人测的是三地 TCP 延迟，有人测的是 Hysteria 2 连通后的下载速度，我们记下的是手机发起连接时服务端收到的 UDP 包数。三个结果可以同时成立。[社区测评与双机实录对读](docs/community-notes.md#qqg)
 

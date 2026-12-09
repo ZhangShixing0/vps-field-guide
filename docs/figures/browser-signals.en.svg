@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="418" viewBox="0 0 660 418" role="img" aria-labelledby="title desc">
+  <title id="title">Three views of one browser</title>
+  <desc id="desc">Read the source of each signal separately.</desc>
+  <rect x="0" y="0" width="660" height="418" rx="10" fill="#f8f7ef"/>
+  <g font-family="Arial,Microsoft YaHei,PingFang SC,sans-serif">
+    <text x="26" y="43" font-size="30" fill="#17373c" font-weight="700" text-anchor="start">Three views of one browser</text>
+    <text x="630" y="41" font-size="18" fill="#086860" font-weight="700" text-anchor="end">02 / 03</text>
+    <path d="M54 112V334" fill="none" stroke="#60958c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="54" cy="112" r="8" fill="#086860"/>
+    <text x="79" y="120" font-size="23" fill="#086860" font-weight="700" text-anchor="start">HTTPS</text>
+    <rect x="190" y="69" width="447" height="94" rx="10" fill="#e1ede7"/>
+    <text x="207" y="108" font-size="20" fill="#17373c" font-weight="700" text-anchor="start">Source seen by each website</text>
+    <text x="207" y="139" font-size="19" fill="#17373c" font-weight="400" text-anchor="start">Trace the matched rule and final node.</text>
+    <circle cx="54" cy="223" r="8" fill="#086860"/>
+    <text x="79" y="231" font-size="23" fill="#086860" font-weight="700" text-anchor="start">DNS</text>
+    <rect x="190" y="180" width="447" height="94" rx="10" fill="#e1ede7"/>
+    <text x="207" y="219" font-size="20" fill="#17373c" font-weight="700" text-anchor="start">Recursive resolvers seen by the authority</text>
+    <text x="207" y="250" font-size="19" fill="#17373c" font-weight="400" text-anchor="start">Repeat with fresh random names.</text>
+    <circle cx="54" cy="334" r="8" fill="#086860"/>
+    <text x="79" y="342" font-size="23" fill="#086860" font-weight="700" text-anchor="start">WebRTC</text>
+    <rect x="190" y="291" width="447" height="94" rx="10" fill="#e1ede7"/>
+    <text x="207" y="330" font-size="20" fill="#17373c" font-weight="700" text-anchor="start">Public ICE candidates visible to the page</text>
+    <text x="207" y="361" font-size="19" fill="#17373c" font-weight="400" text-anchor="start">Record local names and relays separately.</text>
+  </g>
+</svg>

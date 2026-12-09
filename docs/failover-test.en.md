@@ -1,0 +1,78 @@
+# How to test VPN failover and failback
+
+[简体中文](failover-test.md) · **[English](failover-test.en.md)**
+
+[Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+**Can a new request succeed through the backup after a fault? Does a new request return to the primary after recovery?** Both nodes may share an upstream and report the same public IP throughout. Check the final node in the client connection log.
+
+![Time to first backup success and time from restoration to first primary success have different starting points](figures/two-clocks.en.svg)
+
+## Decide which failure you need to survive
+
+On QQG, REALITY and Trojan share a host. They can cover some single-entry failures. A shared IP, facility, client or upstream can still take both down. Two successful manual tests cannot estimate the probability of joint failure. For host outages, add an independent entry and check whether it still depends on the same exit.
+
+Mihomo [fallback](https://wiki.metacubex.one/en/config/proxy-groups/fallback/) follows priority order. [url-test](https://wiki.metacubex.one/en/config/proxy-groups/url-test/) optimizes for latency. A manual parent must actually select the automatic group. Merge this item into the existing list in a **test copy**, replace both names and avoid duplicate top-level keys. Verify both nodes can reach the probe URL or use a lightweight target you trust.
+
+```yaml
+proxy-groups:
+  - name: Lab-Auto
+    type: fallback
+    proxies: [Primary, Backup]
+    url: https://www.gstatic.com/generate_204
+    interval: 30
+    timeout: 5000
+    lazy: false
+```
+
+Interval is in seconds and timeout in milliseconds. Periodic checks use data and battery. These practice settings do not reproduce the historical timings below. If using subscription providers, check their health checks separately. See [group parameters](https://wiki.metacubex.one/en/config/proxy-groups/).
+
+## Run a drill away from your working connection
+
+1. **Keep recovery access.** Use a spare device or isolated instance with a free loopback-only mixed port. Leave the working profile, SSH and server alone. Set your own time limits before starting.
+2. **Establish controls.** Select each node manually and visit two sites twice. Route test traffic to Lab-Auto and verify new connections use Primary. Record versions, network, probe URL and time. Fix any single-node failure first.
+3. **Trigger a clear failure.** Reject the primary connection only on the isolated test path, for example with a temporary rule scoped to that instance and endpoint. Record T0 when it takes effect. If you can only change the primary port to a known closed one and reload the copy, label that a cold selection test. Reloading can reset health state.
+4. **Keep making fresh requests.** Record T1 when the first request through Backup finishes with the expected body. Restore the primary at T2. Record T3 when the first new request through Primary succeeds again. Report an observation deadline if recovery never occurs.
+5. **Try silence separately.** If available, use an isolated test relay that accepts TCP and stays silent during TLS. Immediate rejection, dropping connection attempts and silence after TCP establishment exercise different failures. Mark skipped trials untested. Aim for three trials per scenario and test an ongoing download or call separately.
+6. **Clean up.** Undo temporary rules, close the test instance, restore the original profile, selection and ports, then check the exit. Keep your only management path available throughout.
+
+## A reversible TCP drill using a second SSH window
+
+This optional exercise simulates refusal locally. It changes the primary path, so report it separately from real WAN failures and our earlier QQG measurements. Use it only if your existing SSH account permits forwarding and the primary TCP service accepts connections on the server loopback. Skip it if either condition fails. Keep the management session open.
+
+1. In a separate terminal run the command below. Replace my-vps with your verified SSH alias, 443 with the server listener and 18443 with an unused local port. Keep that window open. A successful bind alone cannot verify the remote listener.
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18443:127.0.0.1:443 my-vps
+```
+
+2. In the isolated profile only, point Primary to `127.0.0.1:18443`. Preserve the original explicit TLS server name, verification, keys and any required Host header. Leave Backup unchanged. Ensure SSH itself runs outside the test proxy. If the client disallows loopback targets or validation fails, stop here.
+3. Verify each node, select Lab-Auto and confirm Primary carries new requests. Press Ctrl+C in the **forwarding window only**. Record T0 when the listener closes and T1 on backup success. Restart the same command, record T2 when the listener returns, then wait for T3. Leave the client running throughout.
+4. Close the forward, discard the test copy and verify normal traffic. This drill covers TCP only. It cannot reproduce a silent TLS peer or UDP loss.
+
+## Observe a fresh request
+
+In Windows PowerShell repeat these lines with your test mixed port in place of 17890. Each curl process makes a fresh connection. Record completion time, exit code, HTTP status, body and the matching final node. Include failures. Keep raw addresses private.
+
+```powershell
+curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 8 -sS -f -w "\nHTTP %{http_code}\n" https://api.ipify.org/
+"exit=$LASTEXITCODE finished=$([DateTimeOffset]::UtcNow.ToString('o'))"
+```
+
+The bypass list contains only a reserved example domain so an inherited NO_PROXY cannot exclude this target. Record sampling gaps and deadlines. Manual polling limits timing precision.
+
+## Why one QQG trial took 17 seconds
+
+| Windows on the same Wi-Fi | Backup T1 − T0 | Return T3 − T2 |
+| --- | ---: | ---: |
+| Immediate disconnect, first trial | 1.515 s | 12.469 s |
+| Immediate disconnect, second trial | 1.546 s | 12.329 s |
+| TCP established, TLS silent | 17.265 s | 10.140 s |
+
+Waiting for a timeout can take much longer than receiving an immediate error. Three trials cannot establish an upper bound. A [community report](https://github.com/MetaCubeX/mihomo/issues/2223) describes a stale page after selection changed. Record old sessions, new requests and return separately. If probes pass but the app fails, compare the actual destination. If return stalls, check manual overrides, order, health and fresh connections before tuning intervals.
+
+**Pass criteria.** Both transitions meet your chosen limits with the expected body, final node and exit. Manual success on both Android nodes establishes individual reachability only. Run a separate automatic drill there. Put T0 through T3, fault type, polling gaps, old-session impact and omissions on the test sheet.
+
+---
+
+[Hysteria 2 timeout: where did the connection stop?](hysteria-timeout.en.md) · [Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
