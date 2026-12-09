@@ -2,27 +2,31 @@
 
 # Self-hosted VPN and proxy setup on a VPS
 
-[简体中文](README.md) · **[English](README.en.md)**
+[简体中文](README.md) · **English**
 
-**[Read online](https://zhangshixing0.github.io/vps-field-guide/en/) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [SSH and peak-hour drills](https://zhangshixing0.github.io/vps-field-guide/en/field.html)**
+Choose a server, set it up and test the connection on your own devices.
 
-**2.1** [Buying your first VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · 　[Plan my setup](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Schedule peak tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [AI skill](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Generate a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+**[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)**
 
-[Start with an AI assistant](AI-START-HERE.md) · [Download the standalone skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
-
-[![VPS Field Guide. Open the walkthrough from first login to verified exit.](docs/figures/cover.en.svg)](docs/beginner-walkthrough.en.md)
-
-**Set up a first node, check which exit your browser uses, and measure how long a backup takes to carry a new request.**
-
-[Start here](docs/beginner-walkthrough.en.md) · [24 questions](docs/faq.en.md) · [Field cases](docs/cases.en.md) · [Test sheet](templates/acceptance.en.md)
-
-[![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
+[![RackNerd and QQG field notes. Open the online guide.](docs/figures/cover.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
 </div>
 
-## Which problem are you trying to solve?
+<details>
+<summary>More tools and guides (testing, AI help and reports)</summary>
 
-For a first setup, have your provider console handy and a phone that can switch between Wi-Fi and mobile data. The [walkthrough](docs/beginner-walkthrough.en.md) covers buying a VPS, securing SSH, setting up a client and deciding whether a second node or upstream is worth maintaining.
+- **Access and testing**　[First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [SSH and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html)
+- **AI assistance**　[Step-by-step help](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [AI instructions](AI-START-HERE.md) · [Download skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
+- **Verification**　[Build a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html) · [Test sheet](templates/acceptance.en.md)
+- **Further reading**　[24 questions](docs/faq.en.md) · [Field cases](docs/cases.en.md)
+
+[![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
+
+</details>
+
+## Common problems
+
+Prefer reading on GitHub? Follow the [full walkthrough](docs/beginner-walkthrough.en.md) for Ubuntu, WireGuard, FlClash and failover checks.
 
 | Symptom | First check |
 | --- | --- |

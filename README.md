@@ -2,27 +2,31 @@
 
 # 新机 VPS 自建 VPN 与代理验收手册
 
-**[简体中文](README.md)** · [English](README.en.md)
+**简体中文** · [English](README.en.md)
 
-**[在线阅读](https://zhangshixing0.github.io/vps-field-guide/) · [按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html) · [SSH 交接与晚高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)**
+跟着在线手册选机、搭建，再用自己的电脑和手机验证连接。
 
-**2.1** [第一次买 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [第一次登录](https://zhangshixing0.github.io/vps-field-guide/unbox.html) · 　[选择搭建路线](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [定时测下午与晚高峰](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [AI 部署 Skill](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [生成验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)
+**[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)**
 
-[让 AI 直接阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
-
-[![从接入到出口：RackNerd 与 QQG 实测笔记。点击阅读新手教程](docs/figures/cover.svg)](docs/beginner-walkthrough.md)
-
-**从第一次 SSH 登录开始，在自己的网络上验证网页出口、备用节点接手时间和断线后的恢复。**
-
-[新手教程：从买机、搭建到验收](docs/beginner-walkthrough.md) · [常见问题 24 问](docs/faq.md) · [两台 VPS 的实录](docs/cases.md) · [一页验收表](templates/acceptance.md)
-
-[![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
+[![从接入到出口，RackNerd 与 QQG 实测笔记。点击打开在线手册](docs/figures/cover.svg)](https://zhangshixing0.github.io/vps-field-guide/)
 
 </div>
 
-## 你要解决哪个问题？
+<details>
+<summary>更多工具与资料（测线、AI 陪跑、验收）</summary>
 
-这份自建 VPN 教程覆盖 Ubuntu 新机、WireGuard、FlClash 节点搭建和超时排查。第一次买 VPS，先准备好服务商面板和一部能切换 Wi-Fi / 移动数据的手机，搭通第一个节点，再根据实测决定是否加备用或固定出口。[从第一步开始](docs/beginner-walkthrough.md)
+- **登录与测线**　[首次登录](https://zhangshixing0.github.io/vps-field-guide/unbox.html) · [定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [SSH 交接与高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)
+- **AI 陪跑**　[逐步指导](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [让 AI 阅读本项目](AI-START-HERE.md) · [下载 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
+- **验收**　[生成验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html) · [一页验收表](templates/acceptance.md)
+- **延伸阅读**　[常见问题 24 问](docs/faq.md) · [双机实录](docs/cases.md)
+
+[![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
+
+</details>
+
+## 常见问题速查
+
+想从头跟着做，可以在 GitHub 阅读[完整图文教程](docs/beginner-walkthrough.md)，涵盖 Ubuntu 新机、WireGuard、FlClash 和主备验收。
 
 | 你现在看到什么 | 先做哪件事 |
 | --- | --- |
