@@ -6,7 +6,9 @@
 
 Choose a server, set it up and test the connection on your own devices.
 
-**[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)**
+**[Read online](https://zhangshixing0.github.io/vps-field-guide/en/)　·　[Set up with AI](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)**
+
+[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 
 [![RackNerd and QQG field notes. Open the online guide.](docs/figures/cover.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/)
 

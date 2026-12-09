@@ -6,7 +6,9 @@
 
 跟着在线手册选机、搭建，再用自己的电脑和手机验证连接。
 
-**[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)**
+**[在线阅读](https://zhangshixing0.github.io/vps-field-guide/)　·　[AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html)**
+
+[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
 [![从接入到出口，RackNerd 与 QQG 实测笔记。点击打开在线手册](docs/figures/cover.svg)](https://zhangshixing0.github.io/vps-field-guide/)
 
