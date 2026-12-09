@@ -1,546 +1,837 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { fields, defaults, route, states } from '../../route.mjs'
+import { fields, states } from '../../route.mjs'
 import {
-  clean,
-  cleanServer,
-  serverText,
-  rows,
-  findings,
-  headings,
-  exitText,
-  verdict,
-  evidenceText,
-  manualText,
-} from '../../evidence.mjs'
-import { origin, base, repo } from '../../catalog.mjs'
-defineProps({ mode: String })
-const { lang } = useData(),
+  fresh,
+  journey,
+  restore,
+  transfer,
+  archive,
+  purchase,
+  measurement,
+  metrics,
+  labels,
+  validHours,
+  band,
+  modes,
+  audit,
+} from '../../journey.mjs'
+import { cleanServer, serverText, rows, headings, exitText, findings } from '../../evidence.mjs'
+import { detail, report, handoff, link } from '../../coach.mjs'
+import Shopping from './Shopping.vue'
+import Probe from './Probe.vue'
+const props = defineProps({ mode: String }),
+  { lang } = useData(),
   en = computed(() => lang.value === 'en'),
   t = (a, b) => (en.value ? b : a)
-const local = (id) =>
-  t('', 'en/') + id.split('#')[0] + '.html' + (id.includes('#') ? '#' + id.split('#')[1] : '')
-const url = (id) => withBase('/' + local(id)),
-  absolute = (id) => origin + base + local(id)
-const key = 'vfg.2',
-  a = reactive({ ...defaults }),
-  done = ref([]),
-  status = ref({}),
-  data = ref(null),
-  server = ref(null),
+const url = (id) => withBase('/' + link(id, en.value))
+const key = 'vfg.21',
+  files = ref([fresh(props.mode === 'buy' ? 'buy' : 'host')]),
+  idx = ref(0),
   ready = ref(false),
-  saved = ref(true),
-  message = ref(''),
-  stage = ref(0),
+  notice = ref(''),
+  fallback = ref(''),
+  legacy = ref(false),
+  editing = ref(false),
   focus = ref(null),
-  fallback = ref('')
-const active = computed(() => fields.filter(([k]) => k !== 'exit' || a.goal !== 'lan'))
-const plan = computed(() => route(a, en.value)),
-  result = computed(() =>
-    server.value?.ssh === 'error'
-      ? t('SSH 配置检查失败，先排查再变更', 'SSH validation failed. Investigate before changes')
-      : verdict(plan.value, status.value, data.value, en.value),
-  )
-const answers = computed(() =>
-  active.value
-    .map(([k, x, y, opts]) => '- ' + t(x, y) + ' · ' + opts.find((o) => o[0] === a[k])[en.value ? 2 : 1])
-    .join('\n'),
-)
-const list = computed(() =>
-  plan.value.steps
-    .map((s, i) => i + 1 + '. [' + s.title + '](' + absolute(s.page) + ') ' + s.body)
-    .join('\n'),
-)
-const report = () =>
-  [
-    '# VPS Field Guide 2.0 · ' + result.value,
-    new Date().toISOString(),
-    plan.value.title,
-    answers.value,
-    '## ' + t('自动观测', 'Imported observations'),
-    evidenceText(data.value, en.value),
-    serverText(server.value, en.value),
-    '## ' + t('用户自报', 'User observations'),
-    manualText(plan.value, status.value, en.value),
-    '## ' + t('复测路线', 'Retest plan'),
-    list.value,
-  ].join('\n\n')
-const prompt = computed(() =>
-  [
-    t(
-      '请用中文指导我。先读取以下 Skill 和对应教程。无法读取请明确告知。检查已知条件，只问缺失信息。先只读检查，按授权逐步操作。不要索取密码、私钥或完整配置。修改前说明风险、备份和恢复方式，验证新登录后再收紧 SSH。将实测、用户自报和未测分开，最后交付脱敏报告。',
-      'Guide me in English. Read the linked skill and relevant chapters. Say if unavailable. Ask only for missing facts. Inspect read-only first. Work within authorization. Never request secrets. Explain risk, backup and recovery before changes. Verify fresh access before tightening SSH. Deliver a redacted report separating observations, user claims and unknowns.',
-    ),
-    repo,
-    'https://raw.githubusercontent.com/ZhangShixing0/vps-field-guide/main/skills/deploy-personal-vps/SKILL.md',
-    answers.value,
-    plan.value.title,
-    list.value,
-    manualText(plan.value, status.value, en.value),
-    evidenceText(data.value, en.value),
-    serverText(server.value, en.value),
-  ].join('\n\n'),
-)
+  storage = ref(true)
+const p = computed(() => files.value[idx.value]),
+  buy = computed(() => p.value.kind === 'buy'),
+  q = computed(() => journey(p.value, en.value)),
+  s = computed(() => q.value.steps[p.value.cursor]),
+  u = computed(() => detail(s.value, en.value)),
+  v = computed(() => audit(p.value, en.value)),
+  d = computed(() => p.value.data)
+const title = (x, i) =>
+  (x.kind === 'buy' ? t('选购', 'Shopping') : t('实机', 'Server')) +
+  ' ' +
+  (i + 1) +
+  (x.name ? ' · ' + x.name : '')
+const tabs = [
+  ['buy', '选购', 'Buy'],
+  ['plan', '跟着做', 'Steps'],
+  ['measure', '测线', 'Probe'],
+  ['assistant', '问 AI', 'Ask AI'],
+  ['report', '验收', 'Report'],
+]
+const expected = computed(() => p.value.transport.toUpperCase() + ' ' + p.value.port)
+const ids = computed(() => d.value?.runs[0]?.rows.map((r) => r.target) || [])
+const issueNames = computed(() => ({
+  fail: t('失败', 'Fail'),
+  conflict: t('冲突', 'Conflict'),
+  open: t('未完成', 'Open'),
+  review: t('待复核', 'Review'),
+}))
+function save() {
+  if (!ready.value) return
+  try {
+    localStorage.setItem(key, JSON.stringify({ files: files.value, idx: idx.value }))
+    storage.value = true
+  } catch {
+    storage.value = false
+  }
+}
 onMounted(() => {
   try {
-    const old = JSON.parse(localStorage.getItem(key) || '{}')
-    for (const [k, , , opts] of fields) if (opts.some((o) => o[0] === old.a?.[k])) a[k] = old.a[k]
-    if (old.server) server.value = cleanServer(old.server)
-    if (old.data) data.value = clean(old.data)
-    done.value = plan.value.steps.map((_, i) => i).filter((i) => old.done?.includes(i))
-    for (const c of plan.value.checks)
-      if (states.some((s) => s[0] === old.status?.[c.id] && (c.optional || s[0] !== 'na')))
-        status.value[c.id] = old.status[c.id]
-    if (old.planned) stage.value = 2
-  } catch {
-    saved.value = false
-  }
-  ready.value = true
-})
-const planned = ref(false)
-watch(
-  [a, done, status, data, server, stage, ready],
-  () => {
-    if (!ready.value) return
-    planned.value = stage.value === 2
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          a,
-          done: done.value,
-          status: status.value,
-          data: data.value,
-          server: server.value,
-          planned: planned.value,
-        }),
-      )
-    } catch {
-      saved.value = false
+    legacy.value = !!localStorage.getItem('vfg.2')
+    const old = JSON.parse(localStorage.getItem(key) || 'null')
+    if (old?.files?.length) {
+      files.value = old.files.map((project) => restore({ schema: 'vfg-project-21', project }))
+      idx.value = files.value[old.idx] ? old.idx : 0
     }
-  },
-  { deep: true },
-)
-function change() {
-  done.value = []
-  status.value = {}
-  message.value = ''
+    if (props.mode === 'buy' && !buy.value) {
+      let i = files.value.findLastIndex((x) => x.kind === 'buy')
+      if (i < 0) {
+        files.value.push(fresh())
+        i = files.value.length - 1
+      }
+      idx.value = i
+    }
+    ready.value = true
+    save()
+    if (location.hash) nextTick(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
+  } catch {
+    storage.value = false
+    ready.value = true
+    notice.value = t(
+      '读取失败。请先保存原浏览器记录。',
+      'Could not load local files. Preserve existing browser data first.',
+    )
+  }
+})
+watch([files, idx], save, { deep: true, flush: 'sync' })
+watch(idx, () => {
+  notice.value = ''
   fallback.value = ''
+  editing.value = false
+})
+function visit(id) {
+  save()
+  location.href = url(id)
 }
-async function go(n) {
-  stage.value = n
-  message.value = ''
-  fallback.value = ''
+function create(kind, from = false) {
+  const n = from ? purchase(p.value, '') : fresh(kind)
+  files.value.push(n)
+  idx.value = files.value.length - 1
+  visit(kind === 'buy' ? 'buy' : 'plan')
+}
+function download(name, body, type = 'text/markdown') {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([body], { type }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+function exportFile() {
+  download(
+    'vps-project-' + (idx.value + 1) + '.json',
+    JSON.stringify(transfer(p.value), null, 2),
+    'application/json',
+  )
+}
+function remove() {
+  if (
+    !confirm(
+      t('删除当前档案和本机历史？请先导出。', 'Delete this file and local history? Export first.'),
+    )
+  )
+    return
+  const i = idx.value
+  idx.value = 0
+  if (files.value.length === 1) files.value = [fresh()]
+  else files.value.splice(i, 1)
+  visit(buy.value ? 'buy' : 'plan')
+}
+async function copy(str) {
+  try {
+    await navigator.clipboard.writeText(str)
+    fallback.value = ''
+    notice.value = t('已复制，发送前请检查。', 'Copied. Review before sharing.')
+  } catch {
+    fallback.value = str
+    notice.value = t('请手动复制下方文字。', 'Copy the text below manually.')
+    await nextTick()
+    document.querySelector('.guide textarea')?.focus()
+  }
+}
+async function read(e, project = false) {
+  const f = e.target.files[0]
+  e.target.value = ''
+  if (!f) return
+  const current = p.value
+  try {
+    if (f.size > (project ? 12000000 : 1000000)) throw Error()
+    const raw = JSON.parse((await f.text()).replace(/^\uFEFF/, ''))
+    if (current !== p.value) throw Error()
+    if (project) {
+      const n = restore(raw)
+      files.value.push(n)
+      idx.value = files.value.length - 1
+      visit(n.kind === 'buy' ? 'buy' : 'plan')
+      return
+    }
+    if (raw.schema === 'vfg-server-2') {
+      if (buy.value) throw Error()
+      const next = cleanServer(raw)
+      if (
+        !confirm(
+          t(
+            '确认快照属于当前实机？请核对时间。',
+            'Does this snapshot belong to the current server? Check the time.',
+          ) +
+            ' ' +
+            next.at,
+        )
+      )
+        return
+      archive(current)
+      current.server = next
+      delete current.status.access
+      delete current.status.ports
+    } else {
+      if (
+        !raw.scope &&
+        !confirm(
+          t(
+            '旧文件没有来源标记。你能确认属于当前档案吗？不确定请取消并重测。',
+            'Legacy file without origin. Confirm it belongs here, or cancel and retest.',
+          ),
+        )
+      )
+        return
+      const next = measurement(raw, current.kind, !raw.scope)
+      if (
+        !confirm(
+          title(current, idx.value) +
+            ' · ' +
+            t(
+              '确认编号、目标和网络相符？新结果替换当前测量，旧版进入历史。',
+              'Confirm target order, host and network. The previous measurement moves to history.',
+            ),
+        )
+      )
+        return
+      archive(current)
+      current.data = next
+      current.status = {}
+    }
+    notice.value = t('已导入。请核对时段和人工项。', 'Imported. Review periods and manual checks.')
+  } catch {
+    notice.value = t(
+      '未导入。请核对文件类型、来源和当前档案。买前文件不能用于实机，续测私密文件不要上传。',
+      'Import rejected. Check type and active file. Keep buying, server and private resume files separate.',
+    )
+  }
+}
+function answer(k, value) {
+  const x = p.value
+  if (x.a[k] === value) return
+  archive(x)
+  x.a[k] = value
+  x.status = {}
+  if (!['address', 'udp'].includes(k)) {
+    x.done = []
+    x.cursor = 0
+  } else {
+    x.done = x.done.filter((i) => i < 2)
+    x.cursor = Math.min(x.cursor, 2)
+  }
+  x.help = false
+  if (k === 'goal') {
+    x.transport = value === 'apps' ? 'tcp' : 'udp'
+    x.port = value === 'apps' ? 443 : 51820
+  }
+}
+async function move(i, complete = false) {
+  const x = p.value
+  if (complete && !x.done.includes(x.cursor)) x.done.push(x.cursor)
+  x.cursor = Math.max(0, Math.min(i, q.value.steps.length - 1))
+  x.help = false
   await nextTick()
   focus.value?.focus()
   focus.value?.scrollIntoView({ block: 'start' })
 }
-function reset() {
-  if (
-    !confirm(
-      t('清除本浏览器中的路线、测量和验收记录？', 'Clear the local route, measurements and checks?'),
-    )
+function help() {
+  p.value.help = true
+  visit('assistant')
+}
+function calendar(day, what) {
+  if (!day) return
+  const end = new Date(day + 'T00:00:00Z')
+  end.setUTCDate(end.getUTCDate() + 1)
+  const stamp = (x) => x.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+  download(
+    'vps-reminder.ics',
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//VPS Field Guide//EN',
+      'BEGIN:VEVENT',
+      'UID:' + crypto.randomUUID() + '@vps-field-guide',
+      'DTSTAMP:' + stamp(new Date()),
+      'DTSTART;VALUE=DATE:' + day.replaceAll('-', ''),
+      'DTEND;VALUE=DATE:' + stamp(end).slice(0, 8),
+      'SUMMARY:VPS ' + what,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:VPS ' + what,
+      'TRIGGER:-P3D',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+      '',
+    ].join('\r\n'),
+    'text/calendar',
   )
-    return
-  Object.assign(a, defaults)
-  server.value = null
-  data.value = null
-  change()
-  go(0)
 }
-async function copy(text) {
-  fallback.value = ''
-  try {
-    await navigator.clipboard.writeText(text)
-    message.value = t('已复制', 'Copied')
-  } catch {
-    fallback.value = text
-    message.value = t('请手动复制下方文字', 'Copy the text below manually')
-  }
+function exportReport(x) {
+  download('vps-report-' + (idx.value + 1) + '.md', report(x, en.value))
 }
-function download(name, text) {
-  const href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = href
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(href), 30000)
+function startGuide() {
+  p.value.planned = true
+  editing.value = false
+  move(p.value.cursor)
 }
-async function load(e) {
-  const file = e.target.files[0]
-  if (!file) return
-  try {
-    if (file.size > 1000000) throw Error()
-    const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ''))
-    if (raw.schema === 'vfg-server-2') {
-      server.value = cleanServer(raw)
-      delete status.value.access
-      delete status.value.ports
-      message.value = t(
-        '已导入服务器检查。请另验恢复通道和公网端口。',
-        'Server snapshot imported. Verify recovery and public reachability separately.',
-      )
-      e.target.value = ''
-      return
-    }
-    const next = clean(raw)
-    data.value = next
-    delete status.value.peak
-    delete status.value.app
-    delete status.value.fixed
-    message.value = t('已导入。请重新核对时段和出口。', 'Imported. Review the windows and exit again.')
-  } catch {
-    message.value = t(
-      '未导入。请选择工具生成的 measurements.json 或 server.json，原记录保持不变。',
-      'Import failed. Choose measurements.json or server.json. Existing data is unchanged.',
-    )
-  }
-  e.target.value = ''
+function reviewReport() {
+  p.value.cursor = q.value.steps.length - 1
+  p.value.help = true
 }
-const os = ref('win'),
-  timed = ref(true),
-  times = ref('11:00,16:00,20:30'),
-  days = ref(2),
-  port = ref(443),
-  count = ref(30),
-  proxy = ref(false),
-  proxyPort = ref(7890)
-const valid = (x, max) => Number.isInteger(x) && x > 0 && x <= max
-const command = computed(() => {
-  const slots = times.value.split(',').map((x) => x.trim())
-  if (
-    !valid(port.value, 65535) ||
-    !valid(count.value, 120) ||
-    (proxy.value && !valid(proxyPort.value, 65535)) ||
-    (timed.value &&
-      (!valid(days.value, 7) ||
-        slots.length * days.value > 84 ||
-        !slots.every((x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x))))
-  )
-    return ''
-  return (
-    (os.value === 'win' ? 'py' : 'python3') +
-    ' field_probe.py --port ' +
-    port.value +
-    ' --count ' +
-    count.value +
-    (timed.value ? ' --at ' + slots.join(',') + ' --days ' + days.value : '') +
-    (proxy.value ? ' --verify-exit ' + proxyPort.value : '')
-  )
-})
 </script>
 <template>
   <div class="guide">
     <div class="trail">
       <a
-        v-for="[id, x, y] in [
-          ['plan', '选路线', 'Plan'],
-          ['measure', '定时测线', 'Measure'],
-          ['assistant', '交给 AI', 'AI guide'],
-          ['report', '验收报告', 'Report'],
-        ]"
+        v-for="[id, x, y] in tabs"
         :key="id"
         :aria-current="mode === id ? 'page' : undefined"
         :href="url(id)"
         >{{ t(x, y) }}</a
       >
     </div>
-    <p class="quiet">
-      {{
-        saved
-          ? t(
-              '路线、进度和导入的摘要只保存在本浏览器。换设备前请导出。',
-              'Your plan, progress and imported summary stay in this browser. Export before switching devices.',
-            )
-          : t('浏览器存储不可用，请及时导出。', 'Storage unavailable. Export before leaving.')
-      }}
-    </p>
-    <p v-if="ready && !planned && (mode === 'assistant' || mode === 'report')" class="notice">
-      {{
-        t(
-          '还没有生成个人路线。下方使用初始选项。',
-          'No saved plan yet. Initial choices are shown below.',
-        )
-      }}
-      <a :href="url('plan')">{{ t('先回答几个问题', 'Personalize first') }} →</a>
-    </p>
-    <div v-if="mode === 'plan'" ref="focus" tabindex="-1" class="stepfocus">
-      <template v-if="stage < 2"
-        ><div class="pose inspect"><img :src="withBase('/poses.webp')" alt="" /></div>
-        <div class="kicker">
-          {{ stage + 1 }} / 2　{{
-            stage
-              ? t('线路与恢复', 'Network and recovery')
-              : t('先说用途，不用先懂协议', 'Start with your needs')
-          }}
+    <template v-if="ready">
+      <div class="filebar">
+        <small>{{ t('仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。', 'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.') }}</small>
+        <label
+          >{{ t('当前档案', 'Active file') }}
+          <select v-model="idx">
+            <option v-for="(x, i) in files" :value="i" :key="i">{{ title(x, i) }}</option>
+          </select></label
+        >
+        <details>
+          <summary>{{ t('换设备 · 导入导出 · 历史', 'Transfer · history') }}</summary>
+          <p>
+            {{
+              t(
+                '进度仅存本浏览器。单独开一个标签页操作。换设备时私下传递档案，导入会建立副本，不合并。手机测完再导回电脑，选最新副本继续。',
+                'Use one tab. Progress stays in this browser. Transfer privately. Import creates a separate copy. After phone checks, bring the latest copy back to your computer.',
+              )
+            }}
+          </p>
+          <label
+            >{{ t('档案别名，不填密码或地址', 'Nickname, no secrets or addresses') }}
+            <input v-model="p.name" maxlength="32"
+          /></label>
+          <button @click="exportFile">{{ t('导出当前档案', 'Export file') }}</button
+          ><label
+            >{{ t('导入档案副本', 'Import a copy') }}
+            <input class="transfer" type="file" accept=".json" @change="read($event, true)"
+          /></label>
+          <p>
+            {{
+              t(
+                '档案可能包含地区、公开链接、日期和端口。分享前检查。最近 12 份被替换的记录可另存报告。',
+                'Review locations, links, dates and ports before sharing. Save reports for up to 12 previous snapshots.',
+              )
+            }}
+          </p>
+          <button v-for="(old, i) in p.history" :key="i" @click="exportReport(old)">
+            {{ t('历史报告', 'Previous report') }} {{ i + 1 }} · {{ old.savedAt }}
+          </button>
+          <div>
+            <button @click="create('buy')">{{ t('另一次选购', 'New comparison') }}</button
+            ><button @click="create('host')">{{ t('另一台机器', 'New server') }}</button
+            ><button @click="remove">{{ t('删除当前档案', 'Delete this file') }}</button>
+          </div>
+        </details>
+      </div>
+      <p v-if="legacy" class="quiet">
+        {{
+          t(
+            '检测到 2.0 记录。旧版来源不明，保留在原浏览器，不自动并入。',
+            'Legacy data remains in this browser and is excluded from new assessments.',
+          )
+        }}
+      </p>
+      <p v-if="!storage" role="alert">
+        {{ t('存储不可用，离开前请导出。', 'Storage unavailable. Export before leaving.') }}
+      </p>
+      <p v-if="notice" class="notice" role="status">
+        <button aria-label="Close" @click="notice = ''">×</button> {{ notice }}
+      </p>
+      <textarea
+        class="manualcopy"
+        v-if="fallback"
+        readonly
+        :value="fallback"
+        @focus="$event.target.select()"
+      ></textarea>
+      <div v-if="mode === 'buy'">
+        <div v-if="buy" class="task">
+          <strong>{{ t('从这里开始', 'Start here') }}</strong>
+          <p>
+            {{
+              t(
+                '填需求 → 问商家 → 定时测线 → 对比后再买。随时可以让 AI 带你做其中一步。',
+                'Describe needs → ask the seller → schedule tests → compare before paying. Ask AI about any step.',
+              )
+            }}
+          </p>
+          <a :href="url('assistant')">{{ t('让 AI 陪我选', 'Shop with AI') }} →</a>
         </div>
+        <Shopping
+          v-if="buy"
+          :p="p"
+          :en="en"
+          :url="url"
+          :copy="copy"
+          @purchase="create('host', true)"
+        /><button v-else @click="create('buy')">{{ t('新建选购档案', 'Start shopping') }}</button>
+      </div>
+      <template v-if="mode === 'plan'">
+        <template v-if="!buy && (!p.planned || editing)">
+          <div class="pose inspect"><img :src="withBase('/poses.webp')" alt="" /></div>
+          <p>
+            {{
+              t(
+                '还没买机器？先比较价格和高峰表现。已经买好就从下面开始。',
+                'Still shopping? Compare costs and busy hours first. Already bought one? Start below.',
+              )
+            }}
+          </p>
+          <a :href="url('buy')">{{ t('我还没买，帮我选', 'Help me choose a VPS') }} →</a>
+          <p class="quiet">
+            {{
+              t(
+                '设备数量和流量范围分开选。改动路线会归档旧进度并清空人工结论。换机器请新建档案。',
+                'Choose devices and traffic separately. Changing the route archives progress and clears manual claims. Start a new file for another server.',
+              )
+            }}
+          </p>
+          <fieldset
+            v-for="[k, x, y, opts] in fields.filter(
+              ([k]) => !['address', 'udp'].includes(k) && (k !== 'exit' || p.a.goal !== 'lan'),
+            )"
+            :key="k"
+          >
+            <legend>{{ t(x, y) }}</legend>
+            <label
+              v-for="[id, c, e] in opts.filter(([id]) => id !== 'buy')"
+              :key="id"
+              :class="{ selected: p.a[k] === id }"
+              ><input
+                type="radio"
+                :name="k"
+                :value="id"
+                :checked="p.a[k] === id"
+                @change="answer(k, id)"
+              />{{ t(c, e) }}</label
+            >
+          </fieldset>
+          <details open>
+            <summary>{{ t('技术条件 · 不知道就先跳过', 'Technical details · skip if unsure') }}</summary>
+            <label
+              v-for="[k, x, y, opts] in fields.filter(([k]) => k === 'address' || k === 'udp')"
+              :key="k"
+              >{{ t(x, y) }}
+              <select :name="k" :value="p.a[k]" @change="answer(k, $event.target.value)">
+                <option v-for="[id, c, e] in opts" :key="id" :value="id">{{ t(c, e) }}</option>
+              </select></label
+            >
+          </details>
+          <button
+            class="primary"
+            @click="startGuide"
+          >
+            {{ t('开始第一步', 'Start my guide') }} →
+          </button></template
+        >
+        <template v-else>
+          <p v-if="!buy && p.cursor === 0">
+            {{
+              t(
+                '刚买到？先在面板找到已经开放的端口，例如实际 SSH 端口。还没安装服务时，443 可能没开。先记下退款日期。',
+                'Just bought it? Find an already open port such as the actual SSH port. Port 443 may be closed before setup. Record the refund deadline.',
+              )
+            }}
+            <a :href="url('report#dates')">{{ t('设日历提醒', 'Calendar reminders') }}</a>
+          </p>
+          <div ref="focus" class="stepfocus" tabindex="-1">
+            <div class="kicker">{{ q.title }} · {{ p.cursor + 1 }} / {{ q.steps.length }}</div>
+            <progress :max="q.steps.length" :value="p.done.length"></progress>
+            <div class="task">
+              <small>{{ u.where }}</small>
+              <h2>{{ s.title }}</h2>
+              <p>{{ s.body }}</p>
+              <a :href="url(s.page)">{{ t('打开这一步的操作说明', 'Open this step') }} →</a>
+              <p class="advice">{{ t('完成标志', 'What success looks like') }} · {{ u.ok }}</p>
+              <div class="actions">
+                <button class="primary" @click="move(p.cursor + 1, true)">
+                  {{
+                    p.cursor === q.steps.length - 1
+                      ? t('记下进度', 'Mark done')
+                      : t('我完成了，下一步', 'Done, next step')
+                  }}</button
+                ><button @click="help">{{ t('我卡住了', 'I’m stuck') }}</button
+                ><a :href="url('assistant')"
+                  >{{ t('让 AI 带我做这一步', 'Ask AI about this step') }} →</a
+                >
+              </div>
+            </div>
+            <a
+              v-if="!buy && ['multi', 'android', 'ios'].includes(p.a.device)"
+              :href="url('unbox#tunnel')"
+              >{{ t('手机如何导入和复测', 'Phone setup and retest') }}</a
+            >
+            <p v-if="!buy && p.cursor === q.steps.length - 1">
+              <a :href="url('report')"
+                >{{ t('现在去验收并下载报告', 'Verify and download the report') }} →</a
+              >
+            </p>
+            <p v-if="!buy && q.blocked" class="notice">
+              {{
+                t(
+                  '路线条件仍待核对。勾选只记进度，不代表验收。确认条件后更新答案。',
+                  'Prerequisites remain open. Progress ticks are separate from evidence. Update your answers when known.',
+                )
+              }}
+            </p>
+            <button v-if="!buy" @click="editing = true">{{ t('更新答案', 'Edit answers') }}</button
+            ><button v-else @click="create('host', true)">
+              {{ t('已买好，建立实机档案', 'Start my purchased server') }}
+            </button>
+            <ol class="pathlist">
+              <li v-for="(item, i) in q.steps" :key="i">
+                <button :aria-current="i === p.cursor ? 'step' : undefined" @click="move(i)">
+                  {{ p.done.includes(i) ? '✓ ' : '' }}{{ item.title }}
+                </button>
+              </li>
+            </ol>
+            <button @click="exportReport(p)">
+              {{ t('下载路线与当前记录', 'Download plan and record') }}
+            </button>
+          </div></template
+        ></template
+      >
+      <template v-if="mode === 'measure'"
+        ><p class="notice">
+          {{
+            buy
+              ? t(
+                  '正在比较商家候选。每行一个地址，按 A–F 编号。',
+                  'Comparing provider targets in A–F order.',
+                )
+              : t(
+                  '正在测实际机器。只填这台机器的授权地址和开放端口。',
+                  'Testing the purchased server. Use only its permitted address and open port.',
+                )
+          }}
+        </p>
+        <button v-if="buy" @click="create('host', true)">
+          {{ t('切到新买的机器', 'Start a purchased server') }}</button
+        ><a v-else :href="url('buy')">{{
+          t('还没买？去选购档案', 'Still shopping? Open buying file')
+        }}</a>
+        <Probe :key="idx" :kind="p.kind" :copy="copy" :url="url" />
+      </template>
+      <template v-if="mode === 'assistant'">
+        <label
+          >{{ t('现在想做哪一步？', 'Which step are you on?') }}
+          <select aria-label="Step" :value="p.cursor" @change="move(Number($event.target.value))">
+            <option v-for="(item, i) in q.steps" :key="i" :value="i">
+              {{ i + 1 }} · {{ item.title }}
+            </option>
+          </select></label
+        >
         <p>
           {{
             t(
-              '不确定就选“还不清楚”或“没试过”。改动答案会重置勾选和人工验收项，已导入的测量摘要会保留，请核对机器。',
-              'Choose Unsure or Untested when needed. Changing answers clears progress and manual results. Recheck the retained measurements against your host.',
+              '只要当前这一步。助手先说明在哪里做、成功时看到什么，再等你反馈。',
+              'One action at a time. The assistant explains where to work and what to expect, then waits.',
             )
           }}
         </p>
-        <fieldset v-for="[k, x, y, opts] in stage ? active.slice(3) : active.slice(0, 3)" :key="k">
-          <legend>{{ t(x, y) }}</legend>
-          <label v-for="[id, c, d] in opts" :key="id" :class="{ selected: a[k] === id }"
-            ><input type="radio" :name="k" v-model="a[k]" :value="id" @change="change" />{{
-              t(c, d)
-            }}</label
-          >
-        </fieldset>
-        <div class="actions">
-          <button v-if="stage" @click="go(0)">{{ t('上一步', 'Back') }}</button
-          ><button class="primary" @click="go(stage + 1)">
-            {{ stage ? t('生成我的路线', 'Build my plan') : t('下一步', 'Next') }} →
-          </button>
-        </div></template
-      >
-      <template v-else
-        ><div class="kicker">
-          {{ t('你的建议路线', 'Your suggested route') }} · {{ done.length }} / {{ plan.steps.length }}
-        </div>
-        <h2>{{ plan.title }}</h2>
+        <label
+          >{{ t('你用哪种方式？', 'How will you work?') }}
+          <select v-model="p.mode">
+            <option v-for="[id, x, y] in modes" :value="id" :key="id">{{ t(x, y) }}</option>
+          </select></label
+        >
         <p>
           {{
-            a.goal === 'apps'
+            p.mode === 'chat'
               ? t(
-                  '你选择了指定应用。先让一个 TCP 节点稳定工作，再按需要比较其他入口。',
-                  'You chose selected apps. Verify one TCP entry before comparing alternatives.',
+                  '直接复制给聊天助手。它看不到你的电脑，按提示自己操作。',
+                  'Paste into chat. You run each step locally.',
                 )
-              : a.goal === 'lan'
+              : p.mode === 'local'
                 ? t(
-                    '只为获准的内网网段配置路由，避免误改公网出口。',
-                    'Route only permitted private subnets and preserve the intended public path.',
+                    '下载 Skill 或复制提示。授权前先看变更范围。密码只在本机输入。',
+                    'Download the skill or copy the prompt. Review scope before granting access. Enter passwords locally.',
                   )
                 : t(
-                    '你希望覆盖整台设备。要同时验证默认路由、DNS 和 IPv6。',
-                    'Whole-device coverage needs default-route, DNS and IPv6 checks.',
+                    '直接打开操作说明，遇到问题再复制提示。',
+                    'Read the instructions and copy a prompt only if needed.',
                   )
           }}
         </p>
-        <p v-if="plan.blocked" class="notice">
-          {{
-            t(
-              '先完成选机、入口或握手验证，再更新答案。下面是待验证的计划。',
-              'Confirm purchase, ingress or handshake prerequisites and update your answers before signing off.',
-            )
-          }}
+        <h3>
+          {{ p.help ? t('排查当前困难', 'Troubleshoot') : t('当前任务', 'Current task') }} ·
+          {{ s.title }}
+        </h3>
+        <p v-if="!buy && !p.planned" class="notice">
+          {{ t('尚未选路线，先告诉我们你的用途。', 'Choose your needs before handing off.') }}
         </p>
-        <div class="actions">
-          <button @click="go(0)">{{ t('调整答案', 'Edit answers') }}</button
-          ><button @click="download('route.md', answers + '\n\n' + list)">
-            {{ t('下载路线', 'Save plan') }}</button
-          ><a :href="url('assistant')">{{ t('让 AI 带我做', 'Use an assistant') }} →</a>
-        </div>
-        <progress :max="plan.steps.length" :value="done.length"></progress>
-        <section v-for="(s, i) in plan.steps" :key="s.page" class="leg">
-          <label><input type="checkbox" v-model="done" :value="i" />{{ i + 1 }} · {{ s.title }}</label>
-          <p>{{ s.body }}</p>
-          <a :href="url(s.page)">{{ t('打开操作步骤', 'Open instructions') }} →</a>
-        </section>
+        <a :href="url('plan')">{{ t('选任务或返回进度', 'Choose a task or resume') }} →</a> ·
+        <a :href="url(s.page)">{{ t('操作说明', 'Instructions') }}</a>
         <p>
           {{
             t(
-              '勾选用于记进度。验收页会单独记录证据。',
-              'Ticks track reading progress. Record evidence separately.',
+              '提示包含当前档案摘要、选购信息和检查结果。发送前检查公开链接及个人信息。请勿提供密码、私钥、二维码。',
+              'Review the current summary, product links and observations before sharing. Never send passwords, private keys or QR codes.',
             )
           }}
-        </p></template
+        </p>
+        <button class="primary" :disabled="!buy && !p.planned" @click="copy(handoff(p, en))">
+          {{ t('复制这一步给 AI', 'Copy this step for AI') }}
+        </button>
+        <details>
+          <summary>{{ t('查看将发送的内容', 'Review prompt') }}</summary>
+          <pre>{{ handoff(p, en) }}</pre>
+        </details>
+        <a :href="withBase('/deploy-personal-vps.zip')" download
+          >{{ t('下载独立 Skill', 'Download standalone skill') }} ↓</a
+        ></template
       >
-    </div>
-    <template v-if="mode === 'measure'"
-      ><h2>{{ t('生成本机测线命令', 'Prepare a local probe') }}</h2>
-      <p>
-        {{
-          t(
-            '在你平时上网的电脑上测。先下载工具包并解压，在含 field_probe.py 的目录打开终端。需要 Python 3.9 或以上，支持 Windows、macOS 和 Linux。',
-            'Run on your usual computer. Download and extract the kit, then open a terminal beside field_probe.py. Use Python 3.9+ on Windows, macOS or Linux.',
-          )
-        }}
-      </p>
-      <a :href="withBase('/field-tools.zip')" download
-        >{{ t('下载测线工具包', 'Download probe kit') }} ↓</a
-      >
-      <div class="inputs">
+      <template v-if="mode === 'report' || mode === 'measure' || (mode === 'buy' && buy)">
+        <h2 id="import">
+          {{
+            buy ? t('候选测线记录', 'Candidate evidence') : t('这台机器的测量', 'Server measurements')
+          }}
+        </h2>
+        <p>
+          {{
+            t(
+              '选择 measurements.json。实机还可单独导入 server.json。替换前会归档上一份，定时运行期间请用最新文件。请勿选择 private-session.json。',
+              'Choose measurements.json. For a server, also import server.json separately. Replacements archive the prior snapshot. Use the latest file. Never select private-session.json.',
+            )
+          }}
+        </p>
         <label
-          >{{ t('电脑系统', 'Computer')
-          }}<select v-model="os">
-            <option value="win">Windows</option>
-            <option value="unix">macOS / Linux</option>
-          </select></label
-        ><label
-          >{{ t('采样方式', 'Timing')
-          }}<select v-model="timed">
-            <option :value="true">{{ t('按时段重复', 'Schedule') }}</option>
-            <option :value="false">{{ t('立即测一次', 'Run now') }}</option>
+          >{{ t('导入测量', 'Import evidence') }}
+          <input class="evidence" type="file" accept=".json" @change="read($event)"
+        /></label>
+        <label
+          >{{ t('本轮网络', 'Network') }}
+          <select v-model="p.network" @change="p.status = {}">
+            <option value="home">{{ t('宽带', 'Broadband') }}</option>
+            <option value="mobile">{{ t('移动网络', 'Cellular') }}</option>
+            <option value="office">{{ t('办公网络', 'Office') }}</option>
+            <option value="other">{{ t('其他', 'Other') }}</option>
           </select></label
         >
-        <template v-if="timed"
-          ><label
-            >{{ t('本机时刻，英文逗号分隔', 'Local times, comma separated')
-            }}<input v-model="times" /></label
-          ><label
-            >{{ t('每个时刻重复天数', 'Days per slot')
-            }}<input type="number" min="1" max="7" v-model.number="days" /></label
-        ></template>
-        <label
-          >{{ t('已开放 TCP 端口', 'Open TCP port')
-          }}<input type="number" v-model.number="port" /></label
-        ><label
-          >{{ t('每轮次数（1–120）', 'Attempts per window (1–120)')
-          }}<input type="number" v-model.number="count"
-        /></label>
-      </div>
-      <label
-        ><input type="checkbox" v-model="proxy" />{{
-          t('额外核对本机 HTTP 代理出口（可选）', 'Also check a local HTTP proxy exit (optional)')
-        }}</label
+        <details>
+          <summary>
+            {{
+              t(
+                '划分三个时段 · 按采样电脑本地时间',
+                'Define periods in the sampling computer’s local time',
+              )
+            }}
+            ({{ p.hours.join(' / ') }})
+          </summary>
+          <p>
+            {{
+              t(
+                '填每段起始小时，到下一段前结束，最后一段到午夜。更早的样本不计覆盖。每段至少要有一次 TCP 成功。',
+                'Enter start hours. Each ends at the next start, the last at midnight. Earlier samples are excluded. Each needs a TCP success.',
+              )
+            }}
+          </p>
+          <label v-for="(l, i) in labels(en)" :key="l"
+            >{{ l }}
+            <input
+              type="number"
+              min="0"
+              max="23"
+              v-model.number="p.hours[i]"
+              @change="delete p.status.peak"
+          /></label>
+          <p v-if="!validHours(p.hours)" role="alert">
+            {{ t('请按升序填写 0–23。', 'Enter increasing hours from 0 to 23.') }}
+          </p>
+        </details>
+        <template v-if="d">
+          <p>
+            {{ t('完成 / 计划', 'Completed / planned') }} {{ d.runs.length }} / {{ d.plan.length }} ·
+            {{ t('错过', 'Missed') }} {{ d.missed.length }} · HTTPS {{ exitText(d.exit, en) }}
+          </p>
+          <div class="graph" v-for="id in ids" :key="id">
+            <strong>{{ id }} · TCP</strong>
+            <p>
+              {{
+                labels(en)
+                  .map((l, i) => l + (metrics(p, id).coverage[i] ? ' ✓' : ' —'))
+                  .join('　')
+              }}
+            </p>
+            <div class="sample" v-for="r in metrics(p, id).runs" :key="r.at">
+              <span>{{ r.at.slice(5, 16).replace('T', ' ') }}</span
+              ><meter
+                min="0"
+                :max="Math.max(1, ...ids.map((k) => metrics(p, k).worst))"
+                :value="r.tcp.p95 || 0"
+              ></meter
+              ><span>{{ r.tcp.p95 ?? '—' }} ms · {{ r.tcp.ok }}/{{ r.tcp.n }}</span
+              ><small class="loss"
+                >Ping · {{ t('未应答', 'No reply') }}
+                {{ r.ping.n ? ((1 - r.ping.ok / r.ping.n) * 100).toFixed(1) + '%' : '—' }} ·
+                {{ t('未知', 'Unknown') }} {{ r.ping.unknown }} · TCP {{ t('未知', 'unknown') }}
+                {{ r.tcp.unknown }}</small
+              >
+            </div>
+          </div>
+          <p>
+            {{
+              t(
+                'Ping 未应答率只计算结果已知的样本。过滤也能导致未应答，请同时看 TCP 和真实网页。',
+                'Ping non-response uses known samples only. Filtering can also cause silence. Compare TCP and actual pages.',
+              )
+            }}
+          </p>
+          <p>
+            {{
+              t(
+                '条越短，成功连接的 P95 越低。P95 表示约 95% 的成功请求在这个时间内完成。横线表示无结果。右侧是成功数 / 已知次数，失败多时先排查。',
+                'Shorter means lower P95. About 95% of successful connections finished within this time. A dash means no result. Check successes / known attempts before comparing.',
+              )
+            }}
+          </p>
+          <ul>
+            <li v-for="n in findings(d, en)" :key="n">{{ n }}</li>
+          </ul>
+          <details>
+            <summary>{{ t('每轮明细', 'All samples') }}</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th v-for="h in headings(en)" :key="h">{{ h }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, i) in rows(d)" :key="i">
+                  <td v-for="(x, j) in row" :key="j">{{ x }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </details></template
+        >
+        <a v-if="buy" :href="url('buy#compare')">{{ t('回到套餐对比', 'Compare offers') }} →</a
+        ><a v-else-if="mode === 'measure'" :href="url('report')"
+          >{{ t('继续验收', 'Continue to checks') }} →</a
+        ></template
       >
-      <p v-if="proxy">
-        {{
-          t(
-            '仅启动时检测一次。ipify 和 Cloudflare 会看到代理出口。本机终端私下输入预期 IP。',
-            'Runs once at startup. ipify and Cloudflare see the proxy exit. Enter the expected IP privately in the terminal.',
-          )
-        }}
-        <label
-          >{{ t('本机端口', 'Local port') }} <input type="number" v-model.number="proxyPort"
-        /></label>
-      </p>
-      <template v-if="command">
-        <pre>{{ command }}</pre>
-        <button class="primary" @click="copy(command)">
-          {{ t('复制命令', 'Copy command') }}
+      <template v-if="mode === 'report'">
+        <p v-if="buy" class="notice">{{ v.title }}</p>
+        <template v-else>
+          <h2>{{ v.title }}</h2>
+          <p v-if="v.issues.length" class="advice">
+            {{ t('下一步先处理', 'Start here') }} · {{ v.issues[0].text }}
+            <a
+              :href="url('assistant')"
+              @click="reviewReport"
+              >{{ t('让 AI 帮我核对', 'Review with AI') }} →</a
+            >
+          </p>
+          <p>
+            {{
+              t(
+                '确认实际服务在服务器本机监听的协议和端口。NAT 请填映射前的内部端口。',
+                'Confirm the service transport and local listener. For NAT use the internal port.',
+              )
+            }}
+          </p>
+          <label
+            >{{ t('监听', 'Listener') }}
+            <select v-model="p.transport" @change="delete p.status.ports">
+              <option>tcp</option>
+              <option>udp</option>
+            </select>
+            <input
+              aria-label="Port"
+              type="number"
+              min="1"
+              max="65535"
+              v-model.number="p.port"
+              @change="delete p.status.ports"
+          /></label>
+          <ul class="notice">
+            <li v-for="issue in v.issues" :key="issue.text">
+              <b>{{ issueNames[issue.level] }}</b> · {{ issue.text }}
+            </li>
+          </ul>
+          <pre>{{ serverText(p.server, en) }}</pre>
+          <a href="#server">{{ t('如何生成服务器检查文件', 'How to create server.json') }}</a> ·
+          <a :href="withBase('/field-tools.zip')" download>{{ t('工具包', 'Tools') }}</a>
+          <h3>{{ t('实际验证后再填写', 'Record actual observations') }}</h3>
+          <label class="checkline" v-for="c in q.checks" :key="c.id"
+            >{{ c.text
+            }}<select :value="p.status[c.id] || 'todo'" @change="p.status[c.id] = $event.target.value">
+              <option
+                v-for="[id, x, y] in states.filter((z) => z[0] !== 'na' || c.optional)"
+                :key="id"
+                :value="id"
+              >
+                {{ t(x, y) }}
+              </option>
+            </select></label
+          >
+          <details id="dates">
+            <summary>{{ t('退款与续费提醒', 'Refund and renewal reminders') }}</summary>
+            <p>
+              {{
+                t(
+                  '填本地日期并导入日历，默认提前三天提醒。请核对商家时区和日历通知权限。网站不会发通知。',
+                  'Import into your calendar for a three-day reminder. Check provider time zone and calendar permissions. The site sends no notifications.',
+                )
+              }}
+            </p>
+            <label
+              v-for="[k, x, y] in [
+                ['paidUntil', '退款截止', 'Refund deadline'],
+                ['renew', '续费', 'Renewal'],
+              ]"
+              :key="k"
+              >{{ t(x, y) }} <input type="date" v-model="p[k]" /><button
+                :disabled="!p[k]"
+                @click="calendar(p[k], t(x, y))"
+              >
+                .ics ↓
+              </button></label
+            >
+          </details>
+          <p>
+            <strong>{{ v.title }}</strong>
+          </p></template
+        >
+        <button class="primary" @click="exportReport(p)">
+          {{ t('下载当前报告', 'Download current report') }} ↓
         </button></template
       >
-      <p v-else role="alert">
-        {{ t('请检查时刻、端口和次数。', 'Check times, ports and sample counts.') }}
+      <p v-if="mode !== 'plan'">
+        <a :href="url('plan')">{{ t('返回我的步骤', 'Resume my steps') }} →</a>
       </p>
-      <p>
-        {{
-          t(
-            '运行后按提示输入 1–6 个获准的测试地址，用空格分开。不同端口写成 host@端口。不要输入密码。定时模式从各时刻的下一次开始。保持电脑唤醒和终端开启，Ctrl+C 可停止。',
-            'Enter 1–6 authorized targets separated by spaces at the prompt. Use host@port for different ports. Never enter passwords. Each slot starts at its next occurrence. Keep the computer awake and terminal open. Ctrl+C stops the run.',
-          )
-        }}
-      </p>
-      <a :href="url('report')"
-        >{{ t('测完后导入 measurements.json', 'Import measurements.json when ready') }} →</a
-      ></template
-    >
-    <template v-if="mode === 'assistant'"
-      ><h2>{{ t('把当前路线交给助手', 'Hand off the current route') }}</h2>
-      <p>
-        {{
-          t(
-            '先在路线页确认答案。下面的文字包含当前选择和已导入的脱敏摘要，发送前请检查。普通聊天助手可以指导操作，实际执行需要本地工具和你的授权。',
-            'Review your plan first. Check the choices and redacted summary below before sending. Chat assistants can guide you. Execution requires local tools and authorization.',
-          )
-        }}
-      </p>
-      <div class="actions">
-        <button class="primary" @click="copy(prompt)">{{ t('复制给 AI', 'Copy for AI') }}</button
-        ><a :href="withBase('/deploy-personal-vps.zip')" download
-          >{{ t('下载独立 Skill', 'Download standalone skill') }} ↓</a
-        >
-      </div>
-      <details>
-        <summary>{{ t('预览完整提示词', 'Review full prompt') }}</summary>
-        <pre>{{ prompt }}</pre>
-      </details></template
-    >
-    <template v-if="mode === 'report'"
-      ><h2>{{ result }}</h2>
-      <p>
-        {{ plan.title }} ·
-        <a :href="url('plan')">{{ t('核对路线和适用条件', 'Review the plan and prerequisites') }}</a>
-      </p>
-      <h3>{{ t('自动观测', 'Measured observations') }}</h3>
-      <p>
-        {{
-          t(
-            '依次导入电脑的 measurements.json 和可选的服务器 server.json。每次导入替换同类摘要，请先下载旧报告。也可以直接记录人工验收。',
-            'Import measurements.json and optionally server.json, one at a time. Each import replaces the same type of summary, so export older reports first. Manual checks work independently.',
-          )
-        }}
-      </p>
-      <label
-        >{{ t('选择测量文件', 'Choose measurements') }} <input type="file" accept=".json" @change="load"
-      /></label>
-      <template v-if="data"
-        ><p>
-          {{ t('已测 / 计划', 'Completed / planned') }} {{ data.runs.length }} / {{ data.plan.length }} ·
-          {{ t('错过', 'Missed') }} {{ data.missed.length }} · HTTPS {{ exitText(data.exit, en) }}
-        </p>
-        <ul class="notice">
-          <li v-for="note in findings(data, en)" :key="note">{{ note }}</li>
-        </ul>
-        <table>
-          <thead>
-            <tr>
-              <th v-for="h in headings(en)" :key="h">{{ h }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, i) in rows(data)" :key="i">
-              <td v-for="(v, j) in row" :key="j">{{ v }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          {{
-            t(
-              'Ping 未应答可能来自过滤。TCP 失败含拒绝和超时。延迟只算成功样本。未知不计入分母。',
-              'ICMP silence may reflect filtering. TCP failures include refusals and timeouts. Latency uses successes. Unknowns are excluded from the denominator.',
-            )
-          }}
-        </p></template
-      >
-      <h3>{{ t('服务器只读检查', 'Read-only server snapshot') }}</h3>
-      <p>
-        <a :href="withBase('/field-tools.zip')" download>{{ t('下载工具包', 'Download kit') }}</a> ·
-        <a href="#server">{{ t('查看如何生成 server.json', 'Create server.json') }}</a>
-      </p>
-      <pre>{{ serverText(server, en) }}</pre>
-      <h3>{{ t('逐项人工验收', 'Record manual checks') }}</h3>
-      <p>
-        {{
-          t(
-            '只有亲自验证过才能选通过。未测试的项目请保留原状。',
-            'Mark only observed outcomes. Leave untested items open.',
-          )
-        }}
-      </p>
-      <label class="checkline" v-for="c in plan.checks" :key="c.id"
-        >{{ c.text
-        }}<select :value="status[c.id] || 'todo'" @change="status[c.id] = $event.target.value">
-          <option
-            v-for="[id, x, y] in states.filter((s) => s[0] !== 'na' || c.optional)"
-            :key="id"
-            :value="id"
-          >
-            {{ t(x, y) }}
-          </option>
-        </select></label
-      >
-      <p>
-        <strong>{{ result }}</strong>
-      </p>
-      <button class="primary" @click="download('vps-report.md', report())">
-        {{ t('生成并下载 Markdown 报告', 'Download Markdown report') }}
-      </button></template
-    >
-    <p role="status">{{ message }}</p>
-    <textarea
-      v-if="fallback"
-      readonly
-      :value="fallback"
-      @focus="$event.target.select()"
-      aria-label="Copy"
-    ></textarea>
-    <button class="clear" @click="reset">{{ t('清除本机记录', 'Clear local records') }}</button>
+    </template>
+    <p v-else>{{ t('正在读取本机档案…', 'Loading local records…') }}</p>
   </div>
 </template>

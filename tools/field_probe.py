@@ -1,4 +1,4 @@
-"""VPS Field Guide 2.0. Local, bounded route sampling. Python 3.9+."""
+"""VPS Field Guide 2.1. Local, bounded route sampling. Python 3.9+."""
 import argparse
 import datetime as dt
 import getpass
@@ -124,7 +124,7 @@ def exit_check(port):
 
 
 def report(data):
-    lines=['# VPS Field Guide 2.0 · 线路实测 / Route observations','',
+    lines=['# VPS Field Guide 2.1 · 线路实测 / Route observations','',
            'HTTPS exit / 出口: '+data['exit'],'',
            'Completed / 已采样 %d · Missed / 错过 %d · Planned / 计划 %d' %
            (len(data['runs']),len(data['missed']),len(data['plan'])),'',
@@ -166,6 +166,7 @@ def target(value,default):
 def main():
     p=argparse.ArgumentParser(description='Local route tests / 本机测线。仅测获准目标。')
     p.add_argument('hosts',nargs='*',help='1–6 authorized HOST or HOST@PORT')
+    p.add_argument('--scope',choices=['buy','host'])
     p.add_argument('--port',type=int,default=443)
     p.add_argument('--count',type=int,default=30,choices=range(1,121),metavar='1..120')
     p.add_argument('--at',help='Local times / 本机时间 11:00,16:00,20:30')
@@ -174,6 +175,7 @@ def main():
     args=p.parse_args()
     hosts=args.hosts or input('Authorized HOST[@PORT], space separated / 输入获准测试地址，多个用空格分开: ').split()
     if not 1<=len(hosts)<=6:p.error('1–6 targets / 目标')
+    if args.scope=="host" and len(hosts)!=1:p.error("One server per file / 实机只填一个地址")
     if not args.at and args.days!=1:p.error('--days needs --at')
     if args.verify_exit is not None and not 1<=args.verify_exit<=65535:p.error('Invalid proxy port')
     try:
@@ -184,7 +186,7 @@ def main():
     print('Keep this mapping privately / 请私下保存编号对应关系。Ctrl+C stops / 可停止。')
     folder=Path.cwd()/('my-report-'+dt.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     folder.mkdir(mode=0o700)
-    data=dict(schema='vfg-2',plan=[x.astimezone().isoformat(timespec='seconds') for x in times],
+    data=dict(schema='vfg-2',scope=args.scope,plan=[x.astimezone().isoformat(timespec='seconds') for x in times],
               count=args.count,runs=[],missed=[],exit='untested')
     save(folder,data)
     print(folder,flush=True)

@@ -1,5 +1,7 @@
 # Compare providers and schedule peak-hour tests
 
+Windows users can use the graphical helper above. For Python below add --scope buy before purchase or --scope host for one delivered server. Confirm legacy files manually.
+
 ## First run
 
 1. Get permitted targets and open ports for the same region and route as each candidate. Record renewal cost, quota rules and refund deadline. Leave unavailable evidence unknown.

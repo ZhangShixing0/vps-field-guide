@@ -18,7 +18,7 @@ const questions = [
   <main class="atlas">
     <section class="hero">
       <div>
-        <small>{{ t('VPS 实地手册　 /　 2.0', 'VPS FIELD GUIDE　 /　 2.0') }}</small>
+        <small>{{ t('VPS 实地手册　 /　 2.1', 'VPS FIELD GUIDE　 /　 2.1') }}</small>
         <h1>
           {{ t('搭好第一台 VPS', 'Set up your first VPS.') }}<br />{{
             t('看懂每一次连接', 'Trace each connection.')
@@ -33,6 +33,7 @@ const questions = [
           }}
         </p>
         <div class="actions">
+          <a :href="url('buy')">{{ t('还没买，帮我选', 'Help me choose') }} →</a>
           <a :href="url('plan')">{{ t('选我的搭建路线', 'Plan my setup') }}　→</a
           ><a :href="url('diagnose')">{{ t('我遇到了故障', 'Troubleshoot') }}　→</a>
         </div>

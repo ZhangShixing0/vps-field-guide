@@ -6,7 +6,7 @@
 
 **[Read online](https://zhangshixing0.github.io/vps-field-guide/en/) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [SSH and peak-hour drills](https://zhangshixing0.github.io/vps-field-guide/en/field.html)**
 
-**2.0**　[Plan my setup](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Schedule peak tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [AI skill](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Generate a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+**2.1** [Buying your first VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · 　[Plan my setup](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Schedule peak tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [AI skill](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Generate a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
 
 [Start with an AI assistant](AI-START-HERE.md) · [Download the standalone skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
 

@@ -17,3 +17,13 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
 for name in ("field-tools.zip","deploy-personal-vps.zip"):
     with ZipFile(out/name) as z:
         if z.testzip(): raise ValueError(name)
+
+import os, subprocess
+win=Path("tools/windows")
+if os.name=="nt":
+    subprocess.run(["powershell.exe","-NoProfile","-File",str(win/"build.ps1")],check=True)
+if (win/"out/FieldProbe.exe").exists():
+    with ZipFile(out/"field-windows.zip","w",ZIP_DEFLATED) as z:
+        z.write(win/"out/FieldProbe.exe","FieldProbe.exe")
+        for name in ("FieldProbe.cs","Verify.cs","build.ps1","README.md"):
+            z.write(win/name,name)

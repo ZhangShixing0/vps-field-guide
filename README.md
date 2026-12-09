@@ -6,7 +6,7 @@
 
 **[在线阅读](https://zhangshixing0.github.io/vps-field-guide/) · [按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html) · [SSH 交接与晚高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)**
 
-**2.0**　[选择搭建路线](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [定时测下午与晚高峰](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [AI 部署 Skill](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [生成验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)
+**2.1** [第一次买 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [第一次登录](https://zhangshixing0.github.io/vps-field-guide/unbox.html) · 　[选择搭建路线](https://zhangshixing0.github.io/vps-field-guide/plan.html) · [定时测下午与晚高峰](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [AI 部署 Skill](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [生成验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)
 
 [让 AI 直接阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
 

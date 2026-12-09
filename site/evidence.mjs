@@ -91,13 +91,6 @@ export function findings(d, en) {
   const t = (a, b) => (en ? b : a),
     notes = []
   const all = d.runs.flatMap((r) => r.rows.map((x) => ({ ...x, at: r.at })))
-  if (new Set(d.runs.map((r) => r.at.slice(11, 16))).size < 2)
-    notes.push(
-      t(
-        '尚不能对照不同时段。补测平峰和常用高峰。',
-        'No time-of-day comparison yet. Add quiet and busy windows.',
-      ),
-    )
   if (d.runs.length < d.plan.length)
     notes.push(
       t('计划尚有空缺，未采样的时段不能计作成功。', 'Some windows have no samples. Leave them open.'),
@@ -135,26 +128,6 @@ export function findings(d, en) {
     notes.push(line)
   }
   return notes
-}
-export function verdict(plan, status, data, en) {
-  const t = (a, b) => (en ? b : a)
-  if (data?.exit === 'mismatch' || plan.checks.some((c) => status[c.id] === 'fail'))
-    return t('有失败项，请修复后复测', 'Failed checks need a retest')
-  if (plan.blocked) return t('路线条件待确认，暂缓验收', 'Route prerequisites still open')
-  if (plan.checks.some((c) => status[c.id] !== 'pass' && !(c.optional && status[c.id] === 'na')))
-    return t('还有未测项目', 'Checks outstanding')
-  if (
-    data &&
-    (data.runs.length !== data.plan.length ||
-      data.exit === 'unknown' ||
-      new Set(data.runs.map((r) => r.at.slice(11, 16))).size < 2 ||
-      data.runs.some((r) => r.rows.some((x) => x.tcp.ok !== data.count || x.ping.ok !== data.count)))
-  )
-    return t(
-      '人工项已完成，导入数据仍需复核',
-      'Manual checks complete, review incomplete or unsuccessful measurements',
-    )
-  return t('所选人工项目通过，范围仅限本次记录', 'Selected manual checks passed for this record only')
 }
 export function evidenceText(d, en) {
   if (!d) return en ? 'No measurement file imported.' : '未导入自动测量文件。'

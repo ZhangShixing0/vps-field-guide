@@ -19,3 +19,4 @@ site/pages/
 site/.vitepress/dist/
 site/.vitepress/cache/
 site/.vitepress/.temp/
+tools/windows/out/

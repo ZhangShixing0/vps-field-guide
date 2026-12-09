@@ -1,5 +1,7 @@
 # Generate your VPS acceptance report
 
+Failures take priority over conflicts, missing evidence and review flags. Clear all before a pass. Export partial reports anytime. Without a server snapshot the assessment stays incomplete. Results apply only to this network and time.
+
 ## What needs a separate test
 
 The probe summarizes Ping, TCP and optional HTTPS exit comparisons. Check time windows, network and target labels. Save failures and retests separately.
@@ -27,3 +29,12 @@ sudo python3 -I ~/server_check.py
 ```
 
 Save the complete JSON output as UTF-8 server.json on your computer and import it above. Omit sudo to leave SSH unknown. The script changes no service, SSH setting or firewall. Investigate validation errors before changes. Defaults cannot prove a particular login works. An absent reboot marker cannot establish patch status.
+
+
+### Save directly on your computer
+
+After copying and reviewing the script, if your account already has sufficient rights, run this in your local terminal. Use a fresh filename. Check that the file contains only JSON. On Windows use PowerShell 7 for UTF-8 or save the output manually as UTF-8. Never share login details.
+
+```sh
+ssh USER@HOST "python3 -I ~/server_check.py" > server.json
+```

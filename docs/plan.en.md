@@ -1,5 +1,7 @@
 # Choose a setup for your VPS
 
+Start with [buying](buy.en.md). Ask AI about your current step.
+
 ## How to use the plan
 
 Answer two short groups of questions and open the steps in order. Start before buying if needed. Measure uncertain conditions and update the answers.

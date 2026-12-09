@@ -62,7 +62,7 @@ for (const en of [false, true]) {
           (en ? 'Walk through the packet observations' : '按收包结果一步步排查') +
           '](diagnose.md#udp)\n',
       )
-    if (['plan', 'measure', 'assistant', 'report'].includes(slug))
+    if (['buy','plan', 'measure', 'assistant', 'report'].includes(slug))
       s = s.replace('\n', '\n\n<Guide mode="' + slug + '" />\n')
     write(pre + slug + '.md', s.replace(/`(docker ps --format [^`]+)`/g, '<code v-pre>$1</code>'))
   }

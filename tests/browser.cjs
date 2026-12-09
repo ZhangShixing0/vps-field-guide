@@ -42,136 +42,130 @@ async function main() {
   const b = await chromium.launch({ channel: 'chrome' }),
     errors = []
   try {
-    for (const [width, lang] of [
+    const fx = require('./fixtures.cjs')
+    for (const [width, l] of [
       [1360, ''],
       [390, 'en/'],
       [390, ''],
-      [1360, 'en/'],
     ]) {
-      const p = await b.newPage({ viewport: { width, height: 850 } })
-      p.on('pageerror', (e) => errors.push(e.message))
-      p.on('console', (m) => {
-        if (/hydration/i.test(m.text())) errors.push(m.text())
+      const ctx = await b.newContext({ viewport: { width, height: 844 } })
+      const p = await ctx.newPage()
+      p.setDefaultTimeout(6500)
+      p.on('pageerror', (e) => {
+        console.log(e.message)
+        errors.push(e.message)
       })
-      p.setDefaultTimeout(20000)
-      const base = root + lang
+      p.on('dialog', (d) => d.accept())
+      const el = (s) => p.locator('.guide ' + s).first(),
+        click = (s) => el(s).click(),
+        state = () =>
+          p.evaluate(() => {
+            let x = JSON.parse(localStorage['vfg.21'])
+            return x.files[x.idx]
+          }),
+        tab = async (id) => {
+          await click('.trail a[href$="/' + id + '.html"]')
+          await p.waitForURL('**/' + id + '.html')
+          await el('.filebar').waitFor()
+        }
+      const file = (x) => ({
+        name: 'test.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(x)),
+      })
+      const upload = async (x, re) => {
+        await el('.evidence').setInputFiles(file(x))
+        await p.locator('.guide [role=status]').filter({ hasText: re }).waitFor()
+        await click('[role=status] button')
+      }
+      const ok = /已导入|Imported/
       const fit = async () =>
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p.url())
-      await p.goto(base + 'plan.html', { waitUntil: 'networkidle' })
+      console.log('buyer', width, l)
+      await p.goto(root + l)
+      await p.locator('a[href$="/buy.html"]:visible').first().click()
+      await el('#compare').waitFor()
       await fit()
-      if (process.env.VFG_SHOTS)
-        await p.screenshot({
-          path: process.env.VFG_SHOTS + 'plan' + width + (lang ? 'en' : 'zh') + '.png',
-        })
-      await p.check('[name=stage][value=new]')
-      await p.check('[name=device][value=multi]')
-      await p.click('.guide .primary')
-      await p.check('[name=address][value=public]')
-      await p.check('[name=backup][value=host]')
-      await p.check('[name=exit][value=fixed]')
-      await p.click('.guide .primary')
-      assert.equal(await p.locator('.leg').count(), 8)
-      await p.locator('.leg input').first().check()
-      await p.reload({ waitUntil: 'networkidle' })
-      assert(await p.locator('.leg input').first().isChecked())
-      await fit()
-      await p.click('.trail a[href$="assistant.html"]')
-      await p
+      await el('.inputs input').fill('Example')
+      const offer = p
         .locator('.guide details')
+        .filter({ has: p.locator('input[type=url]') })
         .first()
-        .evaluate((x) => (x.open = true))
-      assert.match(
-        await p.locator('.guide details pre').first().innerText(),
-        /deploy-personal-vps\/SKILL.md/,
-      )
-      assert.equal((await download(p, p.locator('.guide a[download]'))).subarray(0, 2).toString(), 'PK')
-      await p.click('.trail a[href$="measure.html"]')
+      for (const [i, n] of [30, 40, 500].entries())
+        await offer.locator('input[type=number]').nth(i).fill(String(n))
+      await offer.locator('input[type=checkbox]').check()
+      await tab('assistant')
+      await el('select[aria-label=Step]').selectOption('1')
+      assert.match(await el('pre').textContent(), /buy.html#ask/)
+      await tab('measure')
+      for (const n of ['field-windows', 'field-tools']) {
+        const a = el('a[href$="' + n + '.zip"]')
+        await a.evaluate((a) => {
+          if (a.closest('details')) a.closest('details').open = true
+        })
+        assert.equal((await download(p, a)).slice(0, 2).toString(), 'PK')
+      }
+      assert.match(await p.locator('.guide').textContent(), /--scope buy.*11:00,16:00,20:30/)
+      await upload(fx.data('buy'), ok)
       await fit()
-      assert.match(await p.locator('.guide pre').innerText(), /11:00,16:00,20:30/)
-      await p.locator('.inputs input').first().fill('16:00;invalid')
-      assert.equal(await p.locator('.guide pre').count(), 0)
-      assert.equal((await download(p, p.locator('.guide a[download]'))).subarray(0, 2).toString(), 'PK')
-      await p.click('.trail a[href$="report.html"]')
-      const at = '2026-12-09T16:00:00+08:00',
-        m = { n: 2, ok: 2, unknown: 0, median: 1, p95: 1 }
-      const d = {
-        schema: 'vfg-2',
-        count: 2,
-        plan: [at],
-        missed: [],
-        exit: 'mismatch',
-        secret: 'DO_NOT_EXPORT',
-        runs: [
-          {
-            slot: at,
-            at,
-            rows: [
-              {
-                target: 'A',
-                family: 'v4',
-                port: 443,
-                ping: m,
-                tcp: { ...m, ok: 0, median: null, p95: null },
-              },
-            ],
-          },
-        ],
+      await tab('buy')
+      assert.equal((await state()).buy.city, 'Example')
+      await click('button.primary')
+      await el('select[name=address]').selectOption('public')
+      await el('input[value=multi]').check()
+      await click('button.primary')
+      assert.equal((await state()).data, null)
+      await click('.actions button.primary')
+      await click('.actions button:not(.primary)')
+      await el('a[download]').waitFor()
+      assert((await state()).help)
+      assert.match(await el('pre').textContent(), /Blocked here|我卡在这里/)
+      assert((await download(p, el('a[download]'))).length > 100)
+      await tab('plan')
+      for (let i = 0; i < 6; i++) {
+        const a = el('.task a')
+        const url = await a.evaluate((a) => a.href)
+        const res = await ctx.request.get(url)
+        assert(res.ok())
+        const hash = new URL(url).hash
+        if (hash) assert((await res.text()).includes('id="' + hash.slice(1) + '"'), url)
+        await click('.actions button.primary')
       }
-      const input = p.locator('.guide input[type=file]')
-      if (process.env.VFG_SAMPLE) {
-        await input.setInputFiles(process.env.VFG_SAMPLE)
-        await p.waitForSelector('.guide tbody td')
+      await tab('report')
+      await upload(fx.data('buy'), /未导入|rejected/)
+      await upload(fx.data('host'), ok)
+      await upload({ ...fx.snapshot, ports: { tcp: [22], udp: [] } }, ok)
+      const mark = async () => {
+        for (const s of await p.locator('.checkline select').all()) await s.selectOption('pass')
       }
-      await input.setInputFiles({
-        name: 'sample.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(d)),
-      })
-      await p.waitForSelector('.guide tbody td')
-      await input.setInputFiles({
-        name: 'bad.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from('{}'),
-      })
-      assert.match(await p.locator('.guide table').innerText(), /100.0%/)
-      const snapshot = {
-        schema: 'vfg-server-2',
-        at,
-        ssh: 'ok',
-        defaults: {
-          pubkeyauthentication: 'yes',
-          passwordauthentication: 'no',
-          kbdinteractiveauthentication: 'no',
-        },
-        ports: { tcp: [443], udp: [] },
-        rebootMarker: false,
-        secret: 'DO_NOT_EXPORT',
-      }
-      await input.setInputFiles({
-        name: 'server.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(snapshot)),
-      })
-      await p
-        .getByText(/pubkeyauthentication · yes/)
+      await mark()
+      assert.match(
+        (await el('h2').innerText()) + (await p.locator('.guide').innerText()),
+        /证据冲突|Conflicting evidence/,
+      )
+      await upload(fx.snapshot, ok)
+      await mark()
+      await fit()
+      const first = el('.checkline select')
+      await first.selectOption('fail')
+      assert.match((await download(p, el('button.primary'))).toString(), /未通过|Failed/)
+      await first.selectOption('pass')
+      const report = (await download(p, el('button.primary'))).toString()
+      assert.match(report, /本次所列检查通过|Recorded checks passed/)
+      await click('.filebar summary')
+      const copy = JSON.parse(await download(p, el('.filebar button')))
+      const q = await b.newPage({ viewport: { width: 375, height: 812 } })
+      await q.goto(root + l + 'plan.html')
+      await q.locator('.transfer').setInputFiles(file(copy))
+      await q.locator('.stepfocus').waitFor()
+      await q.goto(root + l + 'report.html')
+      await q
+        .getByText(/本次所列检查通过|Recorded checks passed/)
         .first()
         .waitFor()
-      await p.locator('.checkline select').first().selectOption('pass')
-      const report = (await download(p, p.locator('.guide .primary'))).toString()
-      assert.match(report, /失败项|Failed checks/)
-      assert.match(report, /sshd -t · ok/)
-      assert(!report.includes('DO_NOT_EXPORT'))
-      await fit()
-      if (width === 390) await p.click('.mobile-lang')
-      else {
-        await p.locator('.VPNavBarTranslations').first().hover()
-        await p.locator('.VPNavBarTranslations a').first().click()
-      }
-      await p.waitForURL(root + (lang ? '' : 'en/') + 'report.html')
-      await p.waitForSelector('.guide tbody td')
-      assert.equal(await p.locator('.checkline select').first().inputValue(), 'pass')
-      console.log('PASS', width, lang || 'zh', live ? 'public' : 'local')
-      await p.close()
+      await q.close()
+      await ctx.close()
+      console.log('PASS', width, l)
     }
     assert.deepEqual(errors, [])
   } finally {

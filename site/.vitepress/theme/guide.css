@@ -180,3 +180,116 @@
     flex-direction: column;
   }
 }
+
+.guide .filebar,
+.guide .task,
+.guide .graph {
+  padding: 16px;
+  margin: 18px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+.guide .task {
+  border-left: 4px solid var(--vp-c-brand-1);
+}
+.guide .stepfocus,
+.guide [id] {
+  scroll-margin-top: 100px;
+}
+.guide progress,
+.guide meter {
+  width: 100%;
+  accent-color: var(--vp-c-brand-1);
+}
+.guide :is(input, select, textarea, pre) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.guide input:not([type='radio'], [type='checkbox']),
+.guide select {
+  padding: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: inherit;
+}
+.guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.guide details {
+  margin: 10px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.guide .inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.guide .inputs label,
+.guide .inputs input {
+  display: block;
+  width: 100%;
+}
+.guide .sample {
+  display: grid;
+  grid-template-columns: auto minmax(30px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.guide [aria-current='step'] {
+  font-weight: bold;
+  border-color: currentColor;
+}
+.guide [role='status'] {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  max-width: min(360px, 90vw);
+  z-index: 50;
+  background: var(--vp-c-bg);
+  box-shadow: 0 5px 30px #0002;
+}
+.guide :focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.guide {
+  overflow-wrap: anywhere;
+}
+.guide button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .guide .sample {
+    display: block;
+  }
+  .guide button,
+  .guide summary {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .guide label.checkline {
+    display: grid;
+  }
+}
+
+.guide .loss {
+  grid-column: 1/-1;
+  color: var(--vp-c-text-2);
+  margin-bottom: 10px;
+}
+.guide .manualcopy {
+  width: 100%;
+  min-height: 180px;
+}
+.guide .sample small {
+  display: block;
+}
+
+.guide .filebar > small { display: block; margin-bottom: 8px; line-height: 1.55; }

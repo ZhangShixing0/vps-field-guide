@@ -1,12 +1,14 @@
 # 让 AI 按你的路线带着做
 
+先在步骤页选择任务。每轮只做一个动作。助手无法操作本机时，由你在指定窗口执行。换设备请私下导出档案，导回后选最新副本。
+
 ## 两种用法
 
 **只用聊天助手**。复制路线给能读取链接的助手。若读不到 GitHub，下载 Skill 并提供其中的 SKILL.md 和对应章节。让助手每次解释当前命令在哪里执行、预期结果和失败时如何退回。
 
 **使用 Codex**。解压独立包，将整个 deploy-personal-vps 文件夹放到工作项目的 `.agents/skills/` 下，保留 SKILL.md、agents、scripts 和 references。重新打开项目，必要时重启 Codex。输入下面的话，也可以附上本页生成的路线。
 
-> 请使用 $deploy-personal-vps。先核对我的情况，给出四步计划，从选机测线开始。未经验证的项目保持未测。最后交付脱敏报告。
+> 请使用 $deploy-personal-vps。沿用当前进度，每轮只给我一个动作，说明在哪操作、成功标志和失败时怎么办，等我反馈。未经验证的项目保持未测。最后交付脱敏报告。
 
 支持文档索引的助手还可读取 [llms.txt](https://zhangshixing0.github.io/vps-field-guide/llms.txt)。
 
