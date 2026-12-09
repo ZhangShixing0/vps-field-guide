@@ -1,6 +1,12 @@
-# Use an AI assistant with your plan
+# Get step-by-step help from AI
 
-Choose a task on Steps. Do one action per turn. Run it yourself if your assistant lacks local access. Transfer privately and resume the newest copy.
+[Open AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+
+1. Choose shopping, a new server or troubleshooting. In a hurry? Copy the starter and let AI ask the first question.
+2. Choose chat or a local assistant. Review the message and select your devices.
+3. Copy, open your own AI, paste and send. Report only the result of each step. Nothing is sent by the guide.
+
+To resume, use **Resume my task**. Review included observations and public links before sharing. Manage private transfers under **My progress**. New requests omit saved records.
 
 ## Two ways to start
 

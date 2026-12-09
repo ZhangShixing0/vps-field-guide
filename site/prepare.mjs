@@ -62,8 +62,14 @@ for (const en of [false, true]) {
           (en ? 'Walk through the packet observations' : '按收包结果一步步排查') +
           '](diagnose.md#udp)\n',
       )
-    if (['buy','plan', 'measure', 'assistant', 'report'].includes(slug))
+    if (['buy', 'plan', 'measure', 'report'].includes(slug))
       s = s.replace('\n', '\n\n<Guide mode="' + slug + '" />\n')
+    if (slug === 'assistant') {
+      const title = en ? 'AI setup' : 'AI 部署'
+      s = '---\nlayout: page\nsidebar: false\naside: false\ntitle: ' + title + '\ndescription: ' +
+        (en ? 'Get step-by-step help buying, setting up or troubleshooting your VPS.' : '选择你的进度，生成可以直接发给 AI 的选购、搭建或排障指令。') +
+        '\n---\n\n<Guide mode="assistant" />\n\n<noscript><a href="'+repo+'/blob/main/'+file+'">'+title+'</a></noscript>'
+    }
     write(pre + slug + '.md', s.replace(/`(docker ps --format [^`]+)`/g, '<code v-pre>$1</code>'))
   }
 }

@@ -39,7 +39,7 @@ const questions = [
         </div>
         <div class="launch">
           <a :href="url('measure')">{{ t('定时测线', 'Schedule probes') }} ↗</a
-          ><a :href="url('assistant')">{{ t('AI 部署 Skill', 'AI skill') }} ↗</a
+          ><a :href="url('assistant')">{{ t('AI 部署', 'AI setup') }} ↗</a
           ><a :href="url('report')">{{ t('生成验收报告', 'Build a report') }} ↗</a>
         </div>
       </div>

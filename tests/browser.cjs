@@ -50,9 +50,9 @@ async function main() {
     ]) {
       const ctx = await b.newContext({ viewport: { width, height: 844 } })
       const p = await ctx.newPage()
-      p.setDefaultTimeout(6500)
+      p.setDefaultTimeout(live ? 45000 : 8500)
       p.on('pageerror', (e) => {
-        console.log(e.message)
+        console.log(p.url(), e.stack)
         errors.push(e.message)
       })
       p.on('dialog', (d) => d.accept())
@@ -64,9 +64,11 @@ async function main() {
             return x.files[x.idx]
           }),
         tab = async (id) => {
+          if ((await el('.ac-tools button').isVisible()) && !(await el('.trail').isVisible()))
+            await click('.ac-tools button')
           await click('.trail a[href$="/' + id + '.html"]')
           await p.waitForURL('**/' + id + '.html')
-          await el('.filebar').waitFor()
+          await el(id === 'assistant' ? '.coach' : '.filebar').waitFor()
         }
       const file = (x) => ({
         name: 'test.json',
@@ -81,6 +83,69 @@ async function main() {
       const ok = /已导入|Imported/
       const fit = async () =>
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p.url())
+      console.log('assistant', width, l)
+      await p.goto(root + l + 'assistant.html')
+      await el('[data-choice=new]').waitFor()
+      await fit()
+      assert(!(await el('.filebar').isVisible()))
+      assert((await el('.ac-fast button').boundingBox()).y < 800)
+      const snap = async (name) => {
+        if (process.env.VFG_PREVIEW)
+          await p.screenshot({
+            path: process.env.VFG_PREVIEW + '-' + width + '-' + (l ? 'en' : 'zh') + '-' + name + '.png',
+            fullPage: true,
+          })
+      }
+      await snap('start')
+      await p.setViewportSize({ width: 320, height: 740 })
+      await fit()
+      await p.setViewportSize({ width, height: 844 })
+      // Exercise browser denial without touching the operator's clipboard.
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async () => {
+              throw Error('denied')
+            },
+          },
+        }),
+      )
+      await click('.ac-fast button')
+      assert.match(await el('.ac-paper textarea').inputValue(), /VPS/)
+      await click('[role=alert] button')
+      await el('.ac-example').waitFor()
+      await p.reload()
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+          value: {
+            writeText: async (s) => {
+              window.copiedPrompt = s
+            },
+          },
+        }),
+      )
+      await click('[data-choice=new]')
+      await snap('tools')
+      await click('[data-choice=local]')
+      await p.locator('.ac-devices button').nth(2).click()
+      const msg = await el('.ac-paper pre').innerText()
+      assert.match(msg, /unbox.html/)
+      assert.match(msg, /手机|phone/)
+      await fit()
+      await snap('preview')
+      await click('.ac-copy')
+      await el('.ac-example').waitFor()
+      assert.equal(await p.evaluate(() => window.copiedPrompt), msg)
+      await snap('sent')
+      await p.reload()
+      await click('[data-choice=buy]')
+      await click('[data-choice=chat]')
+      assert.match(await el('.ac-paper pre').innerText(), /buy.html/)
+      await p.reload()
+      await click('[data-choice=fix]')
+      await click('[data-choice=chat]')
+      assert.match(await el('.ac-paper pre').innerText(), /diagnose.html/)
       console.log('buyer', width, l)
       await p.goto(root + l)
       await p.locator('a[href$="/buy.html"]:visible').first().click()
@@ -95,6 +160,13 @@ async function main() {
         await offer.locator('input[type=number]').nth(i).fill(String(n))
       await offer.locator('input[type=checkbox]').check()
       await tab('assistant')
+      await el('.ac-resume').waitFor()
+      await tab('buy')
+      await click('a[href$="assistant.html#resume"]')
+      await el('select[aria-label=Step]').waitFor()
+      await click('.ac-content button.ac-link')
+      await el('.ac-resume').waitFor()
+      await click('.ac-resume')
       await el('select[aria-label=Step]').selectOption('1')
       assert.match(await el('pre').textContent(), /buy.html#ask/)
       await tab('measure')
@@ -117,6 +189,7 @@ async function main() {
       assert.equal((await state()).data, null)
       await click('.actions button.primary')
       await click('.actions button:not(.primary)')
+      await click('.ac-foot button[aria-controls=skill]')
       await el('a[download]').waitFor()
       assert((await state()).help)
       assert.match(await el('pre').textContent(), /Blocked here|我卡在这里/)

@@ -121,3 +121,18 @@ test('contradictions and missing periods override reported success', () => {
   p.data.exit = 'mismatch'
   assert.equal(audit(p, true).level, 'fail')
 })
+
+import { message, topics, devices } from '../site/assistant.mjs'
+test('fresh and quick prompts exclude saved records, local actions require consent', () => {
+  for (const en of [false, true])
+    for (const topic of [...topics, 'quick'])
+      for (const device of devices)
+        for (const mode of ['chat', 'local']) {
+          const result = message({ topic, device, mode, project: { name: 'private-marker' } }, en)
+          assert(!result.includes('private-marker'))
+          assert(result.includes('/deploy-personal-vps/SKILL.md'))
+          assert(result.includes('vps-field-guide/' + (en ? 'en/' : '')))
+          assert.match(result, /反馈|reply/)
+          if (mode === 'local' && topic !== 'quick') assert.match(result, /授权|authorization/)
+        }
+})

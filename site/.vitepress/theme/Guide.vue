@@ -14,13 +14,14 @@ import {
   labels,
   validHours,
   band,
-  modes,
   audit,
 } from '../../journey.mjs'
 import { cleanServer, serverText, rows, headings, exitText, findings } from '../../evidence.mjs'
-import { detail, report, handoff, link } from '../../coach.mjs'
+import { detail, report, link } from '../../coach.mjs'
+import Assistant from './Assistant.vue'
 import Shopping from './Shopping.vue'
 import Probe from './Probe.vue'
+const managing = ref(false)
 const props = defineProps({ mode: String }),
   { lang } = useData(),
   en = computed(() => lang.value === 'en'),
@@ -52,7 +53,7 @@ const tabs = [
   ['buy', '选购', 'Buy'],
   ['plan', '跟着做', 'Steps'],
   ['measure', '测线', 'Probe'],
-  ['assistant', '问 AI', 'Ask AI'],
+  ['assistant', 'AI 部署', 'AI setup'],
   ['report', '验收', 'Report'],
 ]
 const expected = computed(() => p.value.transport.toUpperCase() + ' ' + p.value.port)
@@ -254,7 +255,7 @@ async function move(i, complete = false) {
 }
 function help() {
   p.value.help = true
-  visit('assistant')
+  visit('assistant#resume')
 }
 function calendar(day, what) {
   if (!day) return
@@ -299,8 +300,14 @@ function reviewReport() {
 }
 </script>
 <template>
-  <div class="guide">
-    <div class="trail">
+  <div class="guide" :class="{ 'ai-page': mode === 'assistant' }">
+    <div v-if="mode === 'assistant'" class="ac-tools">
+      <a :href="withBase(en ? '/en/' : '/')">{{ t('← 在线手册', '← Field guide') }}</a
+      ><button :aria-expanded="managing" @click="managing = !managing">
+        {{ managing ? t('收起档案', 'Close records') : t('我的进度', 'My progress') }}
+      </button>
+    </div>
+    <div v-show="mode !== 'assistant' || managing" class="trail">
       <a
         v-for="[id, x, y] in tabs"
         :key="id"
@@ -309,9 +316,14 @@ function reviewReport() {
         >{{ t(x, y) }}</a
       >
     </div>
-    <template v-if="ready">
-      <div class="filebar">
-        <small>{{ t('仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。', 'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.') }}</small>
+    <template v-if="ready || mode === 'assistant'">
+      <div v-show="mode !== 'assistant' || managing" class="filebar">
+        <small>{{
+          t(
+            '仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。',
+            'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.',
+          )
+        }}</small>
         <label
           >{{ t('当前档案', 'Active file') }}
           <select v-model="idx">
@@ -387,7 +399,7 @@ function reviewReport() {
               )
             }}
           </p>
-          <a :href="url('assistant')">{{ t('让 AI 陪我选', 'Shop with AI') }} →</a>
+          <a :href="url('assistant#resume')">{{ t('让 AI 陪我选', 'Shop with AI') }} →</a>
         </div>
         <Shopping
           v-if="buy"
@@ -449,10 +461,7 @@ function reviewReport() {
               </select></label
             >
           </details>
-          <button
-            class="primary"
-            @click="startGuide"
-          >
+          <button class="primary" @click="startGuide">
             {{ t('开始第一步', 'Start my guide') }} →
           </button></template
         >
@@ -483,7 +492,7 @@ function reviewReport() {
                       : t('我完成了，下一步', 'Done, next step')
                   }}</button
                 ><button @click="help">{{ t('我卡住了', 'I’m stuck') }}</button
-                ><a :href="url('assistant')"
+                ><a :href="url('assistant#resume')"
                   >{{ t('让 AI 带我做这一步', 'Ask AI about this step') }} →</a
                 >
               </div>
@@ -544,75 +553,16 @@ function reviewReport() {
         }}</a>
         <Probe :key="idx" :kind="p.kind" :copy="copy" :url="url" />
       </template>
-      <template v-if="mode === 'assistant'">
-        <label
-          >{{ t('现在想做哪一步？', 'Which step are you on?') }}
-          <select aria-label="Step" :value="p.cursor" @change="move(Number($event.target.value))">
-            <option v-for="(item, i) in q.steps" :key="i" :value="i">
-              {{ i + 1 }} · {{ item.title }}
-            </option>
-          </select></label
-        >
-        <p>
-          {{
-            t(
-              '只要当前这一步。助手先说明在哪里做、成功时看到什么，再等你反馈。',
-              'One action at a time. The assistant explains where to work and what to expect, then waits.',
-            )
-          }}
-        </p>
-        <label
-          >{{ t('你用哪种方式？', 'How will you work?') }}
-          <select v-model="p.mode">
-            <option v-for="[id, x, y] in modes" :value="id" :key="id">{{ t(x, y) }}</option>
-          </select></label
-        >
-        <p>
-          {{
-            p.mode === 'chat'
-              ? t(
-                  '直接复制给聊天助手。它看不到你的电脑，按提示自己操作。',
-                  'Paste into chat. You run each step locally.',
-                )
-              : p.mode === 'local'
-                ? t(
-                    '下载 Skill 或复制提示。授权前先看变更范围。密码只在本机输入。',
-                    'Download the skill or copy the prompt. Review scope before granting access. Enter passwords locally.',
-                  )
-                : t(
-                    '直接打开操作说明，遇到问题再复制提示。',
-                    'Read the instructions and copy a prompt only if needed.',
-                  )
-          }}
-        </p>
-        <h3>
-          {{ p.help ? t('排查当前困难', 'Troubleshoot') : t('当前任务', 'Current task') }} ·
-          {{ s.title }}
-        </h3>
-        <p v-if="!buy && !p.planned" class="notice">
-          {{ t('尚未选路线，先告诉我们你的用途。', 'Choose your needs before handing off.') }}
-        </p>
-        <a :href="url('plan')">{{ t('选任务或返回进度', 'Choose a task or resume') }} →</a> ·
-        <a :href="url(s.page)">{{ t('操作说明', 'Instructions') }}</a>
-        <p>
-          {{
-            t(
-              '提示包含当前档案摘要、选购信息和检查结果。发送前检查公开链接及个人信息。请勿提供密码、私钥、二维码。',
-              'Review the current summary, product links and observations before sharing. Never send passwords, private keys or QR codes.',
-            )
-          }}
-        </p>
-        <button class="primary" :disabled="!buy && !p.planned" @click="copy(handoff(p, en))">
-          {{ t('复制这一步给 AI', 'Copy this step for AI') }}
-        </button>
-        <details>
-          <summary>{{ t('查看将发送的内容', 'Review prompt') }}</summary>
-          <pre>{{ handoff(p, en) }}</pre>
-        </details>
-        <a :href="withBase('/deploy-personal-vps.zip')" download
-          >{{ t('下载独立 Skill', 'Download standalone skill') }} ↓</a
-        ></template
-      >
+      <Assistant
+        :loaded="ready"
+        v-if="mode === 'assistant'"
+        :key="String(ready) + idx"
+        :p="p"
+        :name="title(p, idx)"
+        :en="en"
+        :url="url"
+        :has-record="buy || p.planned || !!p.data || !!p.server || !!p.name || p.done.length > 0"
+      />
       <template v-if="mode === 'report' || mode === 'measure' || (mode === 'buy' && buy)">
         <h2 id="import">
           {{
@@ -747,9 +697,7 @@ function reviewReport() {
           <h2>{{ v.title }}</h2>
           <p v-if="v.issues.length" class="advice">
             {{ t('下一步先处理', 'Start here') }} · {{ v.issues[0].text }}
-            <a
-              :href="url('assistant')"
-              @click="reviewReport"
+            <a :href="url('assistant#resume')" @click="reviewReport"
               >{{ t('让 AI 帮我核对', 'Review with AI') }} →</a
             >
           </p>
@@ -828,7 +776,7 @@ function reviewReport() {
           {{ t('下载当前报告', 'Download current report') }} ↓
         </button></template
       >
-      <p v-if="mode !== 'plan'">
+      <p v-if="mode !== 'plan' && mode !== 'assistant'">
         <a :href="url('plan')">{{ t('返回我的步骤', 'Resume my steps') }} →</a>
       </p>
     </template>
