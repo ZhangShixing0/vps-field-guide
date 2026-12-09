@@ -8,7 +8,7 @@
 
 Choose a server, connect your devices and check your VPN at each step.
 
-[![Read online](docs/badges/read.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+[![Read online](docs/badges/read.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=2)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
 [Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 

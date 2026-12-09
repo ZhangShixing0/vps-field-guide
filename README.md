@@ -1,12 +1,12 @@
 <div align="center">
 
-# VPS 自建 VPN 新手指南
+# VPS 自建 VPN 指南
 
 **简体中文** · [English](README.en.md)
 
 [![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=2.1.1)](https://zhangshixing0.github.io/vps-field-guide/)
 
-手册会一步步教你选服务器、搭建 VPN，再用手机和电脑验证连接。
+第一次搭 VPN？跟着手册选服务器、完成搭建，再用手机和电脑检查连接。
 
 [![在线阅读](docs/badges/read.svg)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
