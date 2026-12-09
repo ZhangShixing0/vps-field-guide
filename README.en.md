@@ -4,6 +4,8 @@
 
 [简体中文](README.md) · **[English](README.en.md)**
 
+**[Read online](https://zhangshixing0.github.io/vps-field-guide/en/) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [SSH and peak-hour drills](https://zhangshixing0.github.io/vps-field-guide/en/field.html)**
+
 [![VPS Field Guide. Open the walkthrough from first login to verified exit.](docs/figures/cover.en.svg)](docs/beginner-walkthrough.en.md)
 
 **Set up a first node, check which exit your browser uses, and measure how long a backup takes to carry a new request.**
@@ -29,9 +31,9 @@ For a first setup, have your provider console handy and a phone that can switch 
 
 The [troubleshooting FAQ](docs/faq.en.md) groups 24 questions by setup, recovery, connectivity, privacy, failover and maintenance. Each section links to a test you can run.
 
-A review of QQG's Los Angeles 9929 service measured TCP latency. Another user compared throughput after both protocols connected. Our phone test counted incoming UDP packets during a failed connection. Each observation answers a different question. [Comparison in Chinese](docs/community-notes.md#qqg)
+A review of QQG's Los Angeles 9929 service measured TCP latency. Another user compared throughput after both protocols connected. Our phone test counted incoming UDP packets during a failed connection. Each observation answers a different question. [Compare the evidence](docs/community-notes.en.md#qqg)
 
-The [annotated reading list in Chinese](docs/x-reading-list.md) covers 45 posts by 34 authors. One setup detail worth checking is the order of OpenSSH configuration fragments. A file named `99-*.conf` can lose to an earlier setting. [Check effective SSH settings](docs/beginner-walkthrough.en.md#access)
+The [annotated reading list](docs/x-reading-list.en.md) covers 45 posts by 34 authors. One setup detail worth checking is the order of OpenSSH configuration fragments. A file named `99-*.conf` can lose to an earlier setting. [Check effective SSH settings](docs/beginner-walkthrough.en.md#access)
 
 ## Why one page showed two exits
 

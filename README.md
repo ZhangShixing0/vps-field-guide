@@ -4,6 +4,8 @@
 
 **[简体中文](README.md)** · [English](README.en.md)
 
+**[在线阅读](https://zhangshixing0.github.io/vps-field-guide/) · [按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html) · [SSH 交接与晚高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)**
+
 [![从接入到出口：RackNerd 与 QQG 实测笔记。点击阅读新手教程](docs/figures/cover.svg)](docs/beginner-walkthrough.md)
 
 **从第一次 SSH 登录开始，在自己的网络上验证网页出口、备用节点接手时间和断线后的恢复。**

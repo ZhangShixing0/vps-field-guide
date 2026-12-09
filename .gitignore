@@ -13,3 +13,9 @@ __pycache__/
 private/
 captures/
 my-report*
+
+node_modules/
+site/pages/
+site/.vitepress/dist/
+site/.vitepress/cache/
+site/.vitepress/.temp/

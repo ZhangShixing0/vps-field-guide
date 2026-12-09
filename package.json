@@ -1,0 +1,16 @@
+{
+  "name": "vps-field-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepareDocs": "node site/prepare.mjs",
+    "dev": "npm run prepareDocs && vitepress dev site",
+    "build": "npm run prepareDocs && vitepress build site && node site/check.mjs",
+    "preview": "vitepress preview site",
+    "deploy": "npm run build && node site/deploy.mjs"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4",
+    "vue": "^3.5.13"
+  }
+}

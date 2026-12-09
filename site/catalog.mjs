@@ -1,0 +1,8 @@
+export const groups=[
+[['从零开始','Start here'],['beginner-walkthrough','从买机到验收','Purchase to verification'],['first-vps','首次登录与 WireGuard','First login and WireGuard'],['field','SSH 交接与晚高峰测试','SSH handover and peak hours']],
+[['故障排查','Troubleshooting'],['diagnose','按症状排查','Choose a symptom'],['faq','常见问题 24 问','24 common questions'],['hysteria-timeout','Hysteria 2 超时','Hysteria 2 timeouts'],['global-ip-leak','全局模式与本地 IP','Global mode and local IPs'],['failover-test','主备切换与回切','Failover and failback']],
+[['验收与实录','Verification and evidence'],['acceptance','线路验收','Connection checks'],['worksheet','验收记录表','Test worksheet'],['cases','RackNerd 与 QQG 实录','RackNerd and QQG'],['community-notes','社区经验','Community lessons'],['x-reading-list','45 条阅读清单','45 field reports']]
+]
+export const pages=groups.flatMap(g=>g.slice(1))
+export const origin='https://zhangshixing0.github.io',base='/vps-field-guide/'
+export const repo='https://github.com/ZhangShixing0/vps-field-guide'

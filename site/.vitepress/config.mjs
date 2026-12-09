@@ -1,0 +1,22 @@
+import {defineConfig} from 'vitepress'
+import {fileURLToPath} from 'node:url'
+import {groups,origin,base,repo} from '../catalog.mjs'
+function locale(en){
+ const path=en?'/en/':'/',t=(a,b)=>en?b:a
+ return {label:t('简体中文','English'),lang:t('zh-CN','en'),link:path,description:t('从购买 VPS、SSH 与 WireGuard 搭建，到 FlClash、Hysteria 2 超时、出口核对和主备切换的实测手册。','Build and test a self-hosted VPN. Follow SSH and WireGuard setup, diagnose Hysteria 2 timeouts, check browser exits and rehearse failover.'),themeConfig:{
+ nav:[['beginner-walkthrough',t('新机上手','Start')],['diagnose',t('故障排查','Troubleshoot')],['acceptance',t('线路验收','Verify')],['cases',t('实测记录','Field notes')]].map(([id,text])=>({text,link:path+id})),
+ sidebar:groups.map(([title,...rows])=>({text:title[+en],items:rows.map(([id,a,b])=>({text:t(a,b),link:path+id}))})),
+ outline:{level:[2,3],label:t('本页目录','On this page')},docFooter:{prev:t('上一篇','Previous'),next:t('下一篇','Next')},sidebarMenuLabel:t('目录','Menu'),returnToTopLabel:t('返回顶部','Back to top'),langMenuLabel:t('切换语言','Language'),skipToContentLabel:t('跳到正文','Skip to content'),
+ footer:{message:t('回环信使插图由 OpenAI 辅助生成 · 仅在获授权的网络上测试','Courier artwork created with OpenAI · Test only on authorized networks')}
+ }}
+}
+export default defineConfig({
+ head:[['link',{rel:'icon',href:base+'icon.png'}]],title:'VPS Field Guide',base,srcDir:'pages',appearance:false,locales:{root:locale(false),en:locale(true)},
+ vite:{publicDir:fileURLToPath(new URL('../public',import.meta.url))},
+ sitemap:{hostname:origin+base},
+ themeConfig:{socialLinks:[{icon:'github',link:repo}],search:{provider:'local',options:{locales:{root:{translations:{button:{buttonText:'搜索手册',buttonAriaLabel:'搜索手册'},modal:{noResultsText:'没有找到相关内容',resetButtonTitle:'清空',footer:{selectText:'选择',navigateText:'移动',closeText:'关闭'}}}}},miniSearch:{options:{tokenize:s=>s.toLowerCase().match(/[\u3400-\u9fff]|[a-z0-9]+/g)||[]},searchOptions:{prefix:true,boost:{title:5,titles:3}}}}}},
+ transformPageData(p){if(p.relativePath==='404.md')return
+ const path=p.relativePath.replace(/^en\//,'').replace(/index\.md$/,'').replace(/\.md$/,'.html'),url=origin+base,canonical=url+(p.relativePath.startsWith('en/')?'en/':'')+path
+ p.frontmatter.head=[['link',{rel:'canonical',href:canonical}],...['zh-CN','en','x-default'].map(l=>['link',{rel:'alternate',hreflang:l,href:url+(l==='en'?'en/':'')+path}]),['meta',{property:'og:image',content:url+'coast.webp'}],['meta',{property:'og:title',content:p.title+' · VPS Field Guide'}]]
+ }
+})

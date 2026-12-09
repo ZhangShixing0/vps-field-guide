@@ -138,7 +138,7 @@ It depends on routing. Simulate loss in an isolated copy. If a fixed exit is req
 
 Share redacted versions, network type, times, error class and minimal steps. Revoke and rotate exposed credentials or subscriptions.
 
-See the [two-host records](cases.en.md) and [community sources in Chinese](community-notes.md). Copy this redacted format when asking for help.
+See the [two-host records](cases.en.md) and [community sources](community-notes.en.md). Copy this redacted format when asking for help.
 
 ```text
 Time and zone / device / network / version:
