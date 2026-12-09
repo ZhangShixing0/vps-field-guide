@@ -1,0 +1,182 @@
+.guide fieldset {
+  clear: both;
+}
+.guide ul.notice {
+  padding-left: 32px;
+}
+.guide .trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #bfcac2;
+  padding: 8px 0 14px;
+}
+.guide .trail a {
+  padding: 5px 12px;
+  text-decoration: none;
+  border-radius: 5px;
+}
+.guide .trail [aria-current] {
+  background: #154744;
+  color: white;
+}
+.guide .quiet,
+.guide .clear {
+  font-size: 14px;
+  color: #546965;
+}
+.guide .kicker {
+  font-weight: bold;
+  color: #a43a10;
+}
+.guide .stepfocus {
+  scroll-margin-top: 100px;
+  outline: 0;
+}
+.guide fieldset {
+  border: 0;
+  margin: 22px 0;
+  padding: 0;
+}
+.guide legend,
+.guide .leg label {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.guide fieldset label,
+.guide button,
+.guide select,
+.guide .inputs input,
+.guide input[type='number'] {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #99afa6;
+  border-radius: 6px;
+  background: #fffdf8;
+  padding: 9px 12px;
+  margin: 3px 7px 3px 0;
+  cursor: pointer;
+  color: #163435;
+}
+.guide input[type='radio'],
+.guide input[type='checkbox'] {
+  appearance: auto;
+  accent-color: #08645b;
+  width: 17px;
+  height: 17px;
+  margin-right: 9px;
+  vertical-align: middle;
+}
+.guide fieldset label.selected,
+.guide button:hover {
+  background: #e1eee8;
+  border-color: #125c53;
+}
+.guide button.primary {
+  background: #ff792e;
+  font-weight: bold;
+  border-color: #163435;
+}
+.guide :focus-visible {
+  outline: 3px solid #09746a;
+  outline-offset: 3px;
+}
+.guide progress {
+  width: 100%;
+  accent-color: #075e57;
+  margin: 20px 0;
+}
+.guide .leg,
+.guide .checkline {
+  display: block;
+  padding: 18px 0;
+  border-bottom: 1px solid #cbd4ca;
+}
+.guide .leg p {
+  margin: 7px 0;
+}
+.guide .notice {
+  border-left: 4px solid #e66323;
+  background: #fff0dc;
+  padding: 12px;
+}
+.guide .inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.guide .inputs input,
+.guide .inputs select {
+  display: block;
+  width: 100%;
+}
+.guide input,
+.guide select {
+  max-width: 100%;
+}
+.guide .checkline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.guide .checkline select {
+  flex-shrink: 0;
+}
+.guide pre,
+.guide textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #163435;
+  color: #fffaf1;
+  padding: 15px;
+  border-radius: 6px;
+  margin: 16px 0;
+  width: 100%;
+}
+.guide textarea {
+  height: 170px;
+}
+.guide summary {
+  cursor: pointer;
+  margin: 20px 0;
+}
+.guide td,
+.guide th {
+  white-space: nowrap;
+}
+.guide [role='status']:not(:empty) {
+  position: sticky;
+  bottom: 12px;
+  background: #154744;
+  color: white;
+  padding: 10px;
+  border-radius: 5px;
+  z-index: 2;
+}
+.atlas .launch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: bold;
+}
+@media (max-width: 580px) {
+  .guide .inputs {
+    grid-template-columns: 1fr;
+  }
+  .guide fieldset label {
+    display: flex;
+    margin: 5px 0;
+  }
+  .guide .trail a {
+    padding: 4px 6px;
+  }
+  .guide .checkline {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

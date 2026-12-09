@@ -4,7 +4,7 @@ import {groups,origin,base,repo} from '../catalog.mjs'
 function locale(en){
  const path=en?'/en/':'/',t=(a,b)=>en?b:a
  return {label:t('简体中文','English'),lang:t('zh-CN','en'),link:path,description:t('从购买 VPS、SSH 与 WireGuard 搭建，到 FlClash、Hysteria 2 超时、出口核对和主备切换的实测手册。','Build and test a self-hosted VPN. Follow SSH and WireGuard setup, diagnose Hysteria 2 timeouts, check browser exits and rehearse failover.'),themeConfig:{
- nav:[['beginner-walkthrough',t('新机上手','Start')],['diagnose',t('故障排查','Troubleshoot')],['acceptance',t('线路验收','Verify')],['cases',t('实测记录','Field notes')]].map(([id,text])=>({text,link:path+id})),
+ nav:[['plan',t('选路线','Plan')],['beginner-walkthrough',t('新机上手','Start')],['diagnose',t('故障排查','Troubleshoot')],['acceptance',t('线路验收','Verify')],['cases',t('实测记录','Field notes')]].map(([id,text])=>({text,link:path+id})),
  sidebar:groups.map(([title,...rows])=>({text:title[+en],items:rows.map(([id,a,b])=>({text:t(a,b),link:path+id}))})),
  outline:{level:[2,3],label:t('本页目录','On this page')},docFooter:{prev:t('上一篇','Previous'),next:t('下一篇','Next')},sidebarMenuLabel:t('目录','Menu'),returnToTopLabel:t('返回顶部','Back to top'),langMenuLabel:t('切换语言','Language'),skipToContentLabel:t('跳到正文','Skip to content'),
  footer:{message:t('回环信使插图由 OpenAI 辅助生成 · 仅在获授权的网络上测试','Courier artwork created with OpenAI · Test only on authorized networks')}

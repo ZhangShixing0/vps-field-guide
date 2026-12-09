@@ -1,0 +1,6 @@
+interface:
+  display_name: "VPS Field Guide"
+  short_description: "Compare routes, deploy safely and verify a personal VPS"
+  default_prompt: "Use $deploy-personal-vps to plan my VPS setup, compare peak-hour results and prepare a redacted acceptance report. Ask only for missing facts."
+policy:
+  allow_implicit_invocation: false

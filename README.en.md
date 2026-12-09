@@ -6,6 +6,10 @@
 
 **[Read online](https://zhangshixing0.github.io/vps-field-guide/en/) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [SSH and peak-hour drills](https://zhangshixing0.github.io/vps-field-guide/en/field.html)**
 
+**2.0**　[Plan my setup](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Schedule peak tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [AI skill](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Generate a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+
+[Start with an AI assistant](AI-START-HERE.md) · [Download the standalone skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
+
 [![VPS Field Guide. Open the walkthrough from first login to verified exit.](docs/figures/cover.en.svg)](docs/beginner-walkthrough.en.md)
 
 **Set up a first node, check which exit your browser uses, and measure how long a backup takes to carry a new request.**
