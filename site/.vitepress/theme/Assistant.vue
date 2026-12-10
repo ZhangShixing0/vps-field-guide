@@ -1,14 +1,13 @@
 <script setup>
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { withBase } from 'vitepress'
-import { message, devices } from '../../assistant.mjs'
+import { message } from '../../assistant.mjs'
 import { journey } from '../../journey.mjs'
 const props = defineProps(['p', 'en', 'url', 'name', 'hasRecord', 'loaded'])
 const t = (a, b) => (props.en ? b : a)
 const stage = ref(0),
   topic = ref(''),
   mode = ref(props.p.mode === 'local' ? 'local' : 'chat'),
-  device = ref('ask'),
   task = ref(props.p.cursor),
   manual = ref(false),
   copied = ref(false),
@@ -21,7 +20,7 @@ const steps = computed(() => journey(props.p, props.en).steps)
 const resume = computed(() => topic.value === 'resume')
 const prompt = computed(() =>
   message(
-    { topic: topic.value, mode: mode.value, device: device.value, project: props.p, task: task.value },
+    { topic: topic.value, mode: mode.value, project: props.p, task: task.value },
     props.en,
   ),
 )
@@ -105,10 +104,6 @@ async function go(n) {
   await nextTick()
   heading.value?.focus({ preventScroll: true })
   window.scrollTo(0, 0)
-}
-function chooseDevice(d) {
-  device.value = d
-  manual.value = false
 }
 function finishManual() {
   copied.value = false
@@ -284,20 +279,6 @@ onMounted(() => {
               {{ choices.find((x) => x[0] === topic)?.[2] }} ·
               {{ mode === 'local' ? t('本地工具', 'Local tool') : t('聊天助手', 'Chat') }}
             </p>
-            <div class="ac-devices" role="group" :aria-label="t('使用设备', 'Devices')">
-              <button
-                v-for="(d, i) in devices"
-                :key="d"
-                :aria-pressed="device === d"
-                @click="chooseDevice(d)"
-              >
-                {{
-                  t(['让 AI 问我', '电脑', '手机', '两者都用'], ['Ask me', 'Computer', 'Phone', 'Both'])[
-                    i
-                  ]
-                }}
-              </button>
-            </div>
           </template>
           <p v-else class="ac-intro">
             {{

@@ -122,17 +122,34 @@ test('contradictions and missing periods override reported success', () => {
   assert.equal(audit(p, true).level, 'fail')
 })
 
-import { message, topics, devices } from '../site/assistant.mjs'
-test('fresh and quick prompts exclude saved records, local actions require consent', () => {
+import { message, topics } from '../site/assistant.mjs'
+
+function checkQuestions(result, en) {
+  assert.match(result, en ? /one missing question at a time/ : /每次只问一件事/)
+  assert.match(result, en ? /operating system, app or network/ : /操作系统、客户端和网络环境/)
+  assert.match(result, en ? /Skip confirmed details/ : /不要重复询问/)
+  assert.doesNotMatch(result, /我用电脑。|我用手机。|I use a phone[.]|I use a computer[.]/)
+}
+
+test('fresh and quick prompts ask as needed without copying saved records', () => {
   for (const en of [false, true])
     for (const topic of [...topics, 'quick'])
-      for (const device of devices)
-        for (const mode of ['chat', 'local']) {
-          const result = message({ topic, device, mode, project: { name: 'private-marker' } }, en)
-          assert(!result.includes('private-marker'))
-          assert(result.includes('/deploy-personal-vps/SKILL.md'))
-          assert(result.includes('vps-field-guide/' + (en ? 'en/' : '')))
-          assert.match(result, /反馈|reply/)
-          if (mode === 'local' && topic !== 'quick') assert.match(result, /授权|authorization/)
-        }
+      for (const mode of ['chat', 'local']) {
+        const result = message({ topic, mode, project: { name: 'private-marker' } }, en)
+        checkQuestions(result, en)
+        assert(!result.includes('private-marker'))
+        assert(result.includes('/deploy-personal-vps/SKILL.md'))
+        assert(result.includes('vps-field-guide/' + (en ? 'en/' : '')))
+        assert.match(result, /反馈|reply/)
+        if (mode === 'local' && topic !== 'quick') assert.match(result, /授权|authorization/)
+      }
+})
+test('resuming keeps the saved device and asks only for missing context', () => {
+  const project = fresh('host')
+  project.a.device = 'multi'
+  for (const en of [false, true]) {
+    const result = message({ topic: 'resume', project, task: 0 }, en)
+    checkQuestions(result, en)
+    assert.match(result, en ? /Desktop and phone/ : /电脑和手机/)
+  }
 })

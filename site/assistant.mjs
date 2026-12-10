@@ -1,8 +1,7 @@
 import { origin, base } from './catalog.mjs'
-import { link, handoff } from './coach.mjs'
+import { link, handoff, askAsNeeded } from './coach.mjs'
 export const topics = ['buy', 'new', 'fix']
-export const devices = ['ask', 'desktop', 'phone', 'both']
-export function message({ topic, mode = 'chat', device = 'ask', project, task }, en = false) {
+export function message({ topic, mode = 'chat', project, task }, en = false) {
   const t = (a, b) => (en ? b : a)
   if (topic === 'resume') {
     const p = { ...project, mode, cursor: task, help: project.help && task === project.cursor }
@@ -12,16 +11,16 @@ export function message({ topic, mode = 'chat', device = 'ask', project, task },
   const start =
     [
       t(
-        '我还没买 VPS。先问预算、常用网络和用途。帮我比较续费、退款条件，安排平峰、下午和晚高峰测线。',
-        'I am shopping for a VPS. Ask about budget, network and use. Compare renewals and refunds. Plan quiet, afternoon and evening tests.',
+        '我还没买 VPS。先了解我打算用它做什么，再按需确认预算和常用网络。帮我比较续费、退款条件，安排平峰、下午和晚高峰测线。',
+        'I am shopping for a VPS. Start with my goal. Check budget and network when needed. Compare renewals and refunds. Plan quiet, afternoon and evening tests.',
       ),
       t(
         '我刚买好 VPS。先带我找到服务商的救援控制台并验证登录。了解用途后再推荐方案，保留恢复通道。',
         'I just bought a VPS. Help me find the recovery console and verify login. Ask about my goals before suggesting a setup. Preserve recovery access.',
       ),
       t(
-        '我的连接有问题。先问具体症状和受影响的设备。从只读检查开始，保留可用配置，每次只改变一个条件。',
-        'My connection is failing. Ask about symptoms and affected devices. Start with read-only checks. Preserve working settings and change one variable at a time.',
+        '我的连接有问题。先了解具体症状，再判断需要核对哪些设备。从只读检查开始，保留可用配置，每次只改变一个条件。',
+        'My connection is failing. Start with the symptom, then identify affected devices as needed. Start with read-only checks. Preserve working settings and change one variable at a time.',
       ),
     ][i] ||
     t(
@@ -31,13 +30,7 @@ export function message({ topic, mode = 'chat', device = 'ask', project, task },
   const page = ['buy', 'unbox', 'diagnose'][i]
   return [
     start,
-    i < 0
-      ? ''
-      : {
-          desktop: t('我用电脑。', 'I use a computer.'),
-          phone: t('我用手机。', 'I use a phone.'),
-          both: t('我用电脑和手机。', 'I use a computer and a phone.'),
-        }[device],
+    askAsNeeded(en),
     t(
       '请用中文，参考 VPS 实地手册。打不开时请告诉我需要哪一节。',
       'Guide me in English using VPS Field Guide. If unavailable, tell me which section to provide.',

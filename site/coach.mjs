@@ -164,6 +164,12 @@ export function report(p, en) {
     ),
   ].join('\n\n')
 }
+export function askAsNeeded(en) {
+  return en
+    ? 'Use what I have already confirmed in the conversation or record. Ask one missing question at a time, only when it affects the next step. Ask about my goal, device, operating system, app or network as needed. Skip confirmed details. Treat defaults and examples as unconfirmed.'
+    : '先看对话和档案里我已确认的信息，不要重复询问。只有缺失的信息会影响下一步时才提问，每次只问一件事。按需了解我的用途、设备、操作系统、客户端和网络环境。默认值和示例不能当作我已确认的答案。'
+}
+
 export function handoff(p, en) {
   const t = (a, b) => (en ? b : a),
     plan = journey(p, en),
@@ -171,9 +177,10 @@ export function handoff(p, en) {
     u = detail(s, en)
   return [
     t(
-      '请用中文陪我做。每轮只给一个动作，说清在哪操作、预期看到什么、失败如何停下。等我反馈再继续。只问缺失的信息。',
-      'Guide me in English. Give ONE action per turn with location, expected result and a safe stop. Wait for my observation. Ask only for missing facts.',
+      '请用中文陪我做。每轮只给一个动作，说清在哪操作、预期看到什么、失败如何停下。等我反馈再继续。',
+      'Guide me in English. Give ONE action per turn with location, expected result and a safe stop. Wait for my observation.',
     ),
+    askAsNeeded(en),
     modes.find((m) => m[0] === p.mode)[en ? 2 : 1],
     p.mode === 'local'
       ? t(

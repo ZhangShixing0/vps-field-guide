@@ -176,8 +176,7 @@
 }
 .ac-fast,
 .ac-foot,
-.ac-paper-top,
-.ac-devices {
+.ac-paper-top {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -202,20 +201,6 @@
 }
 .ac-foot div {
   margin-right: auto;
-}
-.ac-devices {
-  margin: 18px 0;
-  gap: 7px;
-}
-.ac-devices button {
-  padding: 7px 12px;
-  font-size: 14px;
-  border: 1px solid var(--edge);
-}
-.ac-devices [aria-pressed='true'] {
-  background: #d9ebe2;
-  border-color: #13564e;
-  font-weight: bold;
 }
 .ac-paper {
   background: #143c3d;
