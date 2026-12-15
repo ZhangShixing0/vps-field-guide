@@ -33,17 +33,18 @@ Select a branch only for a confirmed observation. If none matches, ask what happ
 
 <a id="one-timeout"></a>
 
-## What should I check when one connection times out?
+## Can I still use a node that says “Timeout”?
 
-**First comparison**　On the same device and network, select another connection and reopen the same page. Keep the working option available.
+**First comparison**　In your app (for example, FlClash), select the node marked “Timeout” and make sure the proxy is on. In a new browser tab, open a site you usually access through the VPN. If the page won’t load, try another node on the same device and network.
 
-- **The other connection works**　Retry the original connection on one phone over Wi-Fi and mobile data. Note whether only one network fails.
+- **The original node works**　Open another familiar site with the same node. If both sites load, keep your settings. The app’s test URL may be temporarily unavailable.
+- **The other connection works**　Keep the working node. When convenient, select the original node on one phone. Open the same page over Wi-Fi and mobile data to see whether only one network fails.
 - **Both connections fail**　Try another site to rule out a test-page problem, then check whether both entries share a host.
-- **I have no second connection**　Try a different network on the same phone. You can do this comparison without buying another VPS.
+- **It fails and I only have one node**　You don’t need another VPS. On one phone, load the page using Wi-Fi. Turn off Wi-Fi and try again on mobile data. Keep the same node selected.
 
-**Limits**　A UDP timeout on QQG describes one test window and path. It does not establish a provider-wide policy.
+**Limits**　A timeout means the app couldn’t finish this test in time. It alone can’t tell you whether the server is down, the IP address is blocked or the provider restricts a connection type.
 
-**Retest**　Return to the original connection and test two sites. Record which network recovered and which still timed out.
+**Retest**　Return to the original network and node. Reopen two familiar sites. Record whether they load separately from whether the app’s test times out.
 
 [Read the chapter](../docs/hysteria-timeout.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html)
 

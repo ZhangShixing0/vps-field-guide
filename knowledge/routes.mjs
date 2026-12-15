@@ -50,18 +50,30 @@ const paths = [
     id: 'one-timeout',
     icon: 'M4 5h16v5H4zM4 14h10v5H4zM7 7.5h1M7 16.5h1m9-2 4 4m0-4-4 4',
     title: ['只有一个节点超时', 'One connection times out'],
-    heading: ['一个节点超时，先查什么？', 'What should I check when one connection times out?'],
+    heading: ['一个节点显示 Timeout，还能用吗？', 'Can I still use a node that says “Timeout”?'],
+    intro: [
+      '选中显示超时的节点，打开一个平时需要通过 VPN 访问的网站。如果打不开，用同一台设备、同一个网络，换个节点再试同一页。',
+      'Select the node that timed out and open a site you normally need the VPN to access. If it won’t load, try the same page with a different node. Keep the device and network the same.',
+    ],
     first: [
-      '在同一台设备、同一个网络，手动切到另一个节点，重新打开同一个网站。保留能用的节点。',
-      'On the same device and network, select another connection and reopen the same page. Keep the working option available.',
+      '在客户端（比如 FlClash）里手动选中显示 Timeout 的节点，确认代理已开启。在浏览器里新开一个标签页，访问一个平时需要用 VPN 的网站。打不开的话，保持设备和网络不变，换个节点再试同一页。',
+      'In your app (for example, FlClash), select the node marked “Timeout” and make sure the proxy is on. In a new browser tab, open a site you usually access through the VPN. If the page won’t load, try another node on the same device and network.',
     ],
     choices: [
+      [
+        'works',
+        ['原节点能打开网页', 'The original node works'],
+        [
+          '再用这个节点打开另一个常用网站。如果两个网站都能打开，先保留配置。可能只是测速用的网址暂时打不开。',
+          'Open another familiar site with the same node. If both sites load, keep your settings. The app’s test URL may be temporarily unavailable.',
+        ],
+      ],
       [
         'other',
         ['换节点就能打开', 'The other connection works'],
         [
-          '用同一部手机，分别用 Wi-Fi 和移动数据重试原节点。记下哪次能打开网页。',
-          'Retry the original connection on one phone over Wi-Fi and mobile data. Note whether only one network fails.',
+          '先保留能用的节点。方便时，用同一部手机选回超时的节点，分别用 Wi-Fi 和移动数据打开刚才的网页，看看是否只在一种网络下失败。',
+          'Keep the working node. When convenient, select the original node on one phone. Open the same page over Wi-Fi and mobile data to see whether only one network fails.',
         ],
       ],
       [
@@ -74,20 +86,20 @@ const paths = [
       ],
       [
         'none',
-        ['没有其他节点可对照', 'I have no second connection'],
+        ['打不开，我只有一个节点', 'It fails and I only have one node'],
         [
-          '先在同一部手机上换网络重试。没有备用不影响这次对照，也不需要为测试购买新机。',
-          'Try a different network on the same phone. You can do this comparison without buying another VPS.',
+          '不用买第二台服务器。可以用同一部手机先连 Wi-Fi 打开网页，再关掉 Wi-Fi，用移动数据重试。两次都选同一个节点。',
+          'You don’t need another VPS. On one phone, load the page using Wi-Fi. Turn off Wi-Fi and try again on mobile data. Keep the same node selected.',
         ],
       ],
     ],
     limit: [
-      'QQG 的一次 UDP 超时记录只适用于当时的设备、网络和时段，不能推断所有同类机器都不支持 UDP。',
-      'A UDP timeout on QQG describes one test window and path. It does not establish a provider-wide policy.',
+      '测速超时只说明客户端没能及时完成这次测试。仅凭这一条提示，无法判断服务器是否宕机、IP 是否被封，或服务商是否限制了某种连接。',
+      'A timeout means the app couldn’t finish this test in time. It alone can’t tell you whether the server is down, the IP address is blocked or the provider restricts a connection type.',
     ],
     verify: [
-      '换回原节点打开两个网页。记录哪个网络恢复、哪个仍超时。',
-      'Return to the original connection and test two sites. Record which network recovered and which still timed out.',
+      '回到原来的网络，选中原节点，重新打开两个常用网站。把网页能否打开和客户端测速是否超时分开记录。',
+      'Return to the original network and node. Reopen two familiar sites. Record whether they load separately from whether the app’s test times out.',
     ],
     read: 'hysteria-timeout',
     evidence: 'udp',
@@ -239,7 +251,7 @@ const paths = [
     title: ['白天很快，晚上很慢', 'Slow only in the evening'],
     heading: ['VPS 只有晚高峰变慢，怎么复测？', 'How can I check evening slowdowns on a VPS?'],
     first: [
-      '回看同一台设备、同一网络、同一网站的白天和晚间结果。没有可比记录就选「还没对照」。',
+      '回看同一台设备、同一网络、同一网站的白天和晚间结果。没有可比记录就选「还没试过」。',
       'Compare daytime and evening observations from the same device, network and website. Choose “Not checked yet” if these conditions differ.',
     ],
     choices: [
@@ -374,11 +386,12 @@ const paths = [
 ]
 
 export const routes = paths.map(
-  ({ id, title, heading, icon, first, choices, limit, verify, read, evidence }) => ({
+  ({ id, title, heading, icon, intro, first, choices, limit, verify, read, evidence }) => ({
     id,
     title,
     heading,
     icon,
+    intro: intro ?? first,
     first,
     limit,
     verify,
@@ -401,7 +414,7 @@ export function resolveIssue(id, result, en = false) {
     limit: pick(route.limit),
     verify: pick(route.verify),
     read: route.read,
-    answer: found ? pick(found.label) : en ? 'Not checked yet' : '还没对照',
+    answer: found ? pick(found.label) : en ? 'Not checked yet' : '还没试过',
     next: found ? pick(found.next) : pick(route.first),
     key: found?.key || 'unknown',
   }

@@ -21,15 +21,25 @@ async function pick(value) {
   await nextTick()
   const el = advice.value
   if (el && el.getBoundingClientRect().bottom > window.innerHeight - 16) {
-    el.scrollIntoView({ block: 'center' })
+    el.scrollIntoView({ block: 'nearest' })
   }
 }
 </script>
 <template>
   <section class="trouble" v-if="path">
-    <a class="all-paths" :href="url('diagnose')">← {{ t('换一个现象', 'Other symptoms') }}</a>
-    <h2 id="observed">{{ t('你看到了什么？', 'What did you observe?') }}</h2>
-    <div class="observations" role="group" aria-labelledby="observed">
+    <h2 id="observed">
+      {{
+        id === 'one-timeout'
+          ? t('网页能打开吗？', 'Does the page load?')
+          : t('选择你实际看到的结果', 'Choose your result')
+      }}
+    </h2>
+    <div
+      class="observations"
+      :class="{ 'timeout-options': id === 'one-timeout' }"
+      role="group"
+      aria-labelledby="observed"
+    >
       <button
         v-for="choice of path.choices"
         :key="choice.key"
@@ -46,7 +56,7 @@ async function pick(value) {
         :disabled="!ready"
         @click="pick('unknown')"
       >
-        {{ t('还没对照', 'Not checked yet') }}
+        {{ t('还没试过，先看操作步骤', 'Not checked yet. Show me how') }}
       </button>
     </div>
     <div class="follow-up" ref="advice" aria-live="polite" v-if="key">
@@ -59,11 +69,14 @@ async function pick(value) {
       >
       <small>{{
         t(
-          '只带入所选现象和结果。不会发送消息。',
-          'Only this symptom and result carry over. Nothing is sent.',
+          '下一页会根据你的选择写好提问，供你复制给 AI。网站不会自动发送。',
+          'The next page prepares a question you can copy into your AI chat. Nothing is sent automatically.',
         )
       }}</small>
     </div>
     <CaseDraft :key="key" v-if="key && key !== 'unknown'" :issue="id" :result="key" />
+    <a class="all-paths" :href="url('diagnose')"
+      >← {{ t('返回排障向导', 'Back to troubleshooting') }}</a
+    >
   </section>
 </template>

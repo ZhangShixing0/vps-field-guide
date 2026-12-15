@@ -47,19 +47,6 @@
 .read-dictionary span {
   margin-left: auto;
 }
-.read-current {
-  font-size: 13px;
-  color: var(--sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 70%;
-  padding-left: 10px;
-}
-.read-utils button.read-show {
-  white-space: nowrap;
-  padding-left: 0;
-}
 .lesson .term-mark,
 .lesson .vp-doc a.term-mark:not(.header-anchor) {
   color: inherit;

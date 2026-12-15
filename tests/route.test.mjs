@@ -337,7 +337,8 @@ test('each translated observation has the same next step in the website, prompt 
     for (const r of routes) {
       assert(pages.some(([slug]) => slug === r.id))
       assert(pages.some(([slug]) => slug === r.read.split('#')[0]))
-      assert.equal(new Set(r.choices.map((x) => x.key)).size, 3)
+      assert.equal(r.choices.length, r.id === 'one-timeout' ? 4 : 3)
+      assert.equal(new Set(r.choices.map((x) => x.key)).size, r.choices.length)
       for (const key of [...r.choices.map((x) => x.key), 'unknown']) {
         const item = resolveIssue(r.id, key, en)
         const result = message({ topic: 'fix', issueId: r.id, resultKey: key }, en)

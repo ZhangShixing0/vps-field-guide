@@ -10,7 +10,7 @@
 
 ## 遇到故障时
 
-打开[按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)，选一个和自己情况最接近的问题。按页面提示做一次对照，选择实际结果，再点「预览 AI 排障指令」。不清楚怎么操作就选「还没对照」。也可以直接读[八种排查方法](../knowledge/README.md)。
+打开[按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)，选一个和自己情况最接近的问题。跟着提示试一次，选择实际结果，再点「预览 AI 排障指令」。不清楚怎么操作就选「还没试过」。也可以直接读[八种排查方法](../knowledge/README.md)。
 
 例如，某个节点超时，但换另一个节点后同一个网页能打开。指令会带上这个差异，提醒 AI 先保留可用连接。网站不会连接你的服务器。需要查看系统状态时，先让 AI 说明在哪操作、要看哪些项目，自己决定是否授权。
 

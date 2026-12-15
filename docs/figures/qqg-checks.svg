@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="764" height="496" viewBox="0 0 764 496" role="img" aria-labelledby="title desc">
+  <title id="title">QQG 验收报告 · 实测摘录</title>
+  <desc id="desc">安卓移动数据下，两个节点都显示预期出口。电脑 Chrome 和 Edge 的网页与 WebRTC 公网地址符合预期。手机自动切换未测。Windows Wi-Fi 下，备用首次成功的三轮用时为 1.515、1.546、17.265 秒。</desc>
+  <rect x="1" y="1" width="762" height="494" rx="18" fill="#101917" stroke="#344940" stroke-width="2"/>
+  <g font-family="Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" fill="#f1f8f4" font-size="24">
+    <g fill="none" stroke="#bdfe88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M35 29h20l9 9v24H35z M54 29v10h10 M42 49l5 5 9-9"/>
+    </g>
+    <text x="78" y="57" font-weight="700" font-size="34">QQG 验收报告</text>
+    <text x="730" y="55" text-anchor="end" fill="#b4cbc1">实测摘录</text>
+    <g transform="translate(0 106)">
+      <circle cx="47" cy="0" r="15" fill="#254936"/>
+      <path d="M40 0l5 5 9-10" stroke="#bcfc8b" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="8" font-weight="600">安卓手机 · 移动数据</text>
+      <text x="730" y="8" text-anchor="end" fill="#c1f9a3">两个节点的出口 IP 都符合预期</text>
+    </g>
+    <g transform="translate(0 164)">
+      <circle cx="47" cy="0" r="15" fill="#254936"/>
+      <path d="M40 0l5 5 9-10" stroke="#bcfc8b" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="8" font-weight="600">Chrome 和 Edge</text>
+      <text x="730" y="8" text-anchor="end" fill="#c1f9a3">网页和 WebRTC 出口符合预期</text>
+    </g>
+    <g transform="translate(0 222)">
+      <circle cx="47" cy="0" r="15" fill="#2f403c"/>
+      <path d="M41 0h12" stroke="#c6d2ce" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="8" font-weight="600">手机自动切换</text>
+      <text x="730" y="8" text-anchor="end" fill="#bccbc5">只测了手动切换</text>
+    </g>
+    <path d="M33 259H731" stroke="#41554e" stroke-width="1.5"/>
+    <text x="32" y="308" font-size="28" font-weight="700">备用线路多久能打开网页？</text>
+    <text x="730" y="307" text-anchor="end" fill="#b4cbc1">Windows · Wi-Fi</text>
+    <g transform="translate(0 346)">
+      <text x="32" y="8">立即断开 · 第 1 次</text>
+      <rect x="277" y="-9" width="320" height="18" rx="3" fill="#344540"/>
+      <rect x="277" y="-9" width="24.240" height="18" rx="3" fill="#bdfe88"/>
+      <text x="730" y="9" font-size="25" font-weight="700" text-anchor="end" fill="#e7f8ec">1.515 秒</text>
+    </g>
+    <g transform="translate(0 399)">
+      <text x="32" y="8">立即断开 · 第 2 次</text>
+      <rect x="277" y="-9" width="320" height="18" rx="3" fill="#344540"/>
+      <rect x="277" y="-9" width="24.736" height="18" rx="3" fill="#bdfe88"/>
+      <text x="730" y="9" font-size="25" font-weight="700" text-anchor="end" fill="#e7f8ec">1.546 秒</text>
+    </g>
+    <g transform="translate(0 452)">
+      <text x="32" y="8">连上后无响应</text>
+      <rect x="277" y="-9" width="320" height="18" rx="3" fill="#344540"/>
+      <rect x="277" y="-9" width="276.240" height="18" rx="3" fill="#ffac72"/>
+      <text x="730" y="9" font-size="25" font-weight="700" text-anchor="end" fill="#ffb683">17.265 秒</text>
+    </g>
+  </g>
+</svg>

@@ -34,7 +34,6 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
         *Path("docs/badges").glob("*.svg"),
         Path("docs/figures/report.png"),
         Path("docs/figures/report.en.png"),
-        Path("docs/figures/troubleshoot.png"), Path("docs/figures/troubleshoot.en.png"),
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
     ]

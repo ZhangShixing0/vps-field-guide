@@ -22,7 +22,7 @@ const entries = {
   ...Object.fromEntries(
     routes.map((x) => [
       x.id,
-      [...x.heading, ...x.first, x.read.split('#')[0], ['VPS', '节点', 'IP']],
+      [...x.heading, ...x.intro, x.read.split('#')[0], ['VPS', '节点', 'IP']],
     ]),
   ),
   glossary: [
@@ -124,8 +124,8 @@ const entries = {
   diagnose: [
     'VPN 出问题，先查什么？',
     'What went wrong with my VPN?',
-    '选最接近的现象，做一次对照。你可以把结果和下一步一起发给 AI，不用贴完整配置。',
-    'Choose a symptom, try one comparison and give AI the results without sharing your full configuration.',
+    '先选最像你遇到的问题。跟着提示试一次，选出结果，就能看到下一步。也可以复制一段提问，让 AI 接着帮你查。',
+    'Choose the problem closest to yours. Try the suggested check and select your result to see the next step. You can also copy a question into your AI chat.',
     'faq',
     ['节点', '出口', 'TCP', 'UDP', 'DNS'],
   ],

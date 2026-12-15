@@ -238,8 +238,16 @@ async function main() {
       assert.equal(await p.locator('.path-list a').count(), 8)
       await fit()
       await p.locator('.path-list a[href$="/one-timeout.html"]').click()
+      assert.equal(await p.locator('.observations [aria-pressed=true]').count(), 0)
       await p.locator('[data-result=unknown]').click()
       assert.equal(await p.locator('.case-draft').count(), 0)
+      assert.match(await p.locator('.follow-up p').innerText(), /FlClash/)
+      await p.locator('[data-result=works]').click()
+      assert.match(
+        await p.locator('.follow-up p').innerText(),
+        /另一个常用网站|another familiar site/,
+      )
+      assert.match(await p.locator('.ask-next').getAttribute('href'), /result=works$/)
       await p.locator('[data-result=other]').click()
       const advice = await p.locator('.follow-up p').innerText()
       await p.locator('.case-draft summary').click()
@@ -440,7 +448,27 @@ async function main() {
       assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
       assert.equal(new URL(p.url()).pathname.endsWith('/measure.html'), true)
       await p.goto(root + l + 'beginner-walkthrough.html')
-      assert.equal(await p.locator('.read-utils button').count(), 1)
+      const index = p.locator('.read-index')
+      const outline = p.locator('.read-outline')
+      const compact = width < 1080
+      const chaptersButton = p.locator('button[aria-controls="read-index"]')
+      const outlineButton = p.locator('button[aria-controls="read-outline"]')
+      await p.locator('.reader-mode:enabled').waitFor()
+      await outline.locator('a').first().waitFor({ state: 'attached' })
+      assert.equal(await index.isVisible(), !compact)
+      assert.equal(await outline.isVisible(), !compact)
+      if (compact) {
+        await chaptersButton.click()
+        assert(await index.isVisible())
+        assert(!(await outline.isVisible()))
+        await p.keyboard.press('Escape')
+        assert(await chaptersButton.evaluate((b) => b === document.activeElement))
+      } else {
+        const left = await index.boundingBox()
+        const body = await p.locator('.read-main').boundingBox()
+        const right = await outline.boundingBox()
+        assert(left.x + left.width <= body.x && body.x + body.width <= right.x)
+      }
       const firstWord = p.locator('a[data-word="vps"]')
       const y = await p.evaluate(() => scrollY)
       await firstWord.focus()
@@ -454,27 +482,52 @@ async function main() {
       await p.locator('.reader-mode').click()
       await p.locator('.lesson.night').waitFor()
       assert.equal(await p.locator('.step-depth').count(), 7)
-      if (width < 960) await p.locator('.read-show').click()
-      const index = p.locator('.read-index')
-      assert.equal(await index.locator('a[href^="#"]').count(), 7)
-      await index.locator('a').nth(1).click()
+      if (compact) await outlineButton.click()
+      assert.equal(await outline.locator('a[href^="#"]').count(), 7)
+      await outline.locator('a').nth(1).click()
       await p.waitForFunction(() => {
         const heading = document.querySelector('.read-main .vp-doc > h2:nth-of-type(2)')
         const top =
           heading.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).paddingTop)
-        return top >= (innerWidth < 960 ? 120 : 64) && top < 230
+        return top >= (innerWidth < 1080 ? 120 : 64) && top < 230
       })
       await p.locator('.step-depth > summary').nth(1).click()
       assert.equal(await p.locator('.step-depth[open]').count(), 1)
-      if (width < 960) await p.locator('.read-show').click()
-      await index.locator('.read-switch button').last().click()
+      assert.equal(await outline.isVisible(), !compact)
+      if (compact) await chaptersButton.click()
+      assert(
+        await index
+          .locator('a[aria-current="page"][href$="/beginner-walkthrough.html"]')
+          .isVisible(),
+      )
       assert.equal(
         await index.locator('a').count(),
         chapters.flatMap(([, , pages]) => pages).length,
       )
+      await index.locator('details:has(a[href$="/faq.html"]) summary').click()
       await index.locator('a[href$="/faq.html"]').click()
       await p.locator('.lesson.night .quick-answer').first().waitFor()
       assert.equal(await p.locator('.quick-answer').count(), 24)
+      await outline.locator('a').first().waitFor({ state: 'attached' })
+      assert.equal(await index.isVisible(), !compact)
+      if (compact) await chaptersButton.click()
+      const currentPage = index.locator('a[aria-current="page"][href$="/faq.html"]')
+      assert(await currentPage.isVisible())
+      assert((await p.locator('.crumbs').innerText()).includes(await currentPage.innerText()))
+      if (compact) await outlineButton.click()
+      assert.equal(await index.isVisible(), !compact)
+      const lastSection = outline.locator('a').last()
+      const href = await lastSection.getAttribute('href')
+      await lastSection.click()
+      await p.waitForFunction(
+        (hash) =>
+          document
+            .querySelector('.read-outline a[aria-current="location"]')
+            ?.getAttribute('href') === hash,
+        href,
+      )
+      assert.equal(await currentPage.count(), 1)
+      assert.equal(await outline.isVisible(), !compact)
       await fit()
       const hash = await p.locator('.quick-answer h3').nth(8).getAttribute('id')
       await p.goto(root + l + 'faq.html#' + encodeURIComponent(hash))
@@ -486,6 +539,21 @@ async function main() {
       await p.locator('#localsearch-input').fill('SSH')
       await p.locator('.VPLocalSearchBox .result').first().waitFor()
       await p.keyboard.press('Escape')
+      if (!compact && l) {
+        // Both short final sections can hit the bottom of the viewport.
+        await p.goto(root + l + 'community-notes.html')
+        for (const offset of [-2, -1, -2]) {
+          const section = outline.locator('a').nth(offset)
+          await section.click()
+          await p.waitForFunction(
+            (hash) =>
+              document
+                .querySelector('.read-outline [aria-current="location"]')
+                ?.getAttribute('href') === hash,
+            await section.getAttribute('href'),
+          )
+        }
+      }
       await p.goto(root + l + 'unbox.html')
       await p.locator('.reader-mode:enabled').waitFor()
       assert.equal(await p.locator('code .term-mark,pre .term-mark,a .term-mark').count(), 0)

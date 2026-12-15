@@ -6,98 +6,90 @@
 
 [![Your first VPS. Set up a VPN. Confirm console access, pick a setup for your devices and check browsing and recovery.](docs/figures/first-steps.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-**Choose your first VPS, set up a VPN with AI and troubleshoot timeouts one step at a time.**
+**Let AI guide your VPN setup, then test it on your own phone and computer.**
 
 [![Read online](docs/badges/read.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
-[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html?stage=new) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
-
 </div>
 
+## Quick start · Ask your AI
+
+> I just bought a VPS and want to set up my own VPN. Please read AI-START-HERE.md in https://github.com/ZhangShixing0/vps-field-guide first.
+>
+> Ask which devices and networks I use. Help me sign in through the provider’s web console, then recommend one setup that fits.
+>
+> Give me one step at a time. Say where to do it and what I should see, then wait for my reply. Never ask for passwords, private keys or subscription links. Get my permission before making changes.
+>
+> Once it works, help me load websites, check my exit IP and test recovery after a disconnect on my own devices. Give me a report showing what passed, what failed and what we haven’t tested.
+
+**[Get a prompt for your situation →](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new)**　If your assistant can’t open GitHub, attach the [English guide](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt).
+
+## How do I test my VPN after setup?
+
+We set up two connections on a VPS from QQG. Both worked when selected manually on Android. On Windows the backup served a new request in about **1.5 seconds** when the primary dropped, but took **17 seconds** when the primary stayed connected and stopped responding.
+
+![QQG test results. Both nodes showed the expected exit on Android mobile data. Automatic switching on mobile was untested. Web and WebRTC addresses matched in Chrome and Edge. On Windows Wi-Fi, the backup served a new request in 1.515 and 1.546 seconds after immediate disconnects and 17.265 seconds after a stall.](docs/figures/qqg-checks.en.svg)
+
 <details>
-<summary>More tools and guides</summary>
+<summary>See how we tested DNS, failover and recovery</summary>
 
-- **Access and testing**　[First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [SSH and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html)
-- **AI assistance**　[Step-by-step help](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [AI instructions](AI-START-HERE.md) · [Download skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
-- **Verification**　[Build a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html) · [Test sheet](templates/acceptance.en.md)
-- **Peak hours**　[Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host), then [import measurements.json](https://zhangshixing0.github.io/vps-field-guide/en/report.html) to compare quiet, afternoon and evening periods. Share only the redacted image.
-- **Offline downloads**　[3.1 release notes and tools](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
-- **Further reading**　[24 questions](docs/faq.en.md) · [Field cases](docs/cases.en.md)
+The chart combines several tests with identifying details removed. On [Android mobile data](docs/cases.en.md#udp) we selected REALITY and Trojan in turn. After routing changes on Windows, [fresh sessions in Chrome and Edge](docs/cases.en.md#browser) showed the intended public IP for HTTPS and WebRTC. Only Cloudflare resolvers appeared in those DNS checks.
 
-[![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
+In [three trials](docs/failover-test.en.md) on the same Windows computer and Wi-Fi network, we interrupted the primary connection on an isolated client. The server stayed up. Each timer started when the primary connection failed or recovered and stopped at the first successful new HTTPS request over the intended connection.
+
+| Primary connection | Time to backup | Time back after recovery |
+| --- | ---: | ---: |
+| Dropped immediately, trial 1 | 1.515 s | 12.469 s |
+| Dropped immediately, trial 2 | 1.546 s | 12.329 s |
+| Connected but stopped responding | 17.265 s | 10.140 s |
+
+The client waited longer before trying the backup in the last trial. These times apply only to those runs. Both connections share one VPS, so losing that host affects both. An ongoing call and automatic switching on mobile each need a separate test.
 
 </details>
 
-## Just bought a VPS? Give your AI this prompt
+Concerned about evening slowdowns? [Schedule tests on your computer](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host), then import `measurements.json` to compare connection success rates during quiet hours, afternoons and evenings.
 
-> I just bought a VPS for my own VPN. Read AI-START-HERE.md at https://github.com/ZhangShixing0/vps-field-guide.
->
-> Help me verify provider console access, then recommend one setup for my devices and network.
->
-> Give one step at a time and wait for my observations. Never ask for passwords or private keys. Get permission before changes.
->
-> Verify browsing, the exit address and recovery on my own devices. Mark anything we did not test.
+**[Build your own report →](https://zhangshixing0.github.io/vps-field-guide/en/report.html)** The site never logs into your VPS. Test browsing and recovery yourself. You can also run [optional server checks](docs/report.en.md#server).
 
-[Preview and copy a setup prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new)
+## Two field cases from RackNerd and QQG
 
-If your assistant cannot read GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt). You can also [get a prompt for shopping or troubleshooting](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html).
+**RackNerd worked on a phone but failed on a laptop.** The phone used mobile data and the laptop used Wi-Fi. Two things changed at once. Put the phone on the laptop’s Wi-Fi and try again to narrow down the cause. [Read the field notes](docs/cases.en.md#racknerd)
 
-## Why does just one connection time out?
+**One page showed two regions on QQG.** The FlClash connection log showed that one lookup went directly through the local network while the others used the proxy. Check the route taken by each domain. [See the paths](docs/figures/request-paths.en.svg) · [Compare the results](docs/cases.en.md#browser)
 
-[We saw this on QQG](docs/cases.en.md#udp). Preserve working access. Switch connections and open the same page on the same device and network. Choose “Not checked yet” if you have not tried this.
+## Common problems and tools
 
-[![Choose the result you actually observed, review the next step and preview the prompt for your AI](docs/figures/troubleshoot.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html)
-
-[Find a symptom](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [Read all eight checks](knowledge/README.en.md) · [Compare field notes and reports](https://zhangshixing0.github.io/vps-field-guide/en/cases.html)
-
-## Common problems
-
-Prefer reading on GitHub? Follow the [full walkthrough](docs/beginner-walkthrough.en.md) for Ubuntu, WireGuard, FlClash and failover checks.
-
-| Symptom | First check |
+| What do you need? | Start here |
 | --- | --- |
-| Fresh Ubuntu VPS | [Test console recovery and choose a tunnel or proxy](docs/first-vps.en.md) |
-| Hysteria 2 timeout on Wi-Fi and mobile data | [Match a phone retry to UDP arrivals on the server](docs/hysteria-timeout.en.md) |
-| Phone works, laptop fails | [Hold the profile constant while changing networks](docs/cases.en.md#racknerd) |
-| Global mode still shows a local IP | [Check the active rule, DNS resolvers and WebRTC](docs/global-ip-leak.en.md) |
-| How do I verify VPN failover and failback? | [Test failover, recovery and shared dependencies](docs/failover-test.en.md) |
-| A residential exit is classified as hosting | [Check the observed address, registration and access network separately](docs/cases.en.md#isp) |
+| Choose a VPS | [Buying guide](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Test before buying](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) |
+| Set it up yourself | [First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · [Choose a setup](https://zhangshixing0.github.io/vps-field-guide/en/plan.html?stage=new) · [Full walkthrough](docs/beginner-walkthrough.en.md) |
+| One node says “Timeout” | [Check your connection](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html) · [Hysteria 2 timeouts](docs/hysteria-timeout.en.md) |
+| Global mode still shows a local IP | [Check web traffic, DNS and WebRTC](docs/global-ip-leak.en.md) |
+| Will my backup take over? | [Test failover and recovery](docs/failover-test.en.md) |
+| A residential IP is labeled “Hosting” | [Check the exit and provider](docs/cases.en.md#isp) |
 
-The [troubleshooting FAQ](docs/faq.en.md) groups 24 questions by setup, recovery, connectivity, privacy, failover and maintenance. Each section links to a test you can run.
+[Troubleshoot eight symptoms](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [24 common questions](docs/faq.en.md) · [VPS glossary](https://zhangshixing0.github.io/vps-field-guide/en/glossary.html)
 
-A review of QQG's Los Angeles 9929 service measured TCP latency. Another user compared throughput after both protocols connected. Our phone test counted incoming UDP packets during a failed connection. Each observation answers a different question. [Compare the evidence](docs/community-notes.en.md#qqg)
+<details>
+<summary>Download tools, the AI setup skill and a test sheet</summary>
 
-The [annotated reading list](docs/x-reading-list.en.md) covers 45 posts by 34 authors. One setup detail worth checking is the order of OpenSSH configuration fragments. A file named `99-*.conf` can lose to an earlier setting. [Check effective SSH settings](docs/beginner-walkthrough.en.md#access)
+- [AI instructions](AI-START-HERE.md) · [Download the skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v3.1 tools and release notes](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
+- [SSH handover and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html) · [Test sheet](templates/acceptance.en.md) · [Verification steps](docs/acceptance.en.md)
+- [Offline troubleshooting guide](knowledge/README.en.md) · [Tests and community reports](https://zhangshixing0.github.io/vps-field-guide/en/cases.html) · [45 posts from 34 authors](docs/x-reading-list.en.md)
+- [Why a fast benchmark can coexist with a timeout](docs/community-notes.en.md#qqg) · [Check effective SSH settings](docs/community-notes.en.md#ssh)
 
-## Why one page showed two exits
+</details>
 
-![Before the fix, FlClash sent one lookup directly and another via QQG and a fixed upstream.](docs/figures/request-paths.en.svg)
+<details>
+<summary>Check your exit IP on Windows with one command</summary>
 
-The page requested several domains. The active rule sent `my.ip.cn` directly, so that lookup saw the local ISP. Check a fresh request in the connection log, then test DNS and WebRTC independently. [Browser observations](docs/cases.en.md#browser)
-
-## Why one failover took 17 seconds
-
-One Windows test client on Wi-Fi used REALITY first and Trojan second. We interrupted only the primary path on the test client. The server stayed up. Each clock stops at the **first successful new HTTPS request** through the intended node.
-
-![Two immediate disconnects took about 1.5 seconds each. A stalled TLS handshake took 17.265 seconds.](docs/figures/failover-times.en.svg)
-
-| Primary fault | Time to backup | Time back to primary after restoration |
-| --- | ---: | ---: |
-| Immediate disconnect, trial 1 | 1.515 s | 12.469 s |
-| Immediate disconnect, trial 2 | 1.546 s | 12.329 s |
-| TCP connected, TLS stalled | 17.265 s | 10.140 s |
-
-A running call and a whole-host outage each need their own test. [What the two machines showed](docs/cases.en.md)
-
-## Quick start to verify the exit
-
-For a working Windows client, find its local HTTP or mixed port. Download and unpack the repository, open PowerShell there and run this with Python 3.9+. Substitute your port for 7890.
+Install Python 3.9 or later. Download and unpack the repository, then open PowerShell in its root folder. Replace `7890` with the local HTTP or mixed port shown in your client.
 
 ```powershell
 py -3 tools/check_exit.py --proxy-port 7890
 ```
 
-The script connects to your loopback proxy and queries two public HTTPS services. They see the exit address. The terminal prints the comparison in Chinese without displaying the address. A successful comparison looks like this.
+The [script](tools/check_exit.py) uses the local proxy to contact two HTTPS services. Both see the exit address. The terminal prints only the comparison, in Chinese. Here is what you’ll see when the two addresses agree.
 
 ```text
 ipify       已取得地址
@@ -105,18 +97,23 @@ Cloudflare  已取得地址
 两站一致；尚未核对预期出口。
 ```
 
-Both sites returned the same address. Add `--verify` to enter the expected IP at a hidden prompt. With that flag both replies must match it. Browser traffic, DNS and WebRTC need [separate checks](docs/acceptance.en.md).
+The last line says the expected IP hasn’t been checked yet. Add `--verify` to enter it at a hidden prompt. Both services must return that address to pass. Test the browser, DNS and WebRTC separately.
 
-## Privacy when reporting a test
+</details>
 
-Copy the [test sheet](templates/acceptance.en.md). Change one variable per run. Use “local ISP”, “VPS” or “upstream” in public reports. Keep orders, keys, subscription URLs and QR codes private. Include the before and after observations and what remains unknown.
+<details>
+<summary>Test coverage and contributions</summary>
 
-## Scope
+[The RackNerd and QQG tests](docs/cases.en.md) covered Windows Wi-Fi and selected Android networks. Both deployments used proxy nodes. The [WireGuard walkthrough](docs/first-vps.en.md) follows a pinned upstream installer and needs separate checks on your devices.
 
-The field cases cover RackNerd and QQG, Windows over Wi-Fi and selected Android Wi-Fi and mobile tests. The [WireGuard instructions](docs/first-vps.en.md) follow a pinned upstream installer. The two historical proxy deployments provide evidence only for the paths and clients tested.
+### Privacy when sharing a test
 
-If the guide helped, star this repository to find it again when you change servers. [Share an observation](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=field-case.yml) even if the cause is still unknown.
+Use “local ISP”, “VPS” or “upstream exit” in public notes. Share only the redacted image. Keep raw reports, JSON files, passwords, private keys, subscription links and QR codes private.
 
-## Preview the guide locally
+### Edit the guide locally
 
-Reading online requires no installation. To edit the guide, install Node.js and Python 3. In the repository root run `npm ci` and `npm run dev` using the scripts in [package.json](package.json). Run `npm test` and `npm run build` before submitting changes.
+Install Node.js and Python 3. Run `npm ci` and `npm run dev` in the repository root. Run `npm test` and `npm run build` before submitting changes. [View build scripts](package.json)
+
+</details>
+
+If this helped, **star the repository** to find it again when you change servers. You can also [share a field report](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=field-case.yml). Tell us what you tried and what changed, even if the cause is still unknown.
