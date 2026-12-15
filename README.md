@@ -2,15 +2,15 @@
 
 # VPS 自建 VPN 指南
 
-**简体中文** · [English](README.en.md)
+**[简体中文](README.md)** · [English](README.en.md)
 
-[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=2.1.1)](https://zhangshixing0.github.io/vps-field-guide/)
+[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/)
 
-第一次搭 VPN？跟着手册选服务器、完成搭建，再用手机和电脑检查连接。
+**从选购 VPS 到自建 VPN，跟着 AI 一步步搭好，再用晚高峰实测和主备切换验证连接。**
 
-[![在线阅读](docs/badges/read.svg)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
+[![在线阅读](docs/badges/read.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
-[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)　·　[开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html)　·　[故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
+[选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)　·　[开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html?stage=new)　·　[故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
 </div>
 
@@ -25,6 +25,18 @@
 [![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 </details>
+
+## 分时测线能帮我解决什么问题？
+
+这组模拟数据里，下午 30 次都连上了，晚上只连上 24 次。先核对端口，再用同一个网络复测晚高峰。单次 TCP 连接失败有多种原因，不能把这 6 次失败直接当成 20% 的丢包率。
+
+1. 在自己的电脑上[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)，覆盖平峰、下午和晚高峰。
+2. 打开[验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)，导入这台机器的 `measurements.json`。
+3. 预览并下载脱敏图，完整报告和档案留给自己。
+
+[![模拟验收图，晚高峰 TCP 连接成功 24 次，共 30 次，建议核对端口后复测](docs/figures/report.png)](https://zhangshixing0.github.io/vps-field-guide/report.html)
+
+[查看 3.0 更新和离线工具包](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.0.0)
 
 ## 常见问题速查
 
@@ -90,3 +102,7 @@ Cloudflare  已取得地址
 ## 这些结果覆盖到哪里
 
 实录来自 RackNerd 与 QQG 两台机器。桌面端有 Windows Wi-Fi 实测，安卓有部分移动数据与 Wi-Fi 对照；报告逐项标明。WireGuard 一节是据固定版本上游整理的网络层 VPN 入门路线。历史双机记录使用过代理节点，无法替 WireGuard 路线提供实机验收。读者可以按自己的目标选用。
+
+## 本地预览手册
+
+在线阅读无需安装。要修改手册，请准备 Node.js 和 Python 3，在仓库根目录按 [package.json](package.json) 依次运行 `npm ci` 和 `npm run dev`。提交改动前运行 `npm test` 和 `npm run build`。

@@ -6,6 +6,7 @@ import Diagnosis from './Diagnosis.vue'
 import Guide from './Guide.vue'
 import './style.css'
 import './guide.css'
+import './instrument.css'
 const MobileLanguage = {
   setup() {
     const { page, lang } = useData()
@@ -28,7 +29,7 @@ export default {
   Layout: () =>
     h(DefaultTheme.Layout, null, {
       'nav-bar-title-before': () =>
-        h('span', { class: 'stamp' }, h('img', { src: withBase('/relay.webp'), alt: '' })),
+        h('img', { class: 'stamp', src: withBase('/icon.png'), alt: '' }),
       'nav-bar-content-after': () => h(MobileLanguage),
     }),
   enhanceApp({ app, router }) {

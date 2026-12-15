@@ -136,18 +136,20 @@ public class FieldForm:Form {
  }
  void LabelAt(string s,int y){Place(new Label(),s,24,y,690,26);}
  public FieldForm(){
-  Text="VPS Field Guide 2.1";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FloralWhite;ForeColor=Color.FromArgb(21,68,67);
+  Text="VPS Field Guide 3.0";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(16,24,23);ForeColor=Color.FromArgb(239,245,241);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;ClientSize=new Size(740,665);StartPosition=FormStartPosition.CenterScreen;
   Place(new Label(),"VPS Field Guide    /    线路实测    Route tests",24,18,690,40).Font=new Font(Font.FontFamily,17,FontStyle.Bold);
   Place(scope,"",24,66,680,32);scope.DropDownStyle=ComboBoxStyle.DropDownList;
   scope.Items.AddRange(new object[]{"买前对比 · Compare up to 6 permitted targets","到手复测 · Test ONE purchased server"});scope.SelectedIndex=0;
   LabelAt("每行一个获准地址，默认端口 443。One per line, e.g. host.example@443. No passwords.",109);
   Place(hosts,"",24,138,680,76);hosts.Multiline=true;hosts.Height=76;hosts.ScrollBars=ScrollBars.Vertical;
-  LabelAt("本机时刻 / Local times                                       天数 / Days                每轮次数 / Attempts",228);
+  Place(new Label(),"本机时刻 / Local times",24,228,350,26);
+  Place(new Label(),"天数 / Days",396,228,120,26);
+  Place(new Label(),"每轮次数 / Attempts",537,228,170,26);
   Place(times,"11:00,16:00,20:30",24,256,352,32);
   Place(days,"",396,256,120,32);days.Minimum=1;days.Maximum=7;days.Value=2;
   Place(count,"",537,256,167,32);count.Minimum=1;count.Maximum=120;count.Value=30;
-  Place(now,"立即测试 / Now",24,304,160,42);now.BackColor=Color.Coral;
+  Place(now,"立即测试 / Now",24,304,160,42);
   Place(schedule,"定时 / Schedule",196,304,160,42);
   Place(resume,"续测 / Resume",368,304,160,42);
   Place(stop,"暂停 / Pause",540,304,164,42);stop.Enabled=false;
@@ -155,6 +157,15 @@ public class FieldForm:Form {
   LabelAt("只导入 measurements.json。Private session contains addresses. Do not share it.",387);
   Place(log,"",24,422,680,150);log.Multiline=true;log.Height=150;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;
   Place(open,"打开结果文件夹 / Open results",24,590,300,42);open.Enabled=false;
+  foreach(var input in new Control[]{hosts,times,days,count,scope,log}) {
+   input.BackColor=Color.FromArgb(32,49,44);input.ForeColor=ForeColor;
+  }
+  foreach(var button in new[]{now,schedule,resume,stop,open}) {
+   button.FlatStyle=FlatStyle.Flat;
+   button.FlatAppearance.BorderColor=Color.FromArgb(67,94,83);
+   button.ForeColor=BackColor;
+   button.BackColor=button==now?Color.FromArgb(189,254,136):Color.FromArgb(213,230,221);
+  }
   open.Click+=(o,e)=>Process.Start("explorer.exe","\""+folder+"\"");
   now.Click+=(o,e)=>Start(false,false);schedule.Click+=(o,e)=>Start(true,false);resume.Click+=(o,e)=>Start(false,true);
   stop.Click+=(o,e)=>cancel.Cancel();

@@ -93,11 +93,11 @@ test('candidate isolation, budgets, history and typed transfers', () => {
     b.name = 'n' + i
     archive(b)
   }
-  b.secret = 'DO_NOT_COPY'
+  b.extraField = 'DO_NOT_COPY'
   const x = transfer(b)
   assert.equal(x.project.history.length, 12)
   assert.equal(x.project.history[0].name, 'n14')
-  assert(!JSON.stringify(x).includes(b.secret))
+  assert(!JSON.stringify(x).includes(b.extraField))
   assert.match(handoff(b, true), /ONE action/)
 })
 test('contradictions and missing periods override reported success', () => {
@@ -152,4 +152,92 @@ test('resuming keeps the saved device and asks only for missing context', () => 
     checkQuestions(result, en)
     assert.match(result, en ? /Desktop and phone/ : /电脑和手机/)
   }
+})
+
+test('one successful trial in every window does not justify ranking or full acceptance', () => {
+  for (const kind of ['buy', 'host']) {
+    const raw = structuredClone(fx.data(kind))
+    raw.count = 1
+    for (const run of raw.runs)
+      for (const row of run.rows) {
+        for (const metric of [row.ping, row.tcp]) metric.n = metric.ok = 1
+      }
+    const p = fresh(kind)
+    p.data = measurement(raw, kind)
+    if (kind === 'buy') {
+      Object.assign(p.buy.offers[0], { price: 50, renew: 90, quota: 100, terms: true })
+      assert.match(compare(p, true)[0].notes.join(' '), /30 trials/)
+      assert.match(compare(p, false)[0].notes.join(' '), /样本偏少/)
+    } else {
+      p.a.address = 'public'
+      p.planned = true
+      p.server = structuredClone(fx.snapshot)
+      p.status = Object.fromEntries(journey(p, true).checks.map((c) => [c.id, 'pass']))
+      assert.equal(audit(p, true).level, 'review')
+      assert.match(report(p, false), /不足 30 次/)
+    }
+  }
+})
+
+import { shareSummary } from '../site/share.mjs'
+test('login first, preserving 2.1 tasks across history and repeated imports', () => {
+  const p = fresh('host')
+  assert.deepEqual(
+    journey(p, false)
+      .steps.slice(0, 2)
+      .map((s) => s.page),
+    ['unbox', 'measure'],
+  )
+  delete p.stepOrder
+  p.done = [0]
+  p.cursor = 1
+  archive(p)
+  const migrated = transfer(p).project
+  assert.deepEqual(migrated.done, [1])
+  assert.equal(migrated.cursor, 0)
+  assert.deepEqual(migrated.history[0].done, [1])
+  assert.deepEqual(migrated, transfer(migrated).project)
+  const b = fresh('buy')
+  delete b.stepOrder
+  b.done = [0]
+  b.cursor = 1
+  assert.equal(transfer(b).project.cursor, 1)
+  assert.deepEqual(transfer(b).project.done, [0])
+})
+
+test('share images take only public counts and fixed labels, excluding unknowns', () => {
+  const p = fresh('host', 'PRIVATE-FILE')
+  assert.equal(shareSummary(p, true), null)
+  p.data = measurement(fx.data('host'), 'host')
+  p.data.runs[2].rows[0].tcp = { n: 28, ok: 24, unknown: 2, median: 21, p95: 783 }
+  p.buy.city = 'PRIVATE-CITY'
+  p.port = 53729
+  p.data.operator = 'PRIVATE-LOG'
+  for (const en of [true, false]) {
+    const s = shareSummary(p, en)
+    assert.equal(s.level, 'open')
+    assert.deepEqual(s.windows[2], { label: en ? 'Evening' : '晚高峰', n: 28, ok: 24, unknown: 2 })
+    assert.deepEqual(Object.keys(s), ['title', 'level', 'next', 'windows'])
+    assert.doesNotMatch(JSON.stringify(s), /PRIVATE|53729|2026-|443|783/)
+    assert.match(s.next, /补齐|repeat/)
+  }
+  p.data.exit = 'mismatch'
+  assert.equal(shareSummary(p, false).level, 'fail')
+  p.kind = 'buy'
+  assert.equal(shareSummary(p, false), null)
+})
+
+test('extra samples outside the chosen windows are flagged before sharing', () => {
+  const p = fresh('host')
+  p.planned = true
+  p.a.address = 'public'
+  p.server = structuredClone(fx.snapshot)
+  p.status = Object.fromEntries(journey(p, true).checks.map((c) => [c.id, 'pass']))
+  const raw = structuredClone(fx.data('host'))
+  const at = raw.plan[0].replace('11:00', '07:00')
+  raw.plan.push(at)
+  raw.runs.push({ ...raw.runs[0], at, slot: at })
+  p.data = measurement(raw, 'host')
+  assert.equal(audit(p, true).level, 'review')
+  assert.match(shareSummary(p, true).next, /time windows/)
 })

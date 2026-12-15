@@ -1,4 +1,4 @@
-"""VPS Field Guide 2.1. Local, bounded route sampling. Python 3.9+."""
+"""VPS Field Guide 3.0. Local, bounded route sampling. Python 3.9+."""
 import argparse
 import datetime as dt
 import getpass
@@ -124,7 +124,7 @@ def exit_check(port):
 
 
 def report(data):
-    lines=['# VPS Field Guide 2.1 · 线路实测 / Route observations','',
+    lines=['# VPS Field Guide 3.0 · 线路实测 / Route observations','',
            'HTTPS exit / 出口: '+data['exit'],'',
            'Completed / 已采样 %d · Missed / 错过 %d · Planned / 计划 %d' %
            (len(data['runs']),len(data['missed']),len(data['plan'])),'',

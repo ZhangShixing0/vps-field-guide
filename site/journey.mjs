@@ -16,6 +16,7 @@ export const fresh = (kind = 'buy', name = '') => ({
   name,
   a: { ...defaults, stage: kind === 'buy' ? 'buy' : 'new' },
   mode: 'chat',
+  stepOrder: 'login-first',
   planned: false,
   done: [],
   cursor: 0,
@@ -40,7 +41,13 @@ export const fresh = (kind = 'buy', name = '') => ({
     usage: 'web',
     gb: 0,
     chosen: '',
-    offers: Array.from({ length: 6 }, () => ({ price: 0, renew: 0, quota: 0, url: '', terms: false })),
+    offers: Array.from({ length: 6 }, () => ({
+      price: 0,
+      renew: 0,
+      quota: 0,
+      url: '',
+      terms: false,
+    })),
   },
 })
 const text = (v, n = 40) =>
@@ -98,7 +105,8 @@ export function restore(raw) {
   p.transport = pick(r.transport, ['tcp', 'udp'])
   p.renew = date(r.renew)
   p.paidUntil = date(r.paidUntil)
-  if (Array.isArray(r.hours) && r.hours.length === 3 && validHours(r.hours)) p.hours = r.hours.slice()
+  if (Array.isArray(r.hours) && r.hours.length === 3 && validHours(r.hours))
+    p.hours = r.hours.slice()
   if (p.kind === 'buy') {
     const b = r.buy || {}
     for (const k of ['city', 'carrier', 'region']) p.buy[k] = text(b[k])
@@ -125,8 +133,14 @@ export function restore(raw) {
     p.server = cleanServer(r.server)
   }
   const plan = journey(p, false)
-  p.done = plan.steps.map((_, i) => i).filter((i) => r.done?.includes(i))
-  p.cursor = Number.isInteger(r.cursor) && plan.steps[r.cursor] ? r.cursor : 0
+  // 2.1 placed measurement before recovery login. Preserve progress by task, including snapshots.
+  const legacyHost = p.kind === 'host' && !r.stepOrder
+  const remap = (i) => (legacyHost && i < 2 ? 1 - i : i)
+  p.done = plan.steps
+    .map((_, i) => i)
+    .filter((i) => Array.isArray(r.done) && r.done.includes(remap(i)))
+  if (Number.isInteger(r.cursor) && plan.steps[r.cursor] && (r.cursor || p.done.length || p.help))
+    p.cursor = remap(r.cursor)
   for (const c of plan.checks)
     if (states.some(([id]) => id === r.status?.[c.id] && (c.optional || id !== 'na')))
       p.status[c.id] = r.status[c.id]
@@ -165,7 +179,8 @@ export function purchase(p, name) {
 }
 export function validHours(h) {
   return (
-    h.length === 3 && h.every((x, i) => Number.isInteger(x) && x >= 0 && x < 24 && (!i || x > h[i - 1]))
+    h.length === 3 &&
+    h.every((x, i) => Number.isInteger(x) && x >= 0 && x < 24 && (!i || x > h[i - 1]))
   )
 }
 export function band(at, h) {
@@ -173,24 +188,37 @@ export function band(at, h) {
   const hour = +at.slice(11, 13)
   return hour < h[0] ? -1 : hour < h[1] ? 0 : hour < h[2] ? 1 : 2
 }
+// Match the probe defaults. A minimum sample is a screening rule, not an uptime guarantee.
+export const sampleTarget = 30
 export function metrics(p, id = 'A') {
   const runs = (p.data?.runs || []).flatMap((r) =>
-    r.rows.filter((x) => x.target === id).map((x) => ({ ...x, at: r.at, period: band(r.at, p.hours) })),
+    r.rows
+      .filter((x) => x.target === id)
+      .map((x) => ({ ...x, at: r.at, period: band(r.at, p.hours) })),
   )
-  const coverage = bands.map((_, i) => runs.some((r) => r.period === i && r.tcp.ok > 0))
+  const windows = bands.map((_, i) => {
+    const entries = runs.filter((r) => r.period === i)
+    const total = (key) => entries.reduce((sum, r) => sum + r.tcp[key], 0)
+    return { n: total('n'), ok: total('ok'), unknown: total('unknown') }
+  })
+  const coverage = windows.map((w) => w.ok > 0)
   const sum = (k, f) => runs.reduce((n, r) => n + r[k][f], 0)
   const worst = Math.max(0, ...runs.map((r) => r.tcp.p95 || 0))
   return {
     runs,
     coverage,
+    windows,
+    thin: windows.some((w) => w.n < sampleTarget),
     ok: sum('tcp', 'ok'),
     n: sum('tcp', 'n'),
     unknown: sum('tcp', 'unknown'),
     echo: sum('ping', 'ok'),
     sent: sum('ping', 'n'),
     worst,
+    outside: runs.some((r) => r.period < 0),
     consistent:
-      new Set(runs.map((r) => r.at.slice(-6))).size <= 1 && new Set(runs.map((r) => r.family)).size <= 1,
+      new Set(runs.map((r) => r.at.slice(-6))).size <= 1 &&
+      new Set(runs.map((r) => r.family)).size <= 1,
   }
 }
 export function compare(p, en) {
@@ -207,7 +235,14 @@ export function compare(p, en) {
       notes.push(t('补齐价格、流量和商家条款', 'Confirm prices, quota and terms'))
     if (!m.coverage.every(Boolean))
       notes.push(t('补测缺少成功连接的时段', 'Get successful connections in missing periods'))
-    if (!m.consistent || m.unknown || p.data?.runs.length !== p.data?.plan.length)
+    else if (m.thin)
+      notes.push(
+        t(
+          '样本偏少，每个时段补到 ' + sampleTarget + ' 次再排序',
+          'Small sample. Collect ' + sampleTarget + ' trials per window before ranking.',
+        ),
+      )
+    if (!m.consistent || m.outside || m.unknown || p.data?.runs.length !== p.data?.plan.length)
       notes.push(t('采样不完整或条件变化', 'Incomplete or mixed observations'))
     if (m.n > m.ok)
       notes.push(t('TCP 有失败，核对端口后复测', 'TCP failures need a port check and retest'))
@@ -257,10 +292,10 @@ export function journey(p, en) {
       ],
     }
   const q = route(p.a, en)
-  q.steps.splice(1, 0, {
+  q.steps.splice(0, 0, {
     title: t('找到登录信息，试一次救援登录', 'Find login details and test recovery'),
     body: t(
-      '在服务商面板核对系统、登录用户、端口和控制台。先完成说明完成首次登录。',
+      '在服务商面板核对系统、登录用户、端口和控制台。按首次登录说明验证备用入口。',
       'Check OS, login, port and console in the provider panel. Follow the first login instructions.',
     ),
     page: 'unbox',
@@ -317,14 +352,21 @@ export function audit(p, en) {
         '默认公钥认证关闭。核对 Match 条件和新会话实际认证方式。',
         'Public keys off by default. Check Match and fresh login method.',
       )
-    if (s.defaults.passwordauthentication === 'yes' || s.defaults.kbdinteractiveauthentication === 'yes')
+    if (
+      s.defaults.passwordauthentication === 'yes' ||
+      s.defaults.kbdinteractiveauthentication === 'yes'
+    )
       add(
         'review',
         '默认允许密码或交互认证。核对预期策略和多因素要求。',
         'Review password or interactive defaults against MFA policy.',
       )
     if (s.rebootMarker)
-      add('review', '系统提示重启，安排维护后复测。', 'Reboot indicated. Plan maintenance and retest.')
+      add(
+        'review',
+        '系统提示重启，安排维护后复测。',
+        'Reboot indicated. Plan maintenance and retest.',
+      )
     if (!s.ports) add('open', '没有监听端口记录。', 'Listeners unavailable.')
     else if (!s.ports[p.transport].includes(p.port))
       add(
@@ -342,7 +384,20 @@ export function audit(p, en) {
         '缺少成功的 TCP 对照时段：' + missing.join('、'),
         'Missing successful TCP windows: ' + missing.join(', '),
       )
-    if (!m.consistent || d.missed.length || d.runs.length !== d.plan.length || m.unknown || m.n !== m.ok)
+    if (!missing.length && m.thin)
+      add(
+        'review',
+        '有时段不足 ' + sampleTarget + ' 次，先补测再评估。',
+        'Collect ' + sampleTarget + ' trials per window before assessment.',
+      )
+    if (
+      !m.consistent ||
+      m.outside ||
+      d.missed.length ||
+      d.runs.length !== d.plan.length ||
+      m.unknown ||
+      m.n !== m.ok
+    )
       add(
         'review',
         'TCP 有失败、缺测或测量条件变化。请复测。',

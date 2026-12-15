@@ -2,15 +2,15 @@
 
 # Your first self-hosted VPN on a VPS
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **[English](README.en.md)**
 
-[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=2.1.1)](https://zhangshixing0.github.io/vps-field-guide/en/)
+[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-Choose a server, connect your devices and check your VPN at each step.
+**Choose a VPS, set up your VPN with AI, then test peak-hour reliability and failover.**
 
-[![Read online](docs/badges/read.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=2)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+[![Read online](docs/badges/read.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
-[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
+[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html?stage=new) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 
 </div>
 
@@ -25,6 +25,18 @@ Choose a server, connect your devices and check your VPN at each step.
 [![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 </details>
+
+## Why test a VPS at different times?
+
+In this example, all 30 afternoon connections succeeded. During the evening only 24 of 30 did. Check the port, then repeat the test from the same network. These simulated TCP results cannot establish packet loss or long-term uptime.
+
+1. [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host) on your computer for a quiet period, the afternoon and the evening.
+2. [Open the report](https://zhangshixing0.github.io/vps-field-guide/en/report.html) and import the server’s `measurements.json`.
+3. Preview and save the redacted PNG locally. Keep the full report and project file private.
+
+[![Sample report showing 24 successful evening TCP connections out of 30 and a recommendation to retest](docs/figures/report.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+
+[What’s new in 3.0 and offline downloads](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.0.0)
 
 ## Common problems
 
@@ -90,3 +102,7 @@ Copy the [test sheet](templates/acceptance.en.md). Change one variable per run. 
 ## Scope
 
 The field cases cover RackNerd and QQG, Windows over Wi-Fi and selected Android Wi-Fi and mobile tests. The [WireGuard instructions](docs/first-vps.en.md) follow a pinned upstream installer. The two historical proxy deployments provide evidence only for the paths and clients tested.
+
+## Preview the guide locally
+
+Reading online requires no installation. To edit the guide, install Node.js and Python 3. In the repository root run `npm ci` and `npm run dev` using the scripts in [package.json](package.json). Run `npm test` and `npm run build` before submitting changes.

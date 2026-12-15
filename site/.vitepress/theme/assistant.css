@@ -2,8 +2,8 @@
   width: min(1010px, 92%);
   margin: 24px auto 54px;
   line-height: 1.65;
-  --edge: #bccdc1;
-  --ink: #153737;
+  --edge: #3e534b;
+  --ink: #eff5f1;
 }
 .ai-page .ac-tools {
   display: flex;
@@ -19,7 +19,7 @@
 }
 .ai-page .ac-tools a,
 .coach a {
-  color: #095952;
+  color: #b8efab;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -28,7 +28,7 @@
   gap: 14px;
   padding: 0;
   list-style: none;
-  color: #50665f;
+  color: #9fbcb1;
   font-size: 14px;
 }
 .ac-steps li {
@@ -47,7 +47,7 @@
 }
 .ac-steps [aria-current] {
   font-weight: bold;
-  color: #aa4016;
+  color: #bcfa8d;
 }
 .ac-stage {
   display: grid;
@@ -58,14 +58,15 @@
 }
 .ac-stage aside p {
   text-align: center;
-  color: #536860;
+  color: #a6baaf;
   font-size: 14px;
 }
 .ac-art {
   overflow: hidden;
   aspect-ratio: 1;
   position: relative;
-  mix-blend-mode: multiply;
+  border-radius: 50%;
+  background: #f7f6ed;
   filter: brightness(1.045);
 }
 .ac-art img {
@@ -83,7 +84,7 @@
   left: 0;
 }
 .ac-label {
-  color: #ab4519;
+  color: #bcfa8d;
   font: bold 14px/1.5 Arial;
   letter-spacing: 0.1em;
 }
@@ -94,21 +95,17 @@
   height: 3px;
   vertical-align: middle;
   margin-right: 10px;
-  background: #ed752f;
+  background: #bcfa8d;
 }
 .ai-page .coach h1 {
-  font:
-    bold clamp(32px, 3.5vw, 43px) / 1.3 Georgia,
-    STSong,
-    SimSun,
-    serif;
+  font: bold clamp(32px, 3.5vw, 43px) / 1.25 var(--vp-font-family-base);
   margin: 10px 0;
   outline: none;
 }
 .ac-intro,
 .ac-safe,
 .ac-foot small {
-  color: #456059;
+  color: #b0c5bc;
 }
 .ac-list {
   margin: 24px 0 15px;
@@ -123,7 +120,7 @@
   text-align: left;
 }
 .coach button:hover {
-  color: #a43710;
+  color: #c4ffa3;
   background: none;
 }
 .coach button.ac-choice {
@@ -133,20 +130,20 @@
   border-radius: 12px;
   padding: 16px 20px;
   margin: 12px 0;
-  background: #fffefa;
+  background: #192723;
   gap: 16px;
   text-align: left;
 }
 .coach button.ac-choice:hover,
 .coach button.ac-choice:focus-visible {
-  background: #e9f1e8;
-  border-color: #246156;
+  background: #283e33;
+  border-color: #8bc993;
   color: var(--ink);
 }
 .ac-choice .ac-icon {
   display: grid;
   place-items: center;
-  background: #e6eee6;
+  background: #304b40;
   width: 46px;
   height: 46px;
   border-radius: 12px;
@@ -168,7 +165,7 @@
 .ac-foot small {
   display: block;
   font-size: 14px;
-  color: #486058;
+  color: #b6c9c0;
 }
 .ac-choice span:last-child {
   margin-left: auto;
@@ -190,7 +187,7 @@
   text-decoration: underline;
   text-underline-offset: 5px;
   font-weight: 600;
-  color: #085951;
+  color: #bdfb95;
   margin-right: 10px;
 }
 .ac-foot {
@@ -203,8 +200,8 @@
   margin-right: auto;
 }
 .ac-paper {
-  background: #143c3d;
-  color: #fffbeb;
+  background: #1b2c27;
+  color: #f0fbf2;
   border-radius: 13px;
   padding: 18px 22px;
   margin: 16px 0;
@@ -213,7 +210,7 @@
   justify-content: space-between;
 }
 .coach button.ac-copy {
-  background: #ff904c;
+  background: #bcfa8d;
   color: #102f31;
   border-radius: 8px;
   padding: 11px 18px;
@@ -221,7 +218,7 @@
   font-weight: bold;
 }
 .coach button.ac-copy:hover {
-  background: #ffad74;
+  background: #d1ffac;
 }
 .ac-paper pre,
 .ac-paper textarea {
@@ -250,8 +247,8 @@
 }
 .ac-example,
 .ac-caution {
-  border-left: 3px solid #eb7936;
-  background: #f4f1e6;
+  border-left: 3px solid #ff9966;
+  background: #24372e;
   padding: 16px;
   margin: 18px 0;
 }
@@ -368,14 +365,14 @@
 }
 .ai-page .ac-fast .ac-starter {
   padding: 10px 16px;
-  background: #ff904c;
+  background: #bcfa8d;
   color: #142f30;
   border: 1px solid #173735;
   text-decoration: none;
   font-size: 15px;
 }
 .ai-page .ac-fast .ac-starter:hover {
-  background: #ffa364;
+  background: #caff9e;
 }
 .ai-page .ac-fast {
   justify-content: flex-start;
@@ -391,8 +388,8 @@
 .ai-page .ac-return {
   margin-top: 20px;
   padding: 7px 12px;
-  border-left: 3px solid #e27936;
-  background: #f2f1e9;
+  border-left: 3px solid #ff9966;
+  background: #22352d;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -403,7 +400,7 @@
 }
 .ai-page #skill[open] {
   padding: 18px;
-  background: #f2f1e9;
+  background: #22352d;
   border-radius: 10px;
 }
 .ai-page .ac-content label select {
@@ -422,5 +419,46 @@
   }
   .ai-page .ac-steps {
     gap: 3px;
+  }
+}
+
+.ac-art img {
+  scale: 0.78;
+  transform-origin: 25% 0;
+  clip-path: inset(0 50% 0 0);
+}
+.ac-art.ac-walk img {
+  transform-origin: 32% 0;
+  clip-path: inset(0 37% 0 0);
+}
+.ac-art.ac-flag img {
+  transform-origin: 75% 0;
+  clip-path: inset(0 0 0 50%);
+}
+.ac-art {
+  background: #f7f6ed;
+  filter: none;
+}
+.ac-art img {
+  mix-blend-mode: multiply;
+  filter: brightness(1.06);
+}
+@media (min-width: 761px) {
+  .ac-stage {
+    grid-template-columns: 29% minmax(0, 1fr);
+    gap: 8%;
+  }
+  .ac-stage aside {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 17px;
+  }
+  .ac-stage .ac-art {
+    width: 65%;
+    max-width: 160px;
+  }
+  .ac-stage aside p {
+    max-width: 210px;
   }
 }

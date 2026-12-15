@@ -63,7 +63,9 @@ const ask = computed(() =>
         <option v-for="c in ['CNY', 'USD', 'EUR', 'GBP', 'JPY', 'HKD']" :key="c">{{ c }}</option>
       </select></label
     >
-    <label>{{ t('使用人数', 'People') }}<input type="number" min="1" v-model.number="b.people" /></label>
+    <label
+      >{{ t('使用人数', 'People') }}<input type="number" min="1" v-model.number="b.people"
+    /></label>
     <label
       >{{ t('每月预计总计费流量 GB', 'Monthly billable GB, all users')
       }}<input type="number" min="0" v-model.number="b.gb"
@@ -148,7 +150,8 @@ const ask = computed(() =>
         >{{ t('续费年价', 'Annual renewal')
         }}<input type="number" min="0" v-model.number="x.o.renew" /></label
       ><label
-        >{{ t('每月流量 GB', 'Monthly GB') }}<input type="number" min="0" v-model.number="x.o.quota"
+        >{{ t('每月流量 GB', 'Monthly GB')
+        }}<input type="number" min="0" v-model.number="x.o.quota"
       /></label>
     </div>
     <label
@@ -204,8 +207,8 @@ const ask = computed(() =>
   <p>
     {{
       t(
-        '候选排序仅供初筛。样机和交付机器可能不同，在退款期内重新测试。',
-        'Shortlist only. Retest the delivered machine before the refund deadline.',
+        '每个时段至少 30 次有效尝试才参与排序。结果仅供初筛，请在退款期内复测实机。',
+        'Ranking requires 30 known trials per window. This only screens candidates. Retest the delivered VPS before the refund deadline.',
       )
     }}
   </p>

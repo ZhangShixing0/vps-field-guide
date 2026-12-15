@@ -1,9 +1,9 @@
 const plan = ['11:00', '16:00', '20:30'].map((t) => '2026-10-01T' + t + ':00+08:00')
-const m = { n: 2, ok: 2, unknown: 0, median: 155, p95: 165 }
+const m = { n: 30, ok: 30, unknown: 0, median: 155, p95: 165 }
 exports.data = (scope) => ({
   scope,
   schema: 'vfg-2',
-  count: 2,
+  count: 30,
   plan,
   missed: [],
   exit: 'untested',

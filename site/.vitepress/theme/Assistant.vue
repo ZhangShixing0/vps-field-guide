@@ -3,6 +3,7 @@ import { ref, computed, nextTick, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { message } from '../../assistant.mjs'
 import { journey } from '../../journey.mjs'
+const symptom = ref('')
 const props = defineProps(['p', 'en', 'url', 'name', 'hasRecord', 'loaded'])
 const t = (a, b) => (props.en ? b : a)
 const stage = ref(0),
@@ -20,7 +21,13 @@ const steps = computed(() => journey(props.p, props.en).steps)
 const resume = computed(() => topic.value === 'resume')
 const prompt = computed(() =>
   message(
-    { topic: topic.value, mode: mode.value, project: props.p, task: task.value },
+    {
+      topic: topic.value,
+      mode: mode.value,
+      project: props.p,
+      task: task.value,
+      symptom: symptom.value,
+    },
     props.en,
   ),
 )
@@ -162,7 +169,10 @@ async function openSkill() {
 }
 onMounted(() => {
   if (!props.loaded) return
+  const preset = new URLSearchParams(location.search).get('stage')
+  symptom.value = new URLSearchParams(location.search).get('symptom')
   if (location.hash === '#resume') resumeNow()
+  else if (['buy', 'new', 'fix'].includes(preset)) start(preset)
   if (location.hash === '#skill' && !skill.value.open) openSkill()
 })
 </script>
@@ -200,7 +210,10 @@ onMounted(() => {
                 )
               : stage === 1
                 ? t('用平时聊天的 AI 就可以。', 'Your usual chat assistant works.')
-                : t('每次做一步，确认结果再继续。', 'Take one step, check the result, then continue.')
+                : t(
+                    '每次做一步，确认结果再继续。',
+                    'Take one step, check the result, then continue.',
+                  )
           }}
         </p>
       </aside>
@@ -219,7 +232,10 @@ onMounted(() => {
           <p class="ac-intro">
             {{
               stage
-                ? t('选你常用的方式，下一步就能复制。', 'Choose how to work. Copy your message next.')
+                ? t(
+                    '选你常用的方式，下一步就能复制。',
+                    'Choose how to work. Copy your message next.',
+                  )
                 : t(
                     '选一项，生成可以直接发给 AI 的消息。',
                     'Choose your situation to get a message for your AI.',
@@ -255,7 +271,9 @@ onMounted(() => {
             <label
               >{{ t('继续哪一步？', 'Resume which step?')
               }}<select aria-label="Step" v-model="task" @change="manual = false">
-                <option v-for="(s, i) in steps" :key="i" :value="i">{{ i + 1 }} · {{ s.title }}</option>
+                <option v-for="(s, i) in steps" :key="i" :value="i">
+                  {{ i + 1 }} · {{ s.title }}
+                </option>
               </select></label
             >
             <label
@@ -292,7 +310,8 @@ onMounted(() => {
             <div class="ac-paper-top">
               <b>{{ t('消息预览', 'Message preview') }}</b
               ><button class="ac-copy" :disabled="pending" @click="copy(false)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8z M4 16V3h12" /></svg
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 8h12v13H8z M4 16V3h12" /></svg
                 >{{ t('复制给 AI', 'Copy for AI') }}
               </button>
             </div>

@@ -135,6 +135,10 @@ export function brief(p, en) {
         (x, i) =>
           x +
           ' · ' +
+          metrics(p).windows[i].ok +
+          '/' +
+          metrics(p).windows[i].n +
+          ' · ' +
           (metrics(p).coverage[i]
             ? t('有 TCP 成功样本', 'TCP observed')
             : t('缺少成功样本', 'Missing successful sample')),
@@ -148,7 +152,7 @@ export function brief(p, en) {
 export function report(p, en) {
   const q = journey(p, en)
   return [
-    '# VPS Field Guide 2.1 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
+    '# VPS Field Guide 3.0 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
     new Date().toISOString(),
     p.savedAt ? (en ? 'Archived on ' : '历史记录日期 ') + p.savedAt : '',
     en

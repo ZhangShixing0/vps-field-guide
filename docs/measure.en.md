@@ -1,5 +1,7 @@
 # Compare providers and schedule peak-hour tests
 
+Use 30 known TCP trials per window as a screening minimum. Fewer samples can reveal a failure but are insufficient to rank candidates or complete the checks. Even a complete run cannot predict future performance.
+
 Windows users can use the graphical helper above. For Python below add --scope buy before purchase or --scope host for one delivered server. Confirm legacy files manually.
 
 ## First run

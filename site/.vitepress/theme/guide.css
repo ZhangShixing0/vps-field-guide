@@ -8,7 +8,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  border-bottom: 1px solid #bfcac2;
+  border-bottom: 1px solid #344540;
   padding: 8px 0 14px;
 }
 .guide .trail a {
@@ -17,17 +17,17 @@
   border-radius: 5px;
 }
 .guide .trail [aria-current] {
-  background: #154744;
+  background: #2b473d;
   color: white;
 }
 .guide .quiet,
 .guide .clear {
   font-size: 14px;
-  color: #546965;
+  color: #b4c6be;
 }
 .guide .kicker {
   font-weight: bold;
-  color: #a43a10;
+  color: #bcfa8d;
 }
 .guide .stepfocus {
   scroll-margin-top: 100px;
@@ -51,18 +51,18 @@
 .guide input[type='number'] {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #99afa6;
+  border: 1px solid #41574d;
   border-radius: 6px;
-  background: #fffdf8;
+  background: #192723;
   padding: 9px 12px;
   margin: 3px 7px 3px 0;
   cursor: pointer;
-  color: #163435;
+  color: #eff5f1;
 }
 .guide input[type='radio'],
 .guide input[type='checkbox'] {
   appearance: auto;
-  accent-color: #08645b;
+  accent-color: #91edb8;
   width: 17px;
   height: 17px;
   margin-right: 9px;
@@ -70,35 +70,36 @@
 }
 .guide fieldset label.selected,
 .guide button:hover {
-  background: #e1eee8;
-  border-color: #125c53;
+  background: #283e33;
+  border-color: #90cf91;
 }
 .guide button.primary {
-  background: #ff792e;
+  background: #bcfa8d;
   font-weight: bold;
-  border-color: #163435;
+  color: #102019;
+  border-color: #bcfa8d;
 }
 .guide :focus-visible {
-  outline: 3px solid #09746a;
+  outline: 3px solid #bcfa8d;
   outline-offset: 3px;
 }
 .guide progress {
   width: 100%;
-  accent-color: #075e57;
+  accent-color: #bcfa8d;
   margin: 20px 0;
 }
 .guide .leg,
 .guide .checkline {
   display: block;
   padding: 18px 0;
-  border-bottom: 1px solid #cbd4ca;
+  border-bottom: 1px solid #344540;
 }
 .guide .leg p {
   margin: 7px 0;
 }
 .guide .notice {
-  border-left: 4px solid #e66323;
-  background: #fff0dc;
+  border-left: 4px solid #ff9d6d;
+  background: #30281e;
   padding: 12px;
 }
 .guide .inputs {
@@ -129,7 +130,7 @@
 .guide textarea {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: #163435;
+  background: #0b1312;
   color: #fffaf1;
   padding: 15px;
   border-radius: 6px;
@@ -150,19 +151,11 @@
 .guide [role='status']:not(:empty) {
   position: sticky;
   bottom: 12px;
-  background: #154744;
+  background: #2b473d;
   color: white;
   padding: 10px;
   border-radius: 5px;
   z-index: 2;
-}
-.atlas .launch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  margin-top: 18px;
-  font-size: 15px;
-  font-weight: bold;
 }
 @media (max-width: 580px) {
   .guide .inputs {
@@ -292,4 +285,151 @@
   display: block;
 }
 
-.guide .filebar > small { display: block; margin-bottom: 8px; line-height: 1.55; }
+.guide .filebar > small {
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+/* Keep the first action visible above account and network details. */
+.guide .filebar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.guide .filebar > small {
+  margin: 0;
+  flex-basis: 100%;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+.guide .filebar > label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.guide .filebar > label select {
+  max-width: 185px;
+  margin: 0;
+  padding: 5px 8px;
+}
+.guide .filebar details,
+.guide .filebar summary {
+  margin: 0;
+  border: none;
+}
+.guide .filebar summary {
+  padding: 4px 0;
+  min-height: auto;
+}
+.guide .filebar details[open] {
+  flex-basis: 100%;
+}
+.guide .task strong {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.guide .task p {
+  margin: 8px 0 13px;
+  line-height: 1.7;
+}
+.guide .actions,
+.guide .handover {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.guide .actions button {
+  margin: 0;
+}
+.guide .actions a,
+.guide .handover button {
+  font-size: 15px;
+}
+.guide .handover {
+  justify-content: space-between;
+}
+.guide .coverage {
+  margin: 14px 0;
+  background: var(--vp-c-bg-soft);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.guide .win {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+  margin: 6px 0;
+}
+.guide .win i {
+  height: 7px;
+  flex: 1;
+  min-width: 38px;
+  background: linear-gradient(90deg, #7fe5ba var(--ok), var(--tail) var(--ok));
+  border-radius: 6px;
+}
+.guide .win b {
+  min-width: 68px;
+  text-align: right;
+  color: var(--vp-c-text-1);
+  font-family: Consolas, monospace;
+}
+.guide .win span {
+  min-width: 68px;
+}
+.guide .coverage p {
+  margin: 6px 0 0;
+}
+.guide input::file-selector-button {
+  cursor: pointer;
+}
+.guide button.primary:hover {
+  background: var(--vp-c-brand-next);
+  color: #102019;
+}
+.guide p.notice,
+.guide .task {
+  overflow-wrap: anywhere;
+}
+.guide .trail {
+  gap: 5px;
+  padding-block: 8px;
+}
+@media (max-width: 600px) {
+  .guide .filebar {
+    gap: 4px 12px;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .guide .filebar > label select {
+    max-width: 145px;
+  }
+  .guide .filebar summary {
+    min-height: 34px;
+  }
+  .guide .task {
+    padding: 13px;
+    margin: 12px 0;
+  }
+  .guide .trail a {
+    font-size: 14px;
+  }
+  .guide .actions {
+    gap: 6px 12px;
+  }
+  .guide .actions button {
+    font-size: 14px;
+  }
+  .guide .stepfocus progress {
+    margin: 10px 0;
+  }
+}

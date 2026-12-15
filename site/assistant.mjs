@@ -1,7 +1,7 @@
 import { origin, base } from './catalog.mjs'
 import { link, handoff, askAsNeeded } from './coach.mjs'
 export const topics = ['buy', 'new', 'fix']
-export function message({ topic, mode = 'chat', project, task }, en = false) {
+export function message({ topic, mode = 'chat', project, task, symptom }, en = false) {
   const t = (a, b) => (en ? b : a)
   if (topic === 'resume') {
     const p = { ...project, mode, cursor: task, help: project.help && task === project.cursor }
@@ -30,6 +30,16 @@ export function message({ topic, mode = 'chat', project, task }, en = false) {
   const page = ['buy', 'unbox', 'diagnose'][i]
   return [
     start,
+    ...(topic === 'fix' && ['0', '1', '2'].includes(symptom)
+      ? [
+          t(
+            ['只有一个网站打不开。', '多个网站都打不开。', '还不确定哪些网站打不开。'][symptom],
+            ['One site fails.', 'Several sites fail.', 'I do not know which sites fail yet.'][
+              symptom
+            ],
+          ),
+        ]
+      : []),
     askAsNeeded(en),
     t(
       '请用中文，参考 VPS 实地手册。打不开时请告诉我需要哪一节。',

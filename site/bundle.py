@@ -10,8 +10,25 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
         bundle.write(Path("tools")/name,skill.name+"/scripts/"+name)
     for name in ("SKILL.md","agents/openai.yaml"):
         bundle.write(skill/name,skill.name+"/"+name)
-    for path in [*Path("docs").glob("*.md"),*Path("docs/figures").glob("*.svg"),*Path("templates").glob("*.md"),Path("README.md"),Path("README.en.md")]:
-        bundle.write(path,skill.name+"/references/"+path.as_posix())
+    references = [
+        *Path("docs").glob("*.md"),
+        *Path("docs/figures").glob("*.svg"),
+        *Path("docs/badges").glob("*.svg"),
+        Path("docs/figures/report.png"),
+        Path("docs/figures/report.en.png"),
+        *Path("templates").glob("*.md"),
+        Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
+    ]
+    for path in references:
+        destination = skill.name + "/references/" + path.as_posix()
+        if path.name == "AI-START-HERE.md":
+            entry = path.read_text(encoding="utf-8").replace("skills/deploy-personal-vps/SKILL.md", "../SKILL.md")
+            bundle.writestr(destination, entry)
+        elif path.name in ("README.md", "README.en.md"):
+            readme = path.read_text(encoding="utf-8").replace("](tools/check_exit.py)", "](../scripts/check_exit.py)")
+            bundle.writestr(destination, readme)
+        else:
+            bundle.write(path, destination)
     for name in ("measure.md","measure.en.md","report.md","report.en.md"):
         kit.write(Path("docs")/name,name)
 for name in ("field-tools.zip","deploy-personal-vps.zip"):

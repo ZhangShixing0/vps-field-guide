@@ -4,7 +4,7 @@ import { withBase, useData } from 'vitepress'
 const windowsZip =
   import.meta.env.VITE_WINDOWS_LOCAL === '1'
     ? withBase('/field-windows.zip')
-    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v2.1.0/field-windows.zip'
+    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v3.0.0/field-windows.zip'
 const props = defineProps(['kind', 'copy', 'url']),
   { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a)

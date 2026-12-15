@@ -38,7 +38,8 @@ async function main() {
   const live = process.argv.includes('--live')
   if (!live) await new Promise((r) => server.listen(0, '127.0.0.1', r))
   const root =
-    (live ? 'https://zhangshixing0.github.io' : 'http://127.0.0.1:' + server.address().port) + prefix
+    (live ? 'https://zhangshixing0.github.io' : 'http://127.0.0.1:' + server.address().port) +
+    prefix
   const b = await chromium.launch({ channel: 'chrome' }),
     errors = []
   try {
@@ -92,7 +93,8 @@ async function main() {
       const snap = async (name) => {
         if (process.env.VFG_PREVIEW)
           await p.screenshot({
-            path: process.env.VFG_PREVIEW + '-' + width + '-' + (l ? 'en' : 'zh') + '-' + name + '.png',
+            path:
+              process.env.VFG_PREVIEW + '-' + width + '-' + (l ? 'en' : 'zh') + '-' + name + '.png',
             fullPage: true,
           })
       }
@@ -149,8 +151,19 @@ async function main() {
       await click('[data-choice=chat]')
       assert.match(await el('.ac-paper pre').innerText(), /diagnose.html/)
       console.log('buyer', width, l)
+      assert.equal(await p.evaluate(() => localStorage.getItem('vfg.21')), null)
       await p.goto(root + l)
-      await p.locator('a[href$="/buy.html"]:visible').first().click()
+      await p.locator('.toggle button').first().click()
+      assert.equal(await p.locator('.reading').count(), 1)
+      await p.locator('.toggle button').last().click()
+      assert.equal(await p.locator('.fault').count(), 6)
+      await p.locator('.periods button').first().click()
+      assert.equal(await p.locator('.fault').count(), 0)
+      await p.setViewportSize({ width: 768, height: 844 })
+      await fit()
+      await p.setViewportSize({ width, height: 844 })
+      await p.locator('.tabs button').first().click()
+      await p.locator('.b-copy a.primary').click()
       await el('#compare').waitFor()
       await fit()
       await el('.inputs input').fill('Example')
@@ -185,11 +198,16 @@ async function main() {
       await tab('buy')
       assert.equal((await state()).buy.city, 'Example')
       await click('button.primary')
+      assert((await el('.start-task button').boundingBox()).y < 800)
+      await click('.preferences > summary')
+      await click('.advanced > summary')
       await el('select[name=address]').selectOption('public')
       await el('input[value=multi]').check()
       await click('button.primary')
       assert.equal((await state()).data, null)
+      assert.match(await el('.task a').getAttribute('href'), /unbox.html$/)
       await click('.actions button.primary')
+      assert.match(await el('.task a').getAttribute('href'), /measure.html$/)
       await click('.actions button:not(.primary)')
       await click('.ac-foot button[aria-controls=skill]')
       await el('a[download]').waitFor()
@@ -207,8 +225,23 @@ async function main() {
         await click('.actions button.primary')
       }
       await tab('report')
+      assert.equal(await p.locator('.save-png').count(), 0)
       await upload(fx.data('buy'), /未导入|rejected/)
+      assert.equal(await p.locator('.save-png').count(), 0)
+      const sample = structuredClone(fx.data('host'))
+      sample.runs[2].rows[0].tcp = { ...sample.runs[2].rows[0].tcp, ok: 24 }
+      await upload(sample, ok)
+      await click('#share summary')
+      await fit()
+      const png = await download(p, el('.save-png'))
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+      assert.equal(png.readUInt32BE(16), 1200)
+      assert.equal(png.readUInt32BE(20), 760)
+      assert.match(await el('#share canvas').getAttribute('aria-label'), /24\/30/)
+      if (process.env.VFG_EXAMPLE && !live && width === 390)
+        fs.writeFileSync(process.env.VFG_EXAMPLE + (l ? '.en' : '') + '.png', png)
       await upload(fx.data('host'), ok)
+      assert.doesNotMatch(await el('#share canvas').getAttribute('aria-label'), /24\/30/)
       await upload({ ...fx.snapshot, ports: { tcp: [22], udp: [] } }, ok)
       const mark = async () => {
         for (const s of await p.locator('.checkline select').all()) await s.selectOption('pass')
@@ -239,6 +272,16 @@ async function main() {
         .first()
         .waitFor()
       await q.close()
+      await p.goto(root + l + 'buy.html')
+      await el('#compare').waitFor()
+      assert.equal((await state()).buy.city, 'Example')
+      await p.goto(root + l + 'plan.html?stage=new')
+      await el('.stepfocus').waitFor()
+      assert.equal((await state()).kind, 'host')
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
+      await p.goto(root + l + 'buy.html')
+      await el('#compare').waitFor()
+      assert.equal((await state()).buy.city, 'Example')
       await ctx.close()
       console.log('PASS', width, l)
     }
