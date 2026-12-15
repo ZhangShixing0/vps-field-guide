@@ -221,6 +221,11 @@ export function metrics(p, id = 'A') {
       new Set(runs.map((r) => r.family)).size <= 1,
   }
 }
+// A zero in an existing shopping record means “unknown”, never a free year.
+export function twoYearCost({ price, renew }) {
+  const amounts = [price, renew].map((value) => Math.round(num(value) * 100))
+  return amounts.every((value) => value > 0) ? (amounts[0] + amounts[1]) / 100 : null
+}
 export function compare(p, en) {
   const t = pair(en),
     b = p.buy
@@ -231,7 +236,7 @@ export function compare(p, en) {
     if (b.budget && Math.max(o.price, o.renew) > b.budget)
       notes.push(t('首年或续费超预算', 'First year or renewal exceeds budget'))
     if (b.gb && o.quota && o.quota < b.gb) notes.push(t('月流量不足', 'Quota too small'))
-    if (!o.price || !o.renew || !o.quota || !o.terms)
+    if (twoYearCost(o) === null || !num(o.quota) || !o.terms)
       notes.push(t('补齐价格、流量和商家条款', 'Confirm prices, quota and terms'))
     if (!m.coverage.every(Boolean))
       notes.push(t('补测缺少成功连接的时段', 'Get successful connections in missing periods'))
@@ -246,7 +251,7 @@ export function compare(p, en) {
       notes.push(t('采样不完整或条件变化', 'Incomplete or mixed observations'))
     if (m.n > m.ok)
       notes.push(t('TCP 有失败，核对端口后复测', 'TCP failures need a port check and retest'))
-    return { id, m, o, notes }
+    return { id, m, o, notes, total: twoYearCost(o) }
   })
 }
 export function journey(p, en) {

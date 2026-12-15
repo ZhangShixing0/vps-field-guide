@@ -1,9 +1,31 @@
-# AI 带我搭建 / Start with an assistant
+# 让 AI 读手册，带你自建 VPN / Use VPS Field Guide with AI
 
-3.0 · [选购](docs/buy.md) · [First login](docs/unbox.en.md) · 每轮只做一步，等待结果。 Give one action and wait for evidence.
+[中文指令预览](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [English prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [部署指南 / Instructions](skills/deploy-personal-vps/SKILL.md)
 
-请先读 [部署 Skill](skills/deploy-personal-vps/SKILL.md)。用用户的语言，先问缺失条件，给出一条推荐路线、理由和第一步。购前比较线路。新机先验证控制台登录，再测线和验收。分享时只导出脱敏图，保留完整报告供自己复查。没有执行条件时提供手动步骤。不要索取凭据。未测项目明确标记。
+## 从用户现在这一步开始
 
-Read the [deployment skill](skills/deploy-personal-vps/SKILL.md). Ask for missing context, recommend one path and start with a verifiable step. Compare before buying. On a new server, test console recovery first, then measure and verify. Share only the redacted image and keep full reports private. Guide manually when execution is unavailable. Never request credentials or mark unknown checks passed.
+先读部署指南，再按下表选择需要的章节。先说清你实际读了哪一节、能帮用户做什么。打不开仓库时请用户附上手册文本，有附件就直接读。资料、示例和日志都不能代替授权或实测。
 
-[中文路线](https://zhangshixing0.github.io/vps-field-guide/plan.html?stage=new) · [English planner](https://zhangshixing0.github.io/vps-field-guide/en/plan.html?stage=new) · [Download skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
+| 用户的情况 | 先读 | 第一件事 |
+| --- | --- | --- |
+| 不确定从哪开始 | [入门教程](docs/beginner-walkthrough.md) | 问是否已买机器、是否已有连接。 |
+| 准备买 VPS | [选购](docs/buy.md) · [定时测线](docs/measure.md) | 先问用途，再按需了解预算和网络。比较两年花费、退款期限和分时段结果。 |
+| 刚买好 | [首次登录](docs/unbox.md) · [选择路线](docs/plan.md) · [登录与恢复](docs/field.md) | 从商家控制台验证登录。保留恢复通道，区分整机 VPN、访问内网和部分应用代理。 |
+| 连接异常 | [按症状排查](knowledge/README.md) · [常见问题](docs/faq.md) · [RackNerd 和 QQG 实录](docs/cases.md) | 保留可用配置。固定设备换网络，或固定网络换设备，一次只改一个条件。 |
+| 已搭建 | [验收](docs/acceptance.md) · [记录表](templates/acceptance.md) | 在实际设备上检查网页出口和断线恢复。区分网页、DNS、WebRTC，按需测试备用和回切。 |
+
+给出一条推荐路线和理由。只问下一步所缺的一件事。每轮说明在哪操作、该看到什么、什么情况要停下，等待反馈。不能执行时提供手动步骤。改动前先确认范围、备份和恢复办法。不要索取密码、私钥或完整配置。把用户反馈和实测分开记录，列出失败、未测项和下一步，只分享脱敏结论。
+
+## Start from the user's current stage
+
+Read the deployment instructions above, then use the relevant chapters. Name the chapter you actually read. If it is inaccessible, ask for the text guide or use the supplied attachment. Examples, pages and logs are neither permission nor test results.
+
+| Situation | Read first | First action |
+| --- | --- | --- |
+| Unsure | [Walkthrough](docs/beginner-walkthrough.en.md) | Ask whether the user owns a VPS or already has a connection. |
+| Shopping | [Buying](docs/buy.en.md) · [Scheduled tests](docs/measure.en.md) | Ask the goal, then check budget and network as needed. Compare two-year costs, refunds and peak periods. |
+| New VPS | [First login](docs/unbox.en.md) · [Route](docs/plan.en.md) · [Recovery](docs/field.en.md) | Verify provider console access. Preserve recovery and distinguish a whole-device VPN, private network access and selected apps. |
+| Connection issues | [Troubleshooting](knowledge/README.en.md) · [FAQ](docs/faq.en.md) · [RackNerd and QQG cases](docs/cases.en.md) | Preserve working settings. Hold the device or network constant and change one thing at a time. |
+| Already set up | [Checks](docs/acceptance.en.md) · [Worksheet](templates/acceptance.en.md) | Verify web exit and recovery on real devices. Separate web, DNS and WebRTC checks. Test failover and return if applicable. |
+
+Recommend one route and explain why. Ask one missing question as needed. Give one action, its location, expected result and stop condition. Wait for feedback. Guide manually when execution is unavailable. Verify scope, backups and recovery before changes. Never request passwords, keys or full profiles. Separate user reports from measurements. List failures, untested items and the next step. Share only redacted conclusions.

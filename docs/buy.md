@@ -1,8 +1,8 @@
 # 第一次买 VPS
 
-[简体中文](buy.md) · [English](buy.en.md) · [在线跟着做](https://zhangshixing0.github.io/vps-field-guide/buy.html)
+[简体中文](buy.md) · [English](buy.en.md) · [在线跟着做](https://zhangshixing0.github.io/vps-field-guide/buy.html) · [去 XBuding 筛选套餐（站内含推广链接）](https://vps.xbuding.com/)
 
-## 两个套餐都可以先不买
+## 看个例子，为什么便宜的套餐也可能超预算？
 
 假如预算每年 300 元，每月下载 80 GB。A 首年 180、续费 420，第二年就超预算。B 每年 260、月流量 100 GB，如果上下行都计费，转发 80 GB 下载可能消耗约 160 GB。
 

@@ -1,12 +1,22 @@
+import ReadingMode from './ReadingMode.vue'
+import AssistantPage from './AssistantPage.vue'
+import GlossaryPage from './GlossaryPage.vue'
 import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
+import { fixUrl } from '../../support.mjs'
 import { useData, withBase } from 'vitepress'
+import FieldReader from './FieldReader.vue'
 import Atlas from './Atlas.vue'
+import TroublePath from './TroublePath.vue'
+import CaseIndex from './CaseIndex.vue'
+import './trouble.css'
 import Diagnosis from './Diagnosis.vue'
 import Guide from './Guide.vue'
 import './style.css'
 import './guide.css'
 import './instrument.css'
+import './reading.css'
+import './glossary.css'
 const MobileLanguage = {
   setup() {
     const { page, lang } = useData()
@@ -30,7 +40,7 @@ export default {
     h(DefaultTheme.Layout, null, {
       'nav-bar-title-before': () =>
         h('img', { class: 'stamp', src: withBase('/icon.png'), alt: '' }),
-      'nav-bar-content-after': () => h(MobileLanguage),
+      'nav-bar-content-after': () => [h(ReadingMode), h(MobileLanguage)],
     }),
   enhanceApp({ app, router }) {
     // A pending VitePress outline scroll callback can outlive its marker when
@@ -38,17 +48,46 @@ export default {
     if (typeof window !== 'undefined')
       router.onBeforeRouteChange = (href) => {
         const next = new URL(href, location.href)
+        // The glossary uses the same term IDs in both languages.
+        if (
+          next.origin === location.origin &&
+          next.pathname !== location.pathname &&
+          next.pathname.endsWith('/glossary.html') &&
+          location.pathname.endsWith('/glossary.html') &&
+          location.hash &&
+          !next.hash
+        ) {
+          router.go(href + location.hash)
+          return false
+        }
         if (
           next.origin === location.origin &&
           next.pathname !== location.pathname &&
           /\/assistant(?:\.html)?$/.test(next.pathname)
         ) {
+          // Language links normally omit the query. Transfer only a known
+          // task and a validated comparison, never the full incoming URL.
+          if (location.pathname.endsWith('/assistant.html') && !next.search && !next.hash) {
+            const stage = document.querySelector('.ac-topics button[aria-pressed="true"]')?.dataset
+              .choice
+            const params = new URLSearchParams(location.search)
+            if (stage === 'fix') {
+              next.search = fixUrl(() => '', params.get('issue'), params.get('result'))
+            } else if (stage === 'buy' || stage === 'new') {
+              next.searchParams.set('stage', stage)
+            }
+          }
           location.assign(next.href)
           return false
         }
       }
+    app.component('FieldReader', FieldReader)
+    app.component('GlossaryPage', GlossaryPage)
+    app.component('AssistantPage', AssistantPage)
     app.component('Guide', Guide)
     app.component('Atlas', Atlas)
+    app.component('CaseIndex', CaseIndex)
+    app.component('TroublePath', TroublePath)
     app.component('Diagnosis', Diagnosis)
   },
 }

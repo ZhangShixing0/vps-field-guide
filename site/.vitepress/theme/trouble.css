@@ -1,0 +1,215 @@
+.lesson .vp-doc :is(.diagnosis, .case-index, .trouble) h2:first-of-type {
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.lesson .vp-doc .path-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.lesson .vp-doc .path-list a {
+  display: grid;
+  grid-template-columns: 24px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+.lesson .path-list svg {
+  width: 100%;
+  fill: none;
+  stroke: var(--pine);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.lesson .path-list svg:last-child {
+  stroke: var(--sub);
+}
+.lesson .vp-doc a.more-cases,
+.lesson .vp-doc a.all-paths {
+  display: inline-block;
+  margin: 14px 0;
+  font-size: 15px;
+}
+.lesson .vp-doc a.all-paths {
+  margin: 0 0 20px;
+}
+.observations,
+.case-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.lesson :is(.observations, .case-filter) button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: left;
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+.lesson .case-filter button {
+  border-radius: 25px;
+  font-size: 14px;
+}
+.lesson :is(.observations, .case-filter) button:is(:hover, [aria-pressed='true']),
+.lesson .vp-doc .path-list a:hover {
+  color: var(--pine);
+  background: var(--mist);
+  border-color: var(--pine);
+}
+.lesson :is(.observations, .case-filter) button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 650;
+}
+.lesson .follow-up {
+  padding: 20px 24px;
+  margin: 20px 0;
+  background: var(--mist);
+  border-radius: 12px;
+}
+.lesson .vp-doc .follow-up strong {
+  color: var(--pine);
+  font-size: 15px;
+}
+.lesson .vp-doc .follow-up p {
+  margin: 5px 0 15px;
+}
+.lesson .vp-doc a.ask-next,
+.case-draft button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 45px;
+  background: #075740;
+  color: white;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 650;
+  font-size: 15px;
+  padding: 8px 18px;
+  border-radius: 9px;
+}
+.lesson .vp-doc a.ask-next:hover,
+.case-draft button:hover {
+  color: white;
+  background: #073f33;
+}
+.follow-up small,
+.case-row small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+.follow-up small {
+  margin-top: 12px;
+}
+.case-row {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lesson .vp-doc .case-row strong {
+  display: block;
+  margin: 5px 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.lesson .vp-doc .case-row small {
+  color: var(--pine);
+  font-weight: 550;
+}
+.lesson .vp-doc .case-row p {
+  margin: 4px 0 10px;
+  font-size: 16px;
+}
+.case-row div,
+.draft-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  font-size: 15px;
+}
+.case-index {
+  margin-bottom: 42px;
+}
+.case-draft {
+  color: var(--ink, var(--vp-c-text-1));
+  margin: 22px 0 10px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.case-draft summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.case-draft .draft-fields label {
+  flex: 1;
+  min-width: min(100%, 200px);
+  font-weight: 600;
+}
+.case-draft .draft-fields select,
+.case-draft textarea[readonly] {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line, var(--vp-c-divider));
+  background: var(--wash, var(--vp-c-bg-soft));
+  border-radius: 9px;
+  color: inherit;
+  padding: 10px;
+  margin: 7px 0 16px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+  resize: vertical;
+}
+.case-draft .draft-fields select {
+  appearance: auto;
+}
+.case-draft span[aria-live] {
+  display: block;
+  margin: 12px 0;
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  .lesson .vp-doc .path-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .lesson .vp-doc .path-list a {
+    min-height: 56px;
+    padding: 11px 12px;
+    font-size: 15px;
+    grid-template-columns: 21px 1fr 15px;
+  }
+  .lesson .follow-up {
+    padding: 16px;
+  }
+  .lesson .observations button {
+    width: 100%;
+  }
+  .lesson .case-filter button {
+    padding: 7px 11px;
+  }
+  .case-draft .draft-fields label {
+    flex-basis: 100%;
+  }
+}

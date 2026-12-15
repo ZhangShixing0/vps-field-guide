@@ -4,6 +4,23 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 out = Path("site/.vitepress/dist")
 skill = Path("skills/deploy-personal-vps")
+
+# An attachment for assistants that cannot fetch URLs. Only include these public sources.
+chapters = (
+    "buy", "unbox", "plan", "measure", "field", "beginner-walkthrough", "first-vps",
+    "assistant", "cases", "faq", "hysteria-timeout", "global-ip-leak", "failover-test", "acceptance", "report",
+)
+for lang, suffix in (("zh", ""), ("en", ".en")):
+    sources = [
+        Path("AI-START-HERE.md"), skill / "SKILL.md", Path("knowledge") / ("README" + suffix + ".md"),
+        *(Path("docs") / (chapter + suffix + ".md") for chapter in chapters),
+        Path("templates") / ("acceptance" + suffix + ".md"),
+    ]
+    text = ["VPS Field Guide", "https://github.com/ZhangShixing0/vps-field-guide"]
+    for source in sources:
+        text.extend(["", "=== " + source.as_posix() + " ===", source.read_text(encoding="utf-8").strip()])
+    (out / f"field-guide.{lang}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
+
 with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy-personal-vps.zip","w",ZIP_DEFLATED) as bundle:
     for name in ("field_probe.py","check_exit.py","server_check.py"):
         kit.write(Path("tools")/name,name)
@@ -11,11 +28,13 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
     for name in ("SKILL.md","agents/openai.yaml"):
         bundle.write(skill/name,skill.name+"/"+name)
     references = [
+        Path("knowledge/README.md"), Path("knowledge/README.en.md"),
         *Path("docs").glob("*.md"),
         *Path("docs/figures").glob("*.svg"),
         *Path("docs/badges").glob("*.svg"),
         Path("docs/figures/report.png"),
         Path("docs/figures/report.en.png"),
+        Path("docs/figures/troubleshoot.png"), Path("docs/figures/troubleshoot.en.png"),
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
     ]

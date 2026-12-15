@@ -4,11 +4,11 @@
 
 [简体中文](README.md) · **[English](README.en.md)**
 
-[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/)
+[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-**Choose a VPS, set up your VPN with AI, then test peak-hour reliability and failover.**
+**Choose your first VPS, set up a VPN with AI and troubleshoot timeouts one step at a time.**
 
-[![Read online](docs/badges/read.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+[![Read online](docs/badges/read.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
 [Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Set up](https://zhangshixing0.github.io/vps-field-guide/en/plan.html?stage=new) · [Troubleshoot](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 
@@ -20,23 +20,32 @@
 - **Access and testing**　[First login](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html) · [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) · [SSH and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html)
 - **AI assistance**　[Step-by-step help](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [AI instructions](AI-START-HERE.md) · [Download skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
 - **Verification**　[Build a report](https://zhangshixing0.github.io/vps-field-guide/en/report.html) · [Test sheet](templates/acceptance.en.md)
+- **Peak hours**　[Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host), then [import measurements.json](https://zhangshixing0.github.io/vps-field-guide/en/report.html) to compare quiet, afternoon and evening periods. Share only the redacted image.
+- **Offline downloads**　[3.1 release notes and tools](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
 - **Further reading**　[24 questions](docs/faq.en.md) · [Field cases](docs/cases.en.md)
 
 [![Tested on Windows and Android](docs/badges/clients.svg)](docs/cases.en.md) [![Exit checker requires Python 3.9+](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 </details>
 
-## Why test a VPS at different times?
+## Just bought a VPS? Give your AI this prompt
 
-In this example, all 30 afternoon connections succeeded. During the evening only 24 of 30 did. Check the port, then repeat the test from the same network. These simulated TCP results cannot establish packet loss or long-term uptime.
+```text
+I just bought a VPS for my own VPN. Read AI-START-HERE.md at https://github.com/ZhangShixing0/vps-field-guide.
+Help me verify provider console access, then recommend one setup for my devices and network.
+Give one step at a time and wait for my observations. Never ask for passwords or private keys. Get permission before changes.
+Verify browsing, the exit address and recovery on my own devices. Mark anything we did not test.
+```
 
-1. [Schedule tests](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host) on your computer for a quiet period, the afternoon and the evening.
-2. [Open the report](https://zhangshixing0.github.io/vps-field-guide/en/report.html) and import the server’s `measurements.json`.
-3. Preview and save the redacted PNG locally. Keep the full report and project file private.
+If your assistant cannot read GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt). You can also [get a prompt for shopping or troubleshooting](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html).
 
-[![Sample report showing 24 successful evening TCP connections out of 30 and a recommendation to retest](docs/figures/report.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+## Why does just one connection time out?
 
-[What’s new in 3.0 and offline downloads](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.0.0)
+[We saw this on QQG](docs/cases.en.md#udp). Preserve working access. Switch connections and open the same page on the same device and network. Choose “Not checked yet” if you have not tried this.
+
+[![Choose the result you actually observed, review the next step and preview the prompt for your AI](docs/figures/troubleshoot.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html)
+
+[Find a symptom](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html) · [Read all eight checks](knowledge/README.en.md) · [Compare field notes and reports](https://zhangshixing0.github.io/vps-field-guide/en/cases.html)
 
 ## Common problems
 
@@ -102,6 +111,8 @@ Copy the [test sheet](templates/acceptance.en.md). Change one variable per run. 
 ## Scope
 
 The field cases cover RackNerd and QQG, Windows over Wi-Fi and selected Android Wi-Fi and mobile tests. The [WireGuard instructions](docs/first-vps.en.md) follow a pinned upstream installer. The two historical proxy deployments provide evidence only for the paths and clients tested.
+
+If the guide helped, star this repository to find it again when you change servers. [Share an observation](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=field-case.yml) even if the cause is still unknown.
 
 ## Preview the guide locally
 

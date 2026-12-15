@@ -11,6 +11,8 @@ Start with one device and a copy of the [test sheet](../templates/acceptance.en.
 <a id="buy"></a>
 ## 1. Decide what the connection should do
 
+A VPS is a computer you rent and operate remotely. The provider gives you a sign-in. You still need to choose how your phone or laptop will connect. Start with a single goal. [Compare plans](buy.en.md) or [sign in to a new server](unbox.en.md).
+
 Write down a concrete goal, such as “Both my Android browser on mobile data and my Windows browser on home Wi-Fi should exit through the VPS.” If you only need access to a NAS, consider a private network with a subnet route. Restrict which home devices the VPS may reach. Routing public browsing through home also requires an exit node. [Tailscale exit nodes](https://tailscale.com/docs/features/exit-nodes)
 
 | Before ordering | What to find out |

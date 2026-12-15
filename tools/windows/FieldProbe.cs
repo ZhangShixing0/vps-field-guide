@@ -136,7 +136,7 @@ public class FieldForm:Form {
  }
  void LabelAt(string s,int y){Place(new Label(),s,24,y,690,26);}
  public FieldForm(){
-  Text="VPS Field Guide 3.0";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(16,24,23);ForeColor=Color.FromArgb(239,245,241);
+  Text="VPS Field Guide 3.1";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(16,24,23);ForeColor=Color.FromArgb(239,245,241);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;ClientSize=new Size(740,665);StartPosition=FormStartPosition.CenterScreen;
   Place(new Label(),"VPS Field Guide    /    线路实测    Route tests",24,18,690,40).Font=new Font(Font.FontFamily,17,FontStyle.Bold);
   Place(scope,"",24,66,680,32);scope.DropDownStyle=ComboBoxStyle.DropDownList;

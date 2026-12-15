@@ -220,165 +220,93 @@
   font-size: clamp(38px, 4vw, 59px);
   line-height: 1.1;
 }
-.board .monitor {
-  position: relative;
-  padding: 24px 30px 20px;
-  border: 1px solid #3a5049;
+.board .field-shortcuts {
+  background: linear-gradient(140deg, #192d27, #101c19 80%);
+  border: 1px solid #395449;
+  padding: 0 30px 8px;
   border-radius: 20px;
-  background: linear-gradient(140deg, #192723, #121c1a 70%);
-  box-shadow:
-    inset 0 1px #ffffff0a,
-    0 18px 48px -18px #050e0d50;
+  box-shadow: 0 20px 48px #0002;
 }
-.board .monitor > svg {
-  width: 100%;
-  display: block;
-  overflow: visible;
-  margin-top: 5px;
-  font-family: Consolas, monospace;
-}
-.board .readhead,
-.board .numbers,
-.board .periods,
-.board .legend,
-.board .legend span,
-.board .toggle,
-.board .sampletag {
+.board .field-heading,
+.board .field-shortcuts a {
   display: flex;
   align-items: center;
-}
-.board .readhead,
-.board .numbers {
   justify-content: space-between;
+  gap: 20px;
 }
-.board .sampletag {
-  gap: 9px;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  color: #c3d8d0;
-}
-.board .sampletag svg {
-  color: #90f9b7;
-  width: 22px;
-  height: 22px;
-}
-.board .toggle {
-  gap: 3px;
-  border-radius: 7px;
-  background: #0d1715;
-  padding: 3px;
-}
-.board .toggle button {
-  min-height: 32px;
-  font-size: 13px;
-  color: #aebeb9;
-  border-radius: 5px;
-  padding: 0 12px;
-}
-.board .toggle [aria-pressed='true'] {
-  background: #314841;
-  color: #fff;
-}
-.board .toggle button:hover,
-.board .periods button:hover {
-  color: #c6ffa8;
-}
-.board .numbers {
-  gap: 10px;
-  margin: 19px 0 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-}
-.board .numbers > div {
-  color: #becdc6;
-  font-size: 14px;
-}
-.board .numbers strong {
-  font: bold 47px/1 Arial;
-  color: white;
-  letter-spacing: -0.05em;
-}
-.board .numbers span {
-  font:
-    20px Consolas,
-    monospace;
-  padding-right: 10px;
-}
-.board .numbers b {
-  font-size: 14px;
+.board .field-heading {
   color: var(--accent);
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 22px 0 18px;
 }
-.board .numbers .warning {
-  color: #ff9f80;
+.board .field-heading span + span,
+.board .field-num {
+  font: 500 13px var(--vp-font-family-mono);
+  color: #9bb5aa;
+  letter-spacing: 0.06em;
 }
-.board .reading {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  animation: measure 0.38s var(--delay) cubic-bezier(0.25, 0.7, 0.2, 1) both;
+.board .field-shortcuts a {
+  border-top: 1px solid #34493f;
+  padding: 22px 0;
+  line-height: 1.4;
 }
-
-@keyframes measure {
-  0% {
-    transform: scaleY(0.12);
-    opacity: 0.12;
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
+.board .field-shortcuts a > span + span {
+  flex: 1;
 }
-.board .periods {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-.board .periods button {
-  min-height: 42px;
-  background: #1b2b27;
-  font-size: 14px;
-  border-radius: 7px;
-  color: #cbdad3;
-  border: 1px solid transparent;
-}
-.board .periods button span {
-  font:
-    14px Consolas,
-    monospace;
-}
-.board .periods button[aria-pressed='true'] {
-  border-color: #7da980;
-  color: #ceffa8;
-  background: #233e2d;
-}
-.board .legend {
-  font-size: 13px;
-  color: var(--sub);
-  margin-top: 14px;
-  gap: 16px;
-}
-.board .legend span {
-  gap: 7px;
-}
-.board .legend b {
+.board .field-shortcuts strong {
+  display: block;
   font-size: 19px;
-  font-weight: 400;
-  color: #ff916f;
+  font-weight: 600;
+  text-wrap: pretty;
 }
-.board .legend i {
-  width: 9px;
-  height: 9px;
-  background: #72dcac;
-  border-radius: 2px;
+.board .field-shortcuts small {
+  display: block;
+  font-size: 15px;
+  color: #abbeb5;
+  margin-top: 6px;
 }
-.board .legend a {
-  margin-left: auto;
-  min-height: 36px;
-  color: var(--text);
-  font-size: 14px;
-}
-.board .legend a:hover {
+.board .field-shortcuts a:hover strong,
+.board .field-num {
   color: var(--accent);
+}
+.board .field-shortcuts svg {
+  stroke: #95aea2;
+}
+.board .field-shortcuts a:hover svg {
+  stroke: var(--accent);
+  transform: translateX(3px);
+}
+@media (max-width: 890px) {
+  .board .field-shortcuts {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 540px) {
+  .board .field-shortcuts {
+    margin-top: 24px;
+    padding: 0 17px 4px;
+    border-radius: 15px;
+  }
+  .board .field-shortcuts a {
+    padding: 15px 0;
+    gap: 12px;
+  }
+  .board .field-shortcuts strong {
+    font-size: 16px;
+  }
+  .board .field-shortcuts small {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  .board .field-heading {
+    padding: 14px 0;
+    font-size: 14px;
+  }
+  .board .field-heading span + span,
+  .board .field-num {
+    font-size: 12px;
+  }
 }
 .board .study {
   background: #ecf1ea;
@@ -409,27 +337,12 @@
   .board .b-copy p {
     font-size: 16px;
   }
-  .board .monitor {
-    padding: 20px;
-  }
-  .board .periods button {
-    font-size: 13px;
-  }
-  .board .periods button span {
-    font-size: 13px;
-  }
-  .board .numbers strong {
-    font-size: 40px;
-  }
 }
 
 @media (max-width: 890px) {
   .board .b-grid {
     display: block;
     padding: 30px 0 40px;
-  }
-  .board .monitor {
-    margin-top: 33px;
   }
   .board .b-copy h1,
   .board:lang(en) .b-copy h1 {
@@ -477,101 +390,17 @@
   .board .b-copy .row {
     margin-top: 18px;
   }
-  .board .monitor {
-    margin-top: 27px;
-    padding: 15px 15px 9px;
-    border-radius: 14px;
-  }
-  .board .toggle button {
-    padding: 0 10px;
-    min-height: 31px;
-  }
-  .board .numbers strong {
-    font-size: 33px;
-  }
-  .board .numbers span {
-    font-size: 15px;
-    padding-right: 3px;
-  }
-  .board .numbers {
-    margin-top: 13px;
-    gap: 5px;
-  }
-  .board .numbers > div,
-  .board .numbers b {
-    font-size: 12px;
-  }
-  .board .periods {
-    gap: 6px;
-  }
-  .board .periods button,
-  .board .periods button span {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .board .legend {
-    gap: 11px;
-    margin-top: 7px;
-    font-size: 12px;
-  }
-  .board .legend a {
-    font-size: 13px;
-  }
-  .board .sampletag {
-    font-size: 13px;
-  }
-  .board .monitor > svg text {
-    font-size: 17px;
-  }
-  .board .monitor > svg {
-    margin: 9px 0 3px;
-  }
-  .board .legend a {
-    min-height: 39px;
-  }
   .board:lang(en) .tabs button {
     font-size: 12px;
-  }
-  .board:lang(en) .periods button {
-    flex-direction: column;
-    gap: 0;
-    min-height: 51px;
   }
 }
 
 @media (max-width: 365px) {
-  .board .periods button {
-    flex-direction: column;
-    gap: 0;
-    min-height: 50px;
-  }
-  .board .monitor {
-    padding: 12px;
-  }
-  .board .numbers strong {
-    font-size: 30px;
-  }
-  .board .numbers > div,
-  .board .numbers b {
-    font-size: 11px;
-  }
-  .board .legend {
-    gap: 8px;
-  }
-  .board .legend a {
-    font-size: 12px;
-  }
   .board .b-copy h1 {
     font-size: 39px;
   }
   .board:lang(en) .b-copy h1 {
     font-size: 32px;
-  }
-}
-
-@media (max-width: 540px) {
-  .board .monitor > svg text {
-    font-size: 21px;
   }
 }
 
@@ -593,11 +422,6 @@
 
 .board .samplebar {
   display: grid;
-}
-
-.board .periods button,
-.board .toggle button {
-  font-weight: 500;
 }
 
 .board .row {

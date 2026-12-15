@@ -1,8 +1,8 @@
 # Buying your first VPS
 
-[简体中文](buy.md) · [English](buy.en.md) · [Interactive guide](https://zhangshixing0.github.io/vps-field-guide/en/buy.html)
+[简体中文](buy.md) · [English](buy.en.md) · [Interactive guide](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Browse plans on XBuding (includes affiliate links)](https://vps.xbuding.com/)
 
-## It is fine to defer both offers
+## How can a cheap plan go over budget?
 
 With a $50 annual limit and 80 GB monthly downloads, a $30 offer renewing at $70 breaks the budget. A $45 offer with 100 GB monthly may also fall short if both directions count and forwarding uses roughly 160 GB.
 

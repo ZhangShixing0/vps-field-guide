@@ -1,6 +1,68 @@
+import { routes } from '../knowledge/routes.mjs'
+import { grades, publicRecord } from '../knowledge/records.mjs'
+import { glossary } from './glossary.mjs'
+import { walkthrough } from './walkthrough.mjs'
+import { lesson } from './reading.mjs'
 import fs from 'node:fs'
 import { pages, repo } from './catalog.mjs'
-const write = (p, s) => fs.writeFileSync('site/pages/' + p, s + '\n')
+function write(p, s) {
+  const id = p.split('/').pop().slice(0, -3)
+  const en = p.startsWith('en/')
+  if (!['index', 'assistant', 'glossary'].includes(id)) {
+    const { title, intro } = lesson(id, en)
+    let body = s.replace(/^# .+\n/, '').trim()
+    // The site has a dedicated chapter menu. Keep the repository's own nav in Markdown.
+    body = body.replace(/^\[(首页|Home)\]\(index\.md\).*$/gm, '').trim()
+    if (id === 'faq' || id === 'beginner-walkthrough')
+      body = body.slice(body.indexOf('<a id="buy"'))
+    if (id === 'beginner-walkthrough') body = walkthrough(body, en)
+    if (['cases', 'acceptance', 'field'].includes(id))
+      body = body.replace(/^\[.+?\]\(.+?\) · [^\n]+\n/, '').trim()
+    if (id === 'cases') body = '<CaseIndex />\n\n' + body
+    if (id === 'faq') {
+      body = body.replace(
+        /^\[(?:展开操作步骤|Detailed steps)\]/gm,
+        en ? '[Read the full guide →]' : '[去看这部分教程 →]',
+      )
+      body = body.replace(
+        /^### (.+)\n([\s\S]*?)(?=^### |^<a id=|^---|$(?![\s\S]))/gm,
+        (_, heading, answer) =>
+          '<details class="quick-answer">\n<summary>\n\n### ' +
+          heading +
+          '\n\n</summary>\n\n' +
+          answer.trim() +
+          '\n\n</details>\n\n',
+      )
+      if ((body.match(/<details class="quick-answer">/g) || []).length !== 24)
+        throw Error('FAQ count changed')
+    }
+    body = body.replace(/\n---\s*$/, '')
+    const head = [
+      '---',
+      'layout: page',
+      'sidebar: false',
+      'aside: false',
+      'title: ' + JSON.stringify(title),
+      'description: ' + JSON.stringify(intro),
+      '---',
+    ]
+    s = [
+      ...head,
+      '',
+      '<FieldReader page-id="' + id + '" key="' + p + '">',
+      '<template #heading>',
+      '',
+      '# ' + title,
+      '',
+      '</template>',
+      '',
+      body,
+      '',
+      '</FieldReader>',
+    ].join('\n')
+  }
+  fs.writeFileSync('site/pages/' + p, s + '\n')
+}
 fs.mkdirSync('site/pages/en', { recursive: true })
 fs.cpSync('docs/figures', 'site/pages/figures', { recursive: true })
 for (const en of [false, true]) {
@@ -13,6 +75,85 @@ for (const en of [false, true]) {
       '\n---\n\n<Atlas />',
   )
   for (const [slug, cn, eng] of pages) {
+    if (slug === 'glossary') {
+      const { title, intro } = lesson(slug, en)
+      // Keep definitions in the generated Markdown so site search and direct links
+      // work with the same entries as the standalone dictionary.
+      const rows = glossary.map((word) =>
+        [
+          '<section v-show="shown.has(\'' + word.id + '\')">',
+          '',
+          '## ' + (en ? word.en : word.zh) + ' {#' + word.id + '}',
+          '',
+          word.full || (!en && word.zh !== word.en ? word.en : '')
+            ? '<small>' + (word.full || word.en) + '</small>'
+            : '',
+          '',
+          en ? word.enText : word.cnText,
+          '',
+          '</section>',
+        ].join('\n'),
+      )
+      write(
+        pre + 'glossary.md',
+        [
+          '---',
+          'layout: page',
+          'sidebar: false',
+          'aside: false',
+          'title: ' + JSON.stringify(title),
+          'description: ' + JSON.stringify(intro),
+          '---',
+          '',
+          '<GlossaryPage>',
+          '<template #title>',
+          '',
+          '# ' + title,
+          '',
+          '</template>',
+          '<template #default="{ shown }">',
+          '',
+          ...rows,
+          '',
+          '</template>',
+          '</GlossaryPage>',
+        ].join('\n'),
+      )
+      continue
+    }
+    const path = routes.find((x) => x.id === slug)
+    if (path) {
+      const evidence = publicRecord(path.evidence)
+      const localLink = (id) => id.replace(/^(\w[\w-]*)/, '$1.md')
+      const t = (a, b) => (en ? b : a)
+      const body = [
+        '# ' + path.heading[+en],
+        '<TroublePath id="' + slug + '"/>',
+        '## ' + t('哪些结论还不能下', 'What remains uncertain'),
+        path.limit[+en],
+        '## ' + t('怎么确认恢复了', 'How to verify recovery'),
+        path.verify[+en],
+        '[' +
+          t('查看对应的手册章节', 'Read the relevant chapter') +
+          '](' +
+          localLink(path.read) +
+          ')',
+      ]
+      if (evidence) {
+        body.push(
+          '## ' + t('相关案例', 'Related case'),
+          grades[evidence.grade][+en] + ' · ' + evidence.name,
+          evidence.note[+en],
+          '[' +
+            evidence.title[+en] +
+            '](' +
+            (evidence.href.startsWith('https:') ? evidence.href : localLink(evidence.href)) +
+            ')',
+        )
+      }
+      write(pre + slug + '.md', body.join('\n\n') + '\n')
+      continue
+    }
     if (slug === 'diagnose') {
       write(
         pre + slug + '.md',
@@ -40,7 +181,8 @@ for (const en of [false, true]) {
               .split('/')
               .pop()
               .replace(/(\.en)?\.md$/, '')
-        if (slug === 'worksheet' && dest === 'acceptance' && !path.includes('docs/')) dest = 'worksheet'
+        if (slug === 'worksheet' && dest === 'acceptance' && !path.includes('docs/'))
+          dest = 'worksheet'
         return '](' + (dest === 'README' ? 'index' : dest) + '.md' + hash + ')'
       })
       .replaceAll('](figures/', en ? '](../figures/' : '](./figures/')
@@ -66,9 +208,20 @@ for (const en of [false, true]) {
       s = s.replace('\n', '\n\n<Guide mode="' + slug + '" />\n')
     if (slug === 'assistant') {
       const title = en ? 'AI setup' : 'AI 部署'
-      s = '---\nlayout: page\nsidebar: false\naside: false\ntitle: ' + title + '\ndescription: ' +
-        (en ? 'Get step-by-step help buying, setting up or troubleshooting your VPS.' : '选择你的进度，生成可以直接发给 AI 的选购、搭建或排障指令。') +
-        '\n---\n\n<Guide mode="assistant" />\n\n<noscript><a href="'+repo+'/blob/main/'+file+'">'+title+'</a></noscript>'
+      s =
+        '---\nlayout: page\nsidebar: false\naside: false\ntitle: ' +
+        title +
+        '\ndescription: ' +
+        (en
+          ? 'Use VPS Field Guide and RackNerd and QQG case studies with AI to choose, set up and verify a self-hosted VPN.'
+          : '复制指令，让 AI 读取 VPS 实地手册和 RackNerd、QQG 实测记录，带你选购、搭建、排障和验收自建 VPN。') +
+        '\n---\n\n<AssistantPage />\n\n<noscript><a href="' +
+        repo +
+        '/blob/main/' +
+        file +
+        '">' +
+        title +
+        '</a></noscript>'
     }
     write(pre + slug + '.md', s.replace(/`(docker ps --format [^`]+)`/g, '<code v-pre>$1</code>'))
   }

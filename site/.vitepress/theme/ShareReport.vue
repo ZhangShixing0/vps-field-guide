@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watchEffect } from 'vue'
+import CaseDraft from './CaseDraft.vue'
 import { drawSummary, shareSummary } from '../../share.mjs'
 const props = defineProps({ p: Object, en: Boolean })
 const t = (a, b) => (props.en ? b : a)
@@ -46,7 +47,7 @@ function download() {
 <template>
   <section v-if="data" id="share" class="share-report">
     <div class="share-line">
-      <strong>{{ t('分享线路体检结果', 'Share the line check') }}</strong>
+      <strong>{{ t('分享测线结果', 'Share the line check') }}</strong>
       <button type="button" :disabled="!ready" class="save-png" @click="download">
         {{ t('下载脱敏图 PNG', 'Save redacted PNG') }} ↓
       </button>
@@ -85,6 +86,7 @@ function download() {
         )
       }}
     </p>
+    <CaseDraft :summary="data" :key="JSON.stringify(data)" />
   </section>
 </template>
 

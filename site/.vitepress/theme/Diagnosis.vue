@@ -1,4 +1,6 @@
 <script setup>
+import { routes } from '../../../knowledge/routes.mjs'
+import TermText from './TermText.vue'
 import { ref, nextTick, onMounted } from 'vue'
 import { useData, withBase } from 'vitepress'
 const ready = ref(false)
@@ -9,28 +11,7 @@ const { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a),
   url = (id) => withBase(t('/', '/en/') + id + '.html')
 const chosen = ref(-1),
-  answer = ref(null),
-  symptom = ref(-1)
-const symptoms = [
-  [
-    '只有一个网站打不开',
-    'One site fails',
-    '换一个浏览器打开同一页面，再试一个常用网站。单站失败不代表整台机器有问题。',
-    'Retry that page in another browser, then open a familiar second site. One failure does not establish a server outage.',
-  ],
-  [
-    '多个网站都打不开',
-    'Several sites fail',
-    '保持网络不变，在另一台设备上打开相同页面。记下设备、时间和报错，保留能用的连接。',
-    'Keep the same network and repeat the request on another device. Record the time and error. Preserve working connections.',
-  ],
-  [
-    '还不确定',
-    'Not sure yet',
-    '先用同一台设备打开两个平时能访问的网站，记录哪个能打开。暂时不要更改设置。',
-    'Try two familiar sites on one device and record which works. Leave settings unchanged for now.',
-  ],
-]
+  answer = ref(null)
 async function choose(i) {
   chosen.value = i
   await nextTick()
@@ -64,46 +45,19 @@ const options = [
 ]
 </script>
 <template>
-  <p>
-    {{
-      t(
-        '先保留能用的连接。你现在遇到哪一种情况？',
-        'Keep working connections open. What can you still reach?',
-      )
-    }}
-  </p>
-  <button
-    v-for="(s, i) in symptoms"
-    :disabled="!ready"
-    :key="i"
-    class="choice"
-    :aria-pressed="i === symptom"
-    @click="symptom = i"
-  >
-    {{ t(s[0], s[1]) }}
-  </button>
-  <div v-if="symptom >= 0" class="answer" aria-live="polite">
-    <p>{{ t(symptoms[symptom][2], symptoms[symptom][3]) }}</p>
-    <a :href="url('assistant') + '?stage=fix&symptom=' + symptom"
-      >{{ t('把现象交给 AI', 'Ask AI about this symptom') }} →</a
+  <section class="diagnosis">
+    <h2 id="symptoms">{{ t('你遇到了哪种情况？', 'Choose the closest symptom') }}</h2>
+    <div class="path-list">
+      <a v-for="r in routes" :key="r.id" :href="url(r.id)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="r.icon" /></svg>
+        <span>{{ r.title[lang === 'en' ? 1 : 0] }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      </a>
+    </div>
+    <a class="more-cases" :href="url('cases')"
+      >{{ t('看看别人怎么排查', 'Browse real cases') }} →</a
     >
-  </div>
-  <ul>
-    <li
-      v-for="[id, a, b] in [
-        ['field', 'SSH 仍要求密码', 'SSH still requests a password'],
-        [
-          'global-ip-leak',
-          '网页、DNS 或 WebRTC 显示本地出口',
-          'Local IP in web, DNS or WebRTC tests',
-        ],
-        ['failover-test', '备用能连，自动切换却失败', 'Backup works but failover fails'],
-      ]"
-      :key="id"
-    >
-      <a :href="url(id)">{{ t(a, b) }}</a>
-    </li>
-  </ul>
+  </section>
   <h2 id="udp">{{ t('只有 Hysteria 2 超时', 'Only Hysteria 2 times out') }}</h2>
   <p>
     {{
@@ -125,7 +79,7 @@ const options = [
   </button>
   <div v-if="chosen >= 0" class="answer" tabindex="-1" ref="answer" aria-live="polite">
     <strong>{{ t('下一步', 'Next check') }}</strong>
-    <p>{{ t(options[chosen][2], options[chosen][3]) }}</p>
+    <p><TermText :text="t(options[chosen][2], options[chosen][3])" /></p>
     <a :href="url('worksheet')">{{ t('记录复测结果', 'Record the retest') }} →</a>
   </div>
   <p>

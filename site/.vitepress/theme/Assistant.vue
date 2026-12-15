@@ -1,157 +1,180 @@
 <script setup>
-import { ref, computed, nextTick, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { message } from '../../assistant.mjs'
+import { resolveIssue } from '../../../knowledge/routes.mjs'
+import { repo } from '../../catalog.mjs'
+import { message, topics } from '../../assistant.mjs'
 import { journey } from '../../journey.mjs'
-const symptom = ref('')
+const emit = defineEmits(['topic'])
 const props = defineProps(['p', 'en', 'url', 'name', 'hasRecord', 'loaded'])
 const t = (a, b) => (props.en ? b : a)
-const stage = ref(0),
-  topic = ref(''),
-  mode = ref(props.p.mode === 'local' ? 'local' : 'chat'),
+const topic = ref('new'),
   task = ref(props.p.cursor),
-  manual = ref(false),
+  symptom = ref('')
+watch(topic, (value) => emit('topic', value), { immediate: true })
+const issueId = ref(''),
+  resultKey = ref('')
+const problem = computed(() =>
+  topic.value === 'fix' ? resolveIssue(issueId.value, resultKey.value, props.en) : null,
+)
+const manual = ref(false),
   copied = ref(false),
-  pending = ref(false),
-  area = ref(null),
-  heading = ref(null),
+  pending = ref(false)
+const area = ref(null),
   skill = ref(null),
-  previous = ref(0)
+  result = ref(null)
 const steps = computed(() => journey(props.p, props.en).steps)
 const resume = computed(() => topic.value === 'resume')
 const prompt = computed(() =>
   message(
     {
       topic: topic.value,
-      mode: mode.value,
       project: props.p,
       task: task.value,
       symptom: symptom.value,
+      issueId: issueId.value,
+      resultKey: resultKey.value,
     },
     props.en,
   ),
 )
+
 const choices = computed(() => [
-  [
-    'buy',
-    'M3 8h18l-2 12H5z M8 9V6a4 4 0 0 1 8 0v3',
-    t('我还没买 VPS', 'I need a VPS'),
-    t('帮我选套餐，测一测晚高峰', 'Compare plans and test busy hours'),
-  ],
-  [
-    'new',
-    'M3 3h18v7H3z M3 14h18v7H3z M7 6h2m-2 11h2',
-    t('我刚买好 VPS', 'I have a new VPS'),
-    t('从第一次登录开始，带我搭起来', 'Walk me from first login to a working setup'),
-  ],
-  [
-    'fix',
-    'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-2 5 7 7',
-    t('已经搭好了，但不好用', 'Something is wrong'),
-    t('帮我查超时、掉线或出口不对', 'Check timeouts, drops or an unexpected exit'),
-  ],
+  ['new', t('刚买好 VPS', 'New VPS')],
+  ['buy', t('还没买', 'Shopping')],
+  ['fix', t('排查故障', 'Troubleshoot')],
 ])
-const assistants = computed(() => [
-  [
-    'chat',
-    'M3 4h18v13H9l-6 4z M7 9h10m-10 4h6',
-    t('我用 ChatGPT、Claude 等', 'ChatGPT, Claude or similar'),
-    t('AI 一步步教我，我自己操作', 'I follow the instructions myself'),
-  ],
-  [
-    'local',
-    'm8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
-    t('我用 Codex 等本地工具', 'Codex or another local tool'),
-    t('先看操作计划，再授权 AI 协助执行', 'Review the plan before allowing changes'),
-  ],
-])
-const labels = computed(() =>
-  t(['你的进度', '使用的 AI', '复制并开始'], ['Start', 'Your AI', 'Copy']),
-)
-const titles = computed(() =>
-  t(
-    ['你现在到哪一步了？', '你平时用哪种 AI？', '把这段话发给 AI', '现在，打开你的 AI'],
-    [
-      'Where are you starting?',
-      'Which AI do you use?',
-      'Your message is ready',
-      'Open your AI assistant',
+const sources = computed(() => {
+  const list = {
+    buy: [
+      'buy',
+      t('选购 VPS', 'Choosing a VPS'),
+      t('首年便宜，续费会超预算吗？', 'Check the cost after the first year.'),
     ],
-  ),
-)
-const example = computed(
-  () =>
-    ({
-      buy: t(
-        ['你每年能接受多少续费？', '大约 300 元，我主要用家里的宽带。'],
-        ['What annual renewal fits your budget?', 'Around $50. I mostly use home broadband.'],
+    unbox: [
+      'unbox',
+      t('第一次登录', 'First login'),
+      t('电脑连不上时，怎样从网页登录？', 'Keep a way back in if sign-in fails.'),
+    ],
+    plan: [
+      'plan',
+      t('选择搭建路线', 'Choosing a setup'),
+      t('只让部分应用连接，还是整台设备？', 'A few apps or the whole device?'),
+    ],
+    measure: [
+      'measure',
+      t('定时测线', 'Peak-hour tests'),
+      t('看看下午和晚上哪个时段容易掉线。', 'Compare off-peak and evening results.'),
+    ],
+    report: [
+      'acceptance',
+      t('搭好后怎么验收', 'Verifying the result'),
+      t('检查网页出口、掉线和恢复。', 'Test your exit IP and recovery.'),
+    ],
+    diagnose: [
+      'diagnose',
+      t('按症状排查', 'Troubleshooting'),
+      t('区分网站、设备和网络问题。', 'Is it the website, your device or the network?'),
+    ],
+    faq: [
+      'faq',
+      t('常见问题 24 问', '24 common questions'),
+      t('从实际看到的错误开始查。', 'Look up the symptom you can observe.'),
+    ],
+    guide: [
+      'beginner-walkthrough',
+      t('从买机到验收', 'The full walkthrough'),
+      t('先看清哪些步骤跟你有关。', 'See which steps apply to you.'),
+    ],
+  }
+  const key = resume.value
+    ? props.p.kind === 'buy'
+      ? 'buy'
+      : props.p.help
+        ? 'fix'
+        : 'new'
+    : topic.value
+  const ids = {
+    buy: ['buy', 'measure', 'guide'],
+    fix: ['diagnose', 'faq', 'report'],
+    new: ['unbox', 'plan', 'report'],
+    quick: ['guide', 'buy', 'plan'],
+  }[key]
+  if (problem.value)
+    return [
+      [problem.value.id, problem.value.title, problem.value.answer],
+      list.diagnose,
+      list.report,
+    ]
+  return ids.map((id) => list[id])
+})
+const lesson = computed(() => {
+  if (problem.value)
+    return [problem.value.read, t('参考手册', 'Read the guide'), problem.value.limit]
+  if (topic.value === 'buy' || (resume.value && props.p.kind === 'buy'))
+    return [
+      'measure',
+      t('测线笔记', 'Field notes'),
+      t(
+        '白天测得快，晚上也可能掉线。买前测商家给的地址，拿到机器后还要在退款期内再测。',
+        'A fast daytime test can miss evening failures. Test the delivered VPS again before the refund window closes.',
       ),
-      new: t(
-        ['你在商家面板里看到控制台了吗？', '看到了，有一个叫 VNC 的按钮。'],
-        ['Can you find the provider console?', 'Yes. I see a button labeled VNC.'],
+    ]
+  if (topic.value === 'fix' || (resume.value && props.p.help))
+    return [
+      'cases#racknerd',
+      t('RackNerd 实录', 'RackNerd field notes'),
+      t(
+        '电脑连不上，手机流量却能用。我们同时换了设备和网络，所以还不能确定原因。下次先用同一部手机换网络。',
+        'The laptop failed on Wi-Fi while the phone worked on mobile data. Two things changed, so we needed a comparison on the same device.',
       ),
-      fix: t(
-        ['哪些设备出现了什么问题？', '电脑和手机都超时，另一个节点可以用。'],
-        ['Which devices are affected?', 'Both time out. A second connection works.'],
-      ),
-      resume: t(
-        ['上一步实际看到了什么？', '我还没有操作，请先告诉我在哪个窗口完成。'],
-        ['What did you observe last time?', 'I have not started. Which window do I use?'],
-      ),
-    })[topic.value] ||
+    ]
+  return [
+    'cases#udp',
+    t('QQG 实录', 'QQG field notes'),
     t(
-      ['你已经买好 VPS 了吗？', '刚买好，还不知道怎么登录。'],
-      ['Do you already have a VPS?', 'Yes. I need help logging in.'],
+      '同一台 VPS，一个入口能打开网页，另一个却一直超时。先在自己的手机和电脑上试通，再决定要不要加备用。',
+      'On one VPS, one connection worked while another timed out. Try the first connection on your own devices before adding a backup.',
     ),
+  ]
+})
+// Keep the full prompt selectable. Only known public references become links.
+const parts = computed(() =>
+  prompt.value
+    .split(
+      /(https:\/\/github\.com\/ZhangShixing0\/vps-field-guide|AI-START-HERE\.md|\n\n|^[1-3]\. )/gm,
+    )
+    .map((text) => ({
+      text,
+      href: text === repo ? repo : text === 'AI-START-HERE.md' ? repo + '/blob/main/' + text : null,
+      number: /^[1-3]\. $/.test(text),
+    })),
 )
-const art = computed(() => (stage.value >= 2 ? 'flag' : stage.value === 1 ? 'inspect' : 'walk'))
-async function go(n) {
-  stage.value = n
+watch(prompt, () => {
   manual.value = false
-  await nextTick()
-  heading.value?.focus({ preventScroll: true })
-  window.scrollTo(0, 0)
-}
-function finishManual() {
   copied.value = false
-  go(3)
-}
-function start(k) {
-  topic.value = k
-  previous.value = k === 'quick' ? 0 : 1
-  go(k === 'quick' ? 2 : 1)
-}
+})
 function resumeNow() {
+  if (!props.hasRecord) return
   topic.value = 'resume'
-  previous.value = 0
   task.value = props.p.cursor
-  go(2)
 }
-function pick(k) {
-  if (!stage.value) start(k)
-  else {
-    mode.value = k
-    go(2)
-  }
+async function confirmCopy() {
+  manual.value = false
+  copied.value = true
+  await nextTick()
+  result.value?.scrollIntoView({ block: 'nearest' })
 }
-async function copy(quick = false) {
-  if (pending.value) return
-  if (quick) {
-    if (stage.value !== 0) return
-    topic.value = 'quick'
-    previous.value = 0
-  }
+async function copy() {
+  if (pending.value || !props.loaded) return
   const value = prompt.value
   pending.value = true
   try {
     await navigator.clipboard.writeText(value)
-    if (value === prompt.value) {
-      copied.value = true
-      await go(3)
-    }
+    if (value === prompt.value) await confirmCopy()
   } catch {
     if (value !== prompt.value) return
-    await go(2)
+    copied.value = false
     manual.value = true
     await nextTick()
     area.value?.focus()
@@ -160,282 +183,240 @@ async function copy(quick = false) {
     pending.value = false
   }
 }
-async function openSkill() {
-  skill.value.open = !skill.value.open
-  if (!skill.value.open) return
-  await nextTick()
-  skill.value.querySelector('summary').focus()
-  skill.value.scrollIntoView({ block: 'center' })
-}
-onMounted(() => {
+onMounted(async () => {
   if (!props.loaded) return
-  const preset = new URLSearchParams(location.search).get('stage')
-  symptom.value = new URLSearchParams(location.search).get('symptom')
-  if (location.hash === '#resume') resumeNow()
-  else if (['buy', 'new', 'fix'].includes(preset)) start(preset)
-  if (location.hash === '#skill' && !skill.value.open) openSkill()
+  const query = new URLSearchParams(location.search),
+    stage = query.get('stage')
+  if (location.hash === '#resume') {
+    if (props.hasRecord) resumeNow()
+    else topic.value = 'quick'
+  } else if (topics.includes(stage)) topic.value = stage
+  if (stage === 'fix') {
+    symptom.value = query.get('symptom')
+    issueId.value = query.get('issue')
+    resultKey.value = query.get('result')
+  }
+  if (location.hash === '#skill') {
+    skill.value.open = true
+    await nextTick()
+    skill.value.querySelector('summary').focus()
+    skill.value.scrollIntoView({ block: 'center' })
+  }
 })
 </script>
 <template>
   <section class="coach">
-    <ol
-      v-if="stage < 2 || (!resume && topic !== 'quick')"
-      class="ac-steps"
-      :aria-label="t('生成消息的步骤', 'Message steps')"
-    >
-      <li
-        v-for="(l, i) in labels"
-        :key="i"
-        :aria-current="Math.min(stage, 2) === i ? 'step' : undefined"
+    <div class="ac-topics" role="group" :aria-label="t('从哪一步开始', 'Starting point')">
+      <button
+        v-for="[k, label] in choices"
+        :key="k"
+        :data-choice="k"
+        :disabled="!loaded"
+        :aria-pressed="topic === k"
+        @click="topic = k"
       >
-        {{ stage > i ? '✓' : '0' + (i + 1) }}　{{ l }}
-      </li>
-    </ol>
-    <div v-if="hasRecord && stage === 0" class="ac-return">
-      <button class="ac-link ac-resume" @click="resumeNow">
-        {{ t('继续上次的任务', 'Resume my task') }} →</button
-      ><small>{{ name }} · {{ steps[props.p.cursor].title }}</small>
+        {{ label }}
+      </button>
+      <button
+        class="ac-quick"
+        data-choice="quick"
+        :disabled="!loaded"
+        :aria-pressed="topic === 'quick'"
+        @click="topic = 'quick'"
+      >
+        {{ t('不确定', 'Not sure') }}
+      </button>
+      <button
+        v-if="hasRecord"
+        class="ac-resume"
+        :disabled="!loaded"
+        :aria-pressed="resume"
+        @click="resumeNow"
+      >
+        {{ t('继续上次的步骤', 'Resume from notes') }}
+      </button>
     </div>
-    <div class="ac-stage">
-      <aside aria-hidden="true">
-        <div class="ac-art" :class="'ac-' + art">
-          <img :src="withBase(art === 'walk' ? '/relay.webp' : '/poses.webp')" alt="" />
+    <div class="ac-layout">
+      <div class="ac-main">
+        <div v-if="problem" class="ac-record">
+          <strong>{{ problem.title }} · {{ problem.answer }}</strong
+          ><a :href="url(problem.id)">{{ t('重新选择结果', 'Change result') }} →</a>
         </div>
-        <p>
-          {{
-            stage === 0
-              ? t(
-                  '不用懂协议，从你熟悉的地方开始。',
-                  'Start with what you know. No networking jargon needed.',
-                )
-              : stage === 1
-                ? t('用平时聊天的 AI 就可以。', 'Your usual chat assistant works.')
-                : t(
-                    '每次做一步，确认结果再继续。',
-                    'Take one step, check the result, then continue.',
-                  )
-          }}
-        </p>
-      </aside>
-      <div class="ac-content">
-        <div class="ac-label">
-          {{
-            stage === 3
-              ? copied
-                ? t('已复制', 'Copied')
-                : t('手动复制', 'Manual copy')
-              : t('AI 部署', 'AI setup')
-          }}
-        </div>
-        <h1 ref="heading" tabindex="-1">{{ titles[stage] }}</h1>
-        <template v-if="stage < 2">
-          <p class="ac-intro">
-            {{
-              stage
-                ? t(
-                    '选你常用的方式，下一步就能复制。',
-                    'Choose how to work. Copy your message next.',
-                  )
-                : t(
-                    '选一项，生成可以直接发给 AI 的消息。',
-                    'Choose your situation to get a message for your AI.',
-                  )
+        <div v-else-if="topic === 'fix'" class="ac-record">
+          <a :href="url('diagnose')"
+            >{{
+              t('选一个症状，把排查结果带进指令', 'Include a symptom and your observations')
             }}
-          </p>
-          <div class="ac-list">
-            <button
-              v-for="[key, path, title, desc] in stage ? assistants : choices"
-              :key="key"
-              class="ac-choice"
-              :data-choice="key"
-              :disabled="!loaded"
-              @click="pick(key)"
-            >
-              <span class="ac-icon"
-                ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg></span
-              ><span
-                ><strong>{{ title }}</strong
-                ><small>{{ desc }}</small></span
-              ><span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <button v-if="stage" class="ac-link" @click="go(0)">← {{ t('上一步', 'Back') }}</button>
-          <div v-else class="ac-fast">
-            <button class="ac-link ac-starter" :disabled="!loaded || pending" @click="copy(true)">
-              {{ t('直接复制，让 AI 从头问我', 'Copy a starter and let AI ask me') }} →</button
-            ><button :disabled="!loaded" @click="start('quick')">
-              {{ t('先预览', 'Preview') }}
-            </button>
-          </div>
-        </template>
-        <template v-else-if="stage === 2">
-          <template v-if="resume">
-            <p class="ac-intro">{{ name }}</p>
-            <label
-              >{{ t('继续哪一步？', 'Resume which step?')
-              }}<select aria-label="Step" v-model="task" @change="manual = false">
-                <option v-for="(s, i) in steps" :key="i" :value="i">
-                  {{ i + 1 }} · {{ s.title }}
-                </option>
-              </select></label
-            >
-            <label
-              >{{ t('使用方式', 'How to work')
-              }}<select v-model="mode" @change="manual = false">
-                <option v-for="x in assistants" :key="x[0]" :value="x[0]">{{ x[2] }}</option>
-              </select></label
-            >
-            <a :href="url(steps[task].page)">{{ t('查看这一步的说明', 'Read this step') }} →</a>
-            <p class="ac-caution">
-              {{
-                t(
-                  '这段消息包含当前档案的摘要和检查结果。请先核对地区、链接和端口。',
-                  'This includes your record summary and checks. Review locations, links and ports before sharing.',
-                )
-              }}
-            </p></template
+            →</a
           >
-          <template v-else-if="topic !== 'quick'">
-            <p class="ac-intro">
-              {{ choices.find((x) => x[0] === topic)?.[2] }} ·
-              {{ mode === 'local' ? t('本地工具', 'Local tool') : t('聊天助手', 'Chat') }}
-            </p>
-          </template>
-          <p v-else class="ac-intro">
-            {{
-              t(
-                'AI 会先问你的情况。无需安装 Skill。',
-                'AI will ask about your situation. No skill installation needed.',
-              )
-            }}
-          </p>
-          <div class="ac-paper">
-            <div class="ac-paper-top">
-              <b>{{ t('消息预览', 'Message preview') }}</b
-              ><button class="ac-copy" :disabled="pending" @click="copy(false)">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 8h12v13H8z M4 16V3h12" /></svg
-                >{{ t('复制给 AI', 'Copy for AI') }}
-              </button>
-            </div>
-            <textarea
-              v-if="manual"
-              ref="area"
-              readonly
-              :aria-label="t('手动复制', 'Copy manually')"
-              :value="prompt"
-              @focus="$event.target.select()"
-            ></textarea>
-            <pre v-else tabindex="0">{{ prompt }}</pre>
-          </div>
-          <div v-if="manual" role="alert">
-            {{
-              t(
-                '浏览器无法自动复制。请全选上方文字，按 Ctrl+C 或长按复制。',
-                'Clipboard unavailable. Select the text above and copy it manually.',
-              )
-            }}
-            <button class="ac-link" @click="finishManual">
-              {{ t('我已手动复制，下一步', 'I copied it. Continue') }} →
-            </button>
-          </div>
-          <p class="ac-safe">
-            {{
-              t(
-                '复制后粘贴到自己的 AI 对话。本站不会代发。请勿提供密码、私钥或二维码。',
-                'Paste into your own chat. Nothing is sent here. Keep passwords, keys and QR codes private.',
-              )
-            }}
-          </p>
-          <button class="ac-link" @click="go(previous)">← {{ t('返回修改', 'Back') }}</button>
-        </template>
-        <template v-else>
-          <p class="ac-intro">
-            {{
-              topic !== 'quick' && mode === 'local'
-                ? t(
-                    '在本地助手中打开工作项目，粘贴消息，核对后发送。先看计划，再授权改动。',
-                    'Open your project in your local assistant. Paste, review and send. Review changes before authorizing them.',
-                  )
-                : t(
-                    '打开 ChatGPT、Claude 或你常用的 AI，新建对话，粘贴刚才的消息，检查后发送。',
-                    'Start a chat in your usual assistant, paste the message, review and send.',
-                  )
-            }}
-          </p>
-          <div class="ac-example">
-            <b>{{ t('对话示例', 'Example conversation') }}</b>
-            <p><strong>AI</strong> {{ example[0] }}</p>
-            <p>
-              <strong>{{ t('我', 'Me') }}</strong> {{ example[1] }}
-            </p>
-          </div>
+        </div>
+        <div v-if="resume" class="ac-record">
+          <label
+            >{{ name
+            }}<select v-model.number="task" :aria-label="t('当前步骤', 'Step')" data-step>
+              <option v-for="(s, i) in steps" :key="i" :value="i">
+                {{ i + 1 }} · {{ s.title }}
+              </option>
+            </select></label
+          >
+          <a :href="url(steps[task].page)">{{ t('查看这一步', 'Read this step') }} →</a>
           <p>
             {{
               t(
-                '按实际情况回答。看不懂就让 AI 解释，不要发密码、私钥或完整配置。',
-                'Reply with what you see. Ask for clarification and keep credentials and full profiles private.',
+                '本次指令包含你的记录。发送前，请核对地区、链接、端口和检查结果。',
+                'This prompt includes your notes. Review locations, links, ports and results before sending.',
               )
             }}
           </p>
-          <button class="ac-link" @click="go(2)">
-            ← {{ t('查看或重新复制', 'Review or copy again') }}</button
-          ><button class="ac-link" @click="go(0)">{{ t('重新选择', 'Start over') }}</button>
-        </template>
+        </div>
+        <section class="ac-paper" aria-labelledby="ac-title">
+          <div class="ac-toolbar">
+            <h2 id="ac-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3H5v18h14V8l-5-5v5h5M9 12h6m-6 4h4" />
+              </svg>
+              {{ t('指令预览', 'Prompt preview') }}
+            </h2>
+            <button class="ac-copy" :disabled="!loaded || pending" @click="copy">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path :d="copied ? 'm4 12 5 5 11-11' : 'M8 8h12v13H8z M15 5V3H3v13h2'" />
+              </svg>
+              {{ copied ? t('已复制', 'Copied') : t('复制指令', 'Copy prompt') }}
+            </button>
+          </div>
+          <div ref="result" aria-live="polite">
+            <div v-if="copied" class="ac-example">
+              <strong>{{
+                t('现在打开新对话，粘贴并发送。', 'Paste it into a new chat and send.')
+              }}</strong>
+              <span
+                >{{
+                  t(
+                    '先看 AI 引用了哪一节。它读不到仓库时，可以附上',
+                    'Check which chapter your AI used. If it cannot open GitHub, attach the ',
+                  )
+                }}<a
+                  :href="withBase(en ? '/field-guide.en.txt' : '/field-guide.zh.txt')"
+                  download
+                  >{{ t('手册文本', 'guide text') }}</a
+                >{{ en ? '.' : '。' }}</span
+              >
+            </div>
+          </div>
+          <div v-if="manual" class="ac-manual">
+            <div role="alert">
+              {{
+                t(
+                  '浏览器不允许自动复制，请手动复制下方全文。',
+                  'Your browser blocked copying. Select and copy the text below.',
+                )
+              }}
+              <button @click="confirmCopy">{{ t('已手动复制', 'I copied it') }}</button>
+            </div>
+            <textarea
+              ref="area"
+              readonly
+              rows="10"
+              :aria-label="t('手动复制指令', 'Copy the prompt manually')"
+              :value="prompt"
+              @focus="$event.target.select()"
+            ></textarea>
+          </div>
+          <pre
+            v-else
+            class="ac-text"
+            tabindex="0"
+            aria-live="polite"
+            aria-atomic="true"
+          ><template v-for="(part,i) in parts" :key="i"><a v-if="part.href" :href="part.href" target="_blank" rel="noopener noreferrer">{{part.text}}</a><span v-else-if="part.text==='\n\n'" class="ac-gap">{{part.text}}</span><b v-else-if="part.number">{{part.text}}</b><template v-else>{{part.text}}</template></template></pre>
+        </section>
+        <p class="ac-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6z M8 12l3 3 5-6" /></svg
+          >{{
+            t(
+              '只复制指令，不会自动发消息或连接服务器。',
+              'Only the text above is copied. Nothing is sent and your server is never contacted.',
+            )
+          }}
+        </p>
       </div>
-    </div>
-    <footer class="ac-foot">
-      <a :href="url('plan')">{{
-        hasRecord ? t('查看我的步骤', 'My steps') : t('自己跟着手册搭建', 'Follow the setup guide')
-      }}</a
-      ><button :disabled="!loaded" class="ac-link" aria-controls="skill" @click="openSkill">
-        {{ t('安装 Codex Skill', 'Install Codex skill') }} ↓
-      </button>
-    </footer>
-    <details id="skill" ref="skill">
-      <summary>
-        {{ t('进阶 · 在 Codex 中使用部署 Skill', 'Advanced · Use the deployment skill in Codex') }}
-      </summary>
-      <p>
-        {{
-          t(
-            '只用聊天助手可以跳过。Skill 是一份供本地助手反复读取的操作指南。',
-            'Skip this for chat. A skill gives your local assistant a reusable guide.',
-          )
-        }}
-      </p>
-      <ol>
-        <li>
-          <a :href="withBase('/deploy-personal-vps.zip')" download
-            >{{ t('下载独立 Skill', 'Download the standalone skill') }} ↓</a
+      <aside class="ac-notes">
+        <h2>{{ t('手册里的相关章节', 'Inside the guide') }}</h2>
+        <a v-for="([id, title, hint], i) in sources" :key="id" :href="url(id)" class="ac-source">
+          <span aria-hidden="true">{{ '0' + (i + 1) }}</span>
+          <span
+            ><strong>{{ title }}</strong
+            ><small>{{ hint }}</small></span
           >
-          {{ t('解压并检查内容。', 'Extract and review the files.') }}
-        </li>
-        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+        </a>
+        <a class="ac-field" :href="url(lesson[0])">
+          <strong>{{ lesson[1] }} <span aria-hidden="true">→</span></strong>
+          <span>{{ lesson[2] }}</span>
+        </a>
+        <div class="ac-down">
+          <h3>{{ t('AI 打不开 GitHub？', 'Can’t open GitHub?') }}</h3>
+          <p>
+            {{
+              t(
+                '把这份公开手册和指令一起发给 AI。文件不含你的记录。',
+                'Attach this public guide with your prompt. It contains no personal notes.',
+              )
+            }}
+          </p>
+          <a :href="withBase(en ? '/field-guide.en.txt' : '/field-guide.zh.txt')" download
+            >{{ t('下载手册文本', 'Download guide') }} (.txt) ↓</a
+          >
+        </div>
+      </aside>
+    </div>
+    <div class="ac-extra">
+      <details id="skill" ref="skill">
+        <summary>
+          {{ t('进阶用法 · 安装部署 Skill', 'Advanced · Install the deployment skill') }}
+        </summary>
+        <p>
           {{
             t(
-              '将整个 deploy-personal-vps 文件夹放到工作项目下的',
-              'Place the entire deploy-personal-vps folder in your project under',
+              '只用聊天助手可以跳过。Skill 是一份供本地助手反复读取的操作指南。',
+              'Skip this for chat. A skill gives your local assistant a reusable guide.',
             )
           }}
-          <code>.agents/skills/</code> {{ t('，重新打开项目。', 'and reopen the project.') }}
-        </li>
-        <li>
-          {{
-            t(
-              '在 Codex 中输入下面这句话，再附上刚才生成的消息。',
-              'Start your Codex chat with the following and append your generated message.',
-            )
-          }}
-        </li>
-      </ol>
-      <code>{{
-        t(
-          '请使用 $deploy-personal-vps，每次只带我做一步，等待我的反馈。',
-          'Use $deploy-personal-vps. Give one step at a time and wait for my reply.',
-        )
-      }}</code>
-    </details>
+        </p>
+        <ol>
+          <li>
+            <a :href="withBase('/deploy-personal-vps.zip')" download
+              >{{ t('下载独立 Skill', 'Download the standalone skill') }} ↓</a
+            >
+            {{ t('解压并检查内容。', 'Extract and review the files.') }}
+          </li>
+          <li>
+            {{
+              t(
+                '将整个 deploy-personal-vps 文件夹放到工作项目下的',
+                'Place the entire deploy-personal-vps folder in your project under',
+              )
+            }}
+            <code>.agents/skills/</code> {{ t('，重新打开项目。', 'and reopen the project.') }}
+          </li>
+          <li>
+            {{
+              t(
+                '在 Codex 中输入下面这句话，再附上刚才生成的消息。',
+                'Start your Codex chat with the following and append your generated message.',
+              )
+            }}
+          </li>
+        </ol>
+        <code>{{
+          t(
+            '请使用 $deploy-personal-vps，每次只带我做一步，等待我的反馈。',
+            'Use $deploy-personal-vps. Give one step at a time and wait for my reply.',
+          )
+        }}</code>
+      </details>
+    </div>
   </section>
 </template>
 <style src="./assistant.css"></style>

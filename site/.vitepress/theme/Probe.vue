@@ -4,7 +4,7 @@ import { withBase, useData } from 'vitepress'
 const windowsZip =
   import.meta.env.VITE_WINDOWS_LOCAL === '1'
     ? withBase('/field-windows.zip')
-    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v3.0.0/field-windows.zip'
+    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v3.1.0/field-windows.zip'
 const props = defineProps(['kind', 'copy', 'url']),
   { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a)
@@ -39,7 +39,9 @@ const later = computed(() =>
 )
 </script>
 <template>
-  <h2>{{ t('先试一次，再约高峰', 'Try once, then schedule peak hours') }}</h2>
+  <h2 id="schedule">
+    {{ t('先测一次，再设定晚上的测试时间', 'Test once, then schedule an evening check') }}
+  </h2>
   <p>
     {{
       t(
@@ -129,7 +131,9 @@ const later = computed(() =>
     <label>{{ t('本地时间', 'Local times') }} <input v-model.trim="times" /></label
     ><label>{{ t('天数 1–7', 'Days 1–7') }} <input type="number" v-model.number="days" /></label>
     <pre>{{ cmd }}</pre>
-    <button :disabled="!cmd" @click="copy(cmd)">{{ t('复制立即测', 'Copy immediate command') }}</button>
+    <button :disabled="!cmd" @click="copy(cmd)">
+      {{ t('复制立即测', 'Copy immediate command') }}
+    </button>
     <pre>{{ later || t('请检查时间和数字', 'Check times and numbers') }}</pre>
     <button :disabled="!later" @click="copy(later)">{{ t('复制定时测', 'Copy schedule') }}</button>
   </details>

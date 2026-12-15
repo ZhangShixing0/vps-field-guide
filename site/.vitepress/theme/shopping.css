@@ -1,0 +1,210 @@
+.lesson .guide .market {
+  margin: 18px 0 12px;
+  background: var(--wash);
+  border-radius: 14px;
+  padding: 25px 26px;
+  border: 1px solid var(--line);
+}
+.market-heading,
+.market-actions,
+.cost-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.market-heading svg {
+  width: 31px;
+  height: 31px;
+  color: var(--pine);
+}
+.market-heading strong {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.market-heading span,
+.cost-head small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.lesson .guide .market .pick-note {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  border: 0;
+  margin: 12px 0 18px;
+  font-size: 17px;
+}
+.lesson .market .pick-note p {
+  margin: 0;
+  line-height: 1.75;
+}
+.market-actions {
+  gap: 10px 22px;
+}
+.lesson .market-actions a,
+.lesson .market-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.lesson .market-actions .visit-market {
+  background: #07604a;
+  color: white;
+  padding: 8px 19px;
+  gap: 12px;
+  border-radius: 8px;
+  font-weight: 620;
+}
+.lesson .market-actions .visit-market:hover {
+  background: #054738;
+}
+.lesson .visit-market svg {
+  width: 16px;
+  height: 16px;
+}
+.lesson .market-actions a::after,
+.lesson .market-note a::after {
+  display: none;
+}
+.market-note {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.65;
+  margin-bottom: 13px;
+}
+.lesson .market-note a {
+  font-size: 15px;
+  margin-left: 8px;
+}
+.lesson :is(.market-actions, .market-note) a:hover {
+  text-decoration: underline;
+}
+.cost-head {
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+.cost-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cost-plan {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--vp-c-border);
+  padding: 18px 22px 20px;
+  border-radius: 12px;
+  align-content: start;
+}
+.cost-plan strong {
+  font-size: 19px;
+  color: var(--pine);
+}
+.cost-plan label,
+.cost-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lesson .guide .cost-plan input[type='number'] {
+  min-width: 0;
+  width: 48%;
+  margin: 0;
+}
+.cost-value {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.cost-plan output {
+  font-size: 19px;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+.cost-plan small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.cost-result {
+  background: var(--mist);
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin: 16px 0;
+  font-size: 16px;
+}
+.cost-result strong {
+  color: var(--pine);
+}
+.lesson .guide .offer-review {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.offer-review label {
+  display: block;
+  margin: 14px 0;
+}
+.offer-review input[type='url'] {
+  width: 100%;
+  display: block;
+}
+@media (max-width: 680px) {
+  .lesson .guide .market {
+    padding: 16px 17px;
+    margin: 12px 0 8px;
+  }
+  .market-heading {
+    gap: 8px;
+  }
+  .market-heading strong {
+    font-size: 19px;
+  }
+  .market-heading svg {
+    width: 25px;
+    height: 25px;
+  }
+  .market-heading span {
+    font-size: 13px;
+  }
+  .lesson .guide .market .pick-note {
+    font-size: 16px;
+    margin: 8px 0 13px;
+  }
+  .market-actions {
+    gap: 2px;
+  }
+  .lesson .market-actions a {
+    justify-content: center;
+    width: 100%;
+  }
+  .lesson .market-note a {
+    margin-left: 4px;
+  }
+  .cost-head {
+    gap: 6px 12px;
+  }
+  .cost-plan {
+    padding: 12px;
+    gap: 9px;
+  }
+  .cost-grid {
+    gap: 10px;
+  }
+  .cost-plan label,
+  .cost-value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    font-size: 15px;
+  }
+  .lesson .guide .cost-plan input[type='number'] {
+    width: 100%;
+  }
+  .cost-value output {
+    font-size: 17px;
+  }
+}

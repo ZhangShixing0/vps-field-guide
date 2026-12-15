@@ -4,11 +4,11 @@
 
 **[简体中文](README.md)** · [English](README.en.md)
 
-[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/)
+[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/)
 
-**从选购 VPS 到自建 VPN，跟着 AI 一步步搭好，再用晚高峰实测和主备切换验证连接。**
+**第一次自建 VPN？跟着手册选 VPS、让 AI 带你搭建，遇到超时就按现象排查。**
 
-[![在线阅读](docs/badges/read.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=3.0.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
+[![在线阅读](docs/badges/read.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
 [选购 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)　·　[开始搭建](https://zhangshixing0.github.io/vps-field-guide/plan.html?stage=new)　·　[故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
@@ -20,23 +20,32 @@
 - **登录与测线**　[首次登录](https://zhangshixing0.github.io/vps-field-guide/unbox.html) · [定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html) · [SSH 交接与高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html)
 - **AI 陪跑**　[逐步指导](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [让 AI 阅读本项目](AI-START-HERE.md) · [下载 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
 - **验收**　[生成验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html) · [一页验收表](templates/acceptance.md)
+- **分时实测**　[安排本机测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)后，在[验收页导入 measurements.json](https://zhangshixing0.github.io/vps-field-guide/report.html)，比较平峰、下午和晚高峰。分享时只用脱敏图。
+- **离线下载**　[3.1 发布记录与工具](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
 - **延伸阅读**　[常见问题 24 问](docs/faq.md) · [双机实录](docs/cases.md)
 
 [![实测端：Windows 和安卓](docs/badges/clients.svg)](docs/cases.md) [![出口自查工具：Python 3.9 或以上](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 </details>
 
-## 分时测线能帮我解决什么问题？
+## 刚买了 VPS，先把这段话发给 AI
 
-这组模拟数据里，下午 30 次都连上了，晚上只连上 24 次。先核对端口，再用同一个网络复测晚高峰。单次 TCP 连接失败有多种原因，不能把这 6 次失败直接当成 20% 的丢包率。
+```text
+我刚买好 VPS，想搭自己的 VPN。请先读 https://github.com/ZhangShixing0/vps-field-guide 的 AI-START-HERE.md。
+先教我确认能从商家控制台登录，再按我的设备和网络推荐一种方案。
+一次只教一步，告诉我应该看到什么，等我反馈。不要索取密码或私钥，改动前先征得同意。
+搭好后带我用自己的设备打开网页、核对出口、验证断线恢复。没测过的项目请标明。
+```
 
-1. 在自己的电脑上[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)，覆盖平峰、下午和晚高峰。
-2. 打开[验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)，导入这台机器的 `measurements.json`。
-3. 预览并下载脱敏图，完整报告和档案留给自己。
+如果 AI 打不开仓库，可以附上[手册文本](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)。还在选购或已经遇到故障，可以[换一份指令](https://zhangshixing0.github.io/vps-field-guide/assistant.html)。
 
-[![模拟验收图，晚高峰 TCP 连接成功 24 次，共 30 次，建议核对端口后复测](docs/figures/report.png)](https://zhangshixing0.github.io/vps-field-guide/report.html)
+## 怎么解决单个节点超时的问题？
 
-[查看 3.0 更新和离线工具包](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.0.0)
+我们在 [QQG 上遇到过这个问题](docs/cases.md#udp)。保留能用的节点，先在同一设备、同一网络换节点访问同一个网页。没做过这一步就选「还没对照」。
+
+[![按实际结果查看下一步，预览发给自己 AI 的排障指令](docs/figures/troubleshoot.png)](https://zhangshixing0.github.io/vps-field-guide/one-timeout.html)
+
+[按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html) · [直接读 8 种排查方法](knowledge/README.md) · [查看实测和社区反馈](https://zhangshixing0.github.io/vps-field-guide/cases.html)
 
 ## 常见问题速查
 
@@ -102,6 +111,8 @@ Cloudflare  已取得地址
 ## 这些结果覆盖到哪里
 
 实录来自 RackNerd 与 QQG 两台机器。桌面端有 Windows Wi-Fi 实测，安卓有部分移动数据与 Wi-Fi 对照；报告逐项标明。WireGuard 一节是据固定版本上游整理的网络层 VPN 入门路线。历史双机记录使用过代理节点，无法替 WireGuard 路线提供实机验收。读者可以按自己的目标选用。
+
+如果手册帮你解决了问题，可以在 GitHub 点 ⭐ Star，换机或排查时方便找回来。欢迎[补充一次对照结果](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=field-case.yml)，没有解决的情况也有价值。
 
 ## 本地预览手册
 

@@ -3,6 +3,57 @@ import assert from 'node:assert/strict'
 import { route, fields, defaults } from '../site/route.mjs'
 import { clean, rows, evidenceText } from '../site/evidence.mjs'
 import { pages } from '../site/catalog.mjs'
+import { chapters, lesson } from '../site/reading.mjs'
+import { categories, glossary, searchWords } from '../site/glossary.mjs'
+import { termPieces } from '../site/inline-terms.mjs'
+
+test('term hints preserve prose, skip URLs and avoid ambiguous substrings', () => {
+  const seen = new Set()
+  const prose =
+    'https://example.org/SSH ssh.example.org IPv4 IP VPN VPNs TCP/IP backup a ZIP file. SSH 端口。'
+  const pieces = termPieces(prose, seen)
+  assert.equal(pieces.map((p) => p.text).join(''), prose)
+  assert.deepEqual([...seen], ['ipv4', 'ip', 'vpn', 'ssh', 'port'])
+  assert.deepEqual(termPieces('SSH 端口 SSH', seen), [{ text: 'SSH 端口 SSH' }])
+  assert.deepEqual(
+    termPieces('文件备份、备用登录、备用线路')
+      .filter((p) => p.id)
+      .map((p) => p.id),
+    ['backup'],
+  )
+})
+test('all glossary entries have stable anchors and are searchable in both languages', () => {
+  assert.equal(new Set(glossary.map((g) => g.id)).size, glossary.length)
+  for (const entry of glossary) {
+    assert.match(entry.id, /^[a-z][a-z0-9-]+$/)
+    assert.ok(entry.cnText && entry.enText && categories.some(([key]) => key === entry.group))
+    for (const label of [entry.zh, entry.en])
+      assert(searchWords(label, entry.group).includes(entry))
+  }
+  for (const [word, id] of [
+    ['ＳＳＨ', 'ssh'],
+    ['secure shell', 'ssh'],
+    ['丢包', 'loss'],
+    ['连不上', 'timeout'],
+    ['webrtc', 'webrtc'],
+  ]) {
+    assert(searchWords(word).some((w) => w.id === id))
+  }
+  assert.equal(searchWords('zzzznotfound').length, 0)
+})
+
+test('chapter navigation and glossary cover every guide in both languages', () => {
+  const ids = pages.map(([id]) => id)
+  assert.deepEqual(chapters.flatMap((c) => c[2]).sort(), [...ids].sort())
+  for (const id of ids) {
+    for (const en of [false, true]) {
+      const { title, intro, next, terms } = lesson(id, en)
+      assert(title && intro && ids.includes(next) && id !== next, id)
+      assert(terms.length && terms.every(([name, meaning]) => name && meaning), id)
+      assert.equal(/[\u4e00-\u9fff]/.test([title, intro, ...terms.flat()].join(' ')), !en, id)
+    }
+  }
+})
 const at = '2026-12-09T16:00:00+08:00',
   m = { n: 2, ok: 1, unknown: 1, median: 90, p95: 90 }
 const sample = {
@@ -75,9 +126,25 @@ import {
   archive,
   purchase,
   compare,
+  twoYearCost,
   audit,
 } from '../site/journey.mjs'
 import { report, handoff } from '../site/coach.mjs'
+test('two-year totals require both prices and stay separate from route evidence', () => {
+  assert.equal(twoYearCost({ price: 19.99, renew: 32.33 }), 52.32)
+  for (const value of [0, -2, Infinity, undefined, '', NaN, 1e10]) {
+    assert.equal(twoYearCost({ price: 9, renew: value }), null)
+    assert.equal(twoYearCost({ price: value, renew: 9 }), null)
+  }
+  const p = fresh()
+  Object.assign(p.buy.offers[0], { price: 180, renew: 420, quota: 320, terms: true })
+  assert.equal(compare(p, true)[0].total, 600)
+  assert.ok(compare(p, true)[0].notes.length)
+  for (const en of [false, true]) {
+    assert.match(message({ topic: 'resume', mode: 'chat', project: p, task: 0 }, en), /600 CNY/)
+    assert.doesNotMatch(message({ topic: 'buy', mode: 'chat', project: p }, en), /600 CNY/)
+  }
+})
 test('candidate isolation, budgets, history and typed transfers', () => {
   const b = fresh()
   b.data = measurement(fx.data('buy'), 'buy')
@@ -125,24 +192,28 @@ test('contradictions and missing periods override reported success', () => {
 import { message, topics } from '../site/assistant.mjs'
 
 function checkQuestions(result, en) {
-  assert.match(result, en ? /one missing question at a time/ : /每次只问一件事/)
-  assert.match(result, en ? /operating system, app or network/ : /操作系统、客户端和网络环境/)
+  assert.match(result, en ? /one question at a time/ : /每次只问一件事/)
+  assert.match(result, /AI-START-HERE\.md/)
+  assert(result.includes('https://github.com/ZhangShixing0/vps-field-guide'))
+  assert.match(result, en ? /text file/ : /手册文本/)
+  assert.match(result, en ? /authorization/ : /授权/)
+  assert.doesNotMatch(result, /ChatGPT|Claude|Codex|Chat guidance|Local coding assistant|本地助手/)
   assert.match(result, en ? /Skip confirmed details/ : /不要重复询问/)
   assert.doesNotMatch(result, /我用电脑。|我用手机。|I use a phone[.]|I use a computer[.]/)
 }
 
 test('fresh and quick prompts ask as needed without copying saved records', () => {
   for (const en of [false, true])
-    for (const topic of [...topics, 'quick'])
-      for (const mode of ['chat', 'local']) {
-        const result = message({ topic, mode, project: { name: 'private-marker' } }, en)
-        checkQuestions(result, en)
-        assert(!result.includes('private-marker'))
-        assert(result.includes('/deploy-personal-vps/SKILL.md'))
-        assert(result.includes('vps-field-guide/' + (en ? 'en/' : '')))
-        assert.match(result, /反馈|reply/)
-        if (mode === 'local' && topic !== 'quick') assert.match(result, /授权|authorization/)
-      }
+    for (const topic of [...topics, 'quick']) {
+      const options = { topic, project: { name: 'private-marker' } }
+      const result = message(options, en)
+      checkQuestions(result, en)
+      assert(!result.includes('private-marker'))
+      assert.equal(message({ ...options, mode: 'local' }, en), result)
+      assert.match(result, /反馈|reply/)
+      if (topic === 'buy') assert.match(result, /xbuding/)
+      else assert.match(result, /RackNerd.*QQG/)
+    }
 })
 test('resuming keeps the saved device and asks only for missing context', () => {
   const project = fresh('host')
@@ -150,6 +221,11 @@ test('resuming keeps the saved device and asks only for missing context', () => 
   for (const en of [false, true]) {
     const result = message({ topic: 'resume', project, task: 0 }, en)
     checkQuestions(result, en)
+    const fromTool = message(
+      { topic: 'resume', project: { ...project, mode: 'local' }, task: 0 },
+      en,
+    )
+    assert.equal(fromTool, result)
     assert.match(result, en ? /Desktop and phone/ : /电脑和手机/)
   }
 })
@@ -240,4 +316,73 @@ test('extra samples outside the chosen windows are flagged before sharing', () =
   p.data = measurement(raw, 'host')
   assert.equal(audit(p, true).level, 'review')
   assert.match(shareSummary(p, true).next, /time windows/)
+})
+
+import { readFileSync } from 'node:fs'
+import { routes, resolveIssue } from '../knowledge/routes.mjs'
+import { records } from '../knowledge/records.mjs'
+import { caseDraft, fixUrl, issueForm } from '../site/support.mjs'
+import { renderKnowledge } from '../site/knowledge.mjs'
+
+test('each translated observation has the same next step in the website, prompt and offline guide', () => {
+  const names = new Set(routes.map((r) => r.id))
+  assert.equal(names.size, 8)
+  for (const c of records) assert(names.has(c.route))
+  for (const en of [false, true]) {
+    const doc = renderKnowledge(en)
+    assert.equal(
+      readFileSync('knowledge/README' + (en ? '.en' : '') + '.md', 'utf8').replaceAll('\r\n', '\n'),
+      doc,
+    )
+    for (const r of routes) {
+      assert(pages.some(([slug]) => slug === r.id))
+      assert(pages.some(([slug]) => slug === r.read.split('#')[0]))
+      assert.equal(new Set(r.choices.map((x) => x.key)).size, 3)
+      for (const key of [...r.choices.map((x) => x.key), 'unknown']) {
+        const item = resolveIssue(r.id, key, en)
+        const result = message({ topic: 'fix', issueId: r.id, resultKey: key }, en)
+        for (const field of ['heading', 'first', 'next', 'verify', 'limit']) {
+          assert(item[field] && result.includes(item[field]), field + ' ' + r.id)
+          assert(doc.includes(item[field]))
+        }
+        if (key !== 'unknown') assert(result.includes(item.answer))
+        assert.equal(
+          fixUrl((x) => x, r.id, key),
+          'assistant?stage=fix&issue=' + r.id + '&result=' + key,
+        )
+      }
+    }
+  }
+})
+test('untrusted URL text and private test fields stay out of prompts, links and public drafts', () => {
+  const marker = 'private-marker'
+  assert.equal(resolveIssue(marker, marker), null)
+  assert.equal(
+    fixUrl((x) => x, 'ssh-login', marker),
+    'assistant?stage=fix&issue=ssh-login&result=unknown',
+  )
+  assert.equal(
+    fixUrl((x) => x, marker, marker),
+    'assistant?stage=fix',
+  )
+  const summary = {
+    windows: [
+      { ok: 25, n: 30, unknown: 2, label: marker },
+      { ok: marker, n: 10, unknown: 0 },
+    ],
+    id: marker,
+    extra: marker,
+  }
+  for (const en of [false, true]) {
+    const draft = caseDraft({ device: marker, outcome: -1, summary }, en)
+    assert.match(draft, /25\/30/)
+    assert(!draft.includes(marker))
+    assert(!message({ topic: 'fix', issueId: marker, resultKey: marker }, en).includes(marker))
+    assert(
+      !caseDraft({ id: 'one-timeout', key: marker, device: marker, outcome: 1 }, en).includes(
+        marker,
+      ),
+    )
+  }
+  assert.equal(new URL(issueForm).search, '?template=field-case.yml')
 })

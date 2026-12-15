@@ -1,10 +1,10 @@
-# How to test VPN failover and failback
+# When the usual connection drops, will the backup work?
 
 [简体中文](failover-test.md) · **[English](failover-test.en.md)**
 
 [Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
 
-**Can a new request succeed through the backup after a fault? Does a new request return to the primary after recovery?** Both nodes may share an upstream and report the same public IP throughout. Check the final node in the client connection log.
+Imagine a page stops loading. Your app has two connection profiles. It usually uses the first and can switch to the second if the first fails. This is **failover**. Moving back after recovery is **failback**. Both can show the same IP. Open a new page and check which profile handled it in the connection log.
 
 ![Time to first backup success and time from restoration to first primary success have different starting points](figures/two-clocks.en.svg)
 
@@ -61,7 +61,9 @@ curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 8 -
 
 The bypass list contains only a reserved example domain so an inherited NO_PROXY cannot exclude this target. Record sampling gaps and deadlines. Manual polling limits timing precision.
 
-## Why one QQG trial took 17 seconds
+## Why silence took longer than a clean disconnect
+
+A disconnect gives the app a failure signal right away. When the connection stays open but silent, the app may wait for a timeout before trying the backup. Our third QQG trial took about 17 seconds. Your network and client can behave differently.
 
 | Windows on the same Wi-Fi | Backup T1 − T0 | Return T3 − T2 |
 | --- | ---: | ---: |

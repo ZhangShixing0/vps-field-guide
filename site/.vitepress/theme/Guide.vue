@@ -22,8 +22,10 @@ import { detail, report, link } from '../../coach.mjs'
 import Assistant from './Assistant.vue'
 import Shopping from './Shopping.vue'
 import Probe from './Probe.vue'
+import TermText from './TermText.vue'
 import ShareReport from './ShareReport.vue'
 const managing = ref(false)
+const emit = defineEmits(['topic'])
 const props = defineProps({ mode: String }),
   { lang } = useData(),
   en = computed(() => lang.value === 'en'),
@@ -47,13 +49,13 @@ const p = computed(() => files.value[idx.value]),
   v = computed(() => audit(p.value, en.value)),
   d = computed(() => p.value.data)
 const title = (x, i) =>
-  (x.kind === 'buy' ? t('选购', 'Shopping') : t('实机', 'Server')) +
+  (x.kind === 'buy' ? t('选购', 'Shopping') : t('服务器', 'Server')) +
   ' ' +
-  (i + 1) +
+  files.value.slice(0, i + 1).filter((file) => file.kind === x.kind).length +
   (x.name ? ' · ' + x.name : '')
 const tabs = [
   ['buy', '选购', 'Buy'],
-  ['plan', '跟着做', 'Steps'],
+  ['plan', '搭建', 'Steps'],
   ['measure', '测线', 'Probe'],
   ['assistant', 'AI 部署', 'AI setup'],
   ['report', '验收', 'Report'],
@@ -98,15 +100,13 @@ onMounted(() => {
       idx.value = i
     }
     const query = new URLSearchParams(location.search)
-    // Opening the new-server flow must not overwrite a shopping comparison.
+    // Setup and verification need a server record. Keep the shopping file intact.
     if (
       buy.value &&
-      ((props.mode === 'plan' && query.get('stage') === 'new') ||
+      (['plan', 'report'].includes(props.mode) ||
         (props.mode === 'measure' && query.get('scope') === 'host'))
     ) {
-      const host = files.value.findLastIndex((x) => x.kind === 'host')
-      if (host < 0) files.value.push(purchase(p.value, ''))
-      idx.value = host < 0 ? files.value.length - 1 : host
+      selectServer()
     }
     ready.value = true
     // Reading the AI prompts before shopping must not create a phantom server.
@@ -137,6 +137,15 @@ function visit(id) {
   location.href = url(id)
 }
 const lastServer = computed(() => files.value.findLastIndex((file) => file.kind === 'host'))
+function selectServer() {
+  if (lastServer.value < 0) files.value.push(purchase(p.value, ''))
+  idx.value = lastServer.value
+}
+function changeFile(event) {
+  idx.value = Number(event.target.value)
+  if (buy.value && ['plan', 'report'].includes(props.mode)) visit('buy')
+  if (!buy.value && props.mode === 'buy') visit('plan')
+}
 function resumeServer() {
   idx.value = lastServer.value
   visit('plan')
@@ -179,11 +188,13 @@ async function copy(str) {
     await navigator.clipboard.writeText(str)
     fallback.value = ''
     notice.value = t('已复制，发送前请检查。', 'Copied. Review before sharing.')
+    return true
   } catch {
     fallback.value = str
     notice.value = t('请手动复制下方文字。', 'Copy the text below manually.')
     await nextTick()
     document.querySelector('.guide textarea')?.focus()
+    return false
   }
 }
 async function read(e, project = false) {
@@ -336,72 +347,7 @@ function reviewReport() {
 </script>
 <template>
   <div class="guide" :class="{ 'ai-page': mode === 'assistant' }">
-    <div v-if="mode === 'assistant'" class="ac-tools">
-      <a :href="withBase(en ? '/en/' : '/')">{{ t('← 在线手册', '← Field guide') }}</a
-      ><button :disabled="!ready" :aria-expanded="managing" @click="managing = !managing">
-        {{ managing ? t('收起档案', 'Close records') : t('我的进度', 'My progress') }}
-      </button>
-    </div>
-    <div v-show="mode !== 'assistant' || managing" class="trail">
-      <a
-        v-for="[id, x, y] in tabs"
-        :key="id"
-        :aria-current="mode === id ? 'page' : undefined"
-        :href="url(id)"
-        >{{ t(x, y) }}</a
-      >
-    </div>
     <template v-if="ready || mode === 'assistant'">
-      <div v-if="ready" v-show="mode !== 'assistant' || managing" class="filebar">
-        <small>{{
-          t(
-            '仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。',
-            'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.',
-          )
-        }}</small>
-        <label
-          >{{ t('当前档案', 'Active file') }}
-          <select v-model="idx">
-            <option v-for="(x, i) in files" :value="i" :key="i">{{ title(x, i) }}</option>
-          </select></label
-        >
-        <details>
-          <summary>{{ t('换设备 · 导入导出 · 历史', 'Transfer · history') }}</summary>
-          <p>
-            {{
-              t(
-                '进度仅存本浏览器。单独开一个标签页操作。换设备时私下传递档案，导入会建立副本，不合并。手机测完再导回电脑，选最新副本继续。',
-                'Use one tab. Progress stays in this browser. Transfer privately. Import creates a separate copy. After phone checks, bring the latest copy back to your computer.',
-              )
-            }}
-          </p>
-          <label
-            >{{ t('档案别名，不填密码或地址', 'Nickname, no secrets or addresses') }}
-            <input v-model="p.name" maxlength="32"
-          /></label>
-          <button @click="exportFile">{{ t('导出当前档案', 'Export file') }}</button
-          ><label
-            >{{ t('导入档案副本', 'Import a copy') }}
-            <input class="transfer" type="file" accept=".json" @change="read($event, true)"
-          /></label>
-          <p>
-            {{
-              t(
-                '档案可能包含地区、公开链接、日期和端口。分享前检查。最近 12 份被替换的记录可另存报告。',
-                'Review locations, links, dates and ports before sharing. Save reports for up to 12 previous snapshots.',
-              )
-            }}
-          </p>
-          <button v-for="(old, i) in p.history" :key="i" @click="exportReport(old)">
-            {{ t('历史报告', 'Previous report') }} {{ i + 1 }} · {{ old.savedAt }}
-          </button>
-          <div>
-            <button @click="create('buy')">{{ t('另一次选购', 'New comparison') }}</button
-            ><button @click="create('host')">{{ t('另一台机器', 'New server') }}</button
-            ><button @click="remove">{{ t('删除当前档案', 'Delete this file') }}</button>
-          </div>
-        </details>
-      </div>
       <p v-if="legacy" class="quiet">
         {{
           t(
@@ -423,28 +369,7 @@ function reviewReport() {
         :value="fallback"
         @focus="$event.target.select()"
       ></textarea>
-      <section v-if="buy && ['plan', 'report', 'buy'].includes(mode)" class="handover">
-        <span>{{ t('已买好 VPS？', 'Already purchased?') }}</span>
-        <button v-if="lastServer >= 0" @click="resumeServer">
-          {{ t('继续实机检查', 'Resume server checks') }} →
-        </button>
-        <button @click="create('host', true)">
-          {{ t('新建实机档案', 'Start a separate server file') }} →
-        </button>
-      </section>
       <div v-if="mode === 'buy'">
-        <div v-if="buy" class="task">
-          <strong>{{ t('从这里开始', 'Start here') }}</strong>
-          <p>
-            {{
-              t(
-                '填需求 → 问商家 → 定时测线 → 对比后再买。随时可以让 AI 带你做其中一步。',
-                'Describe needs → ask the seller → schedule tests → compare before paying. Ask AI about any step.',
-              )
-            }}
-          </p>
-          <a :href="url('assistant#resume')">{{ t('让 AI 陪我选', 'Shop with AI') }} →</a>
-        </div>
         <Shopping
           v-if="buy"
           :p="p"
@@ -457,14 +382,19 @@ function reviewReport() {
       <template v-if="mode === 'plan'">
         <template v-if="!buy && (!p.planned || editing)">
           <section v-if="!editing" class="task start-task">
-            <strong>{{ t('先试一次备用登录', 'Check recovery access first') }}</strong>
+            <h2 id="start-checks">
+              {{ t('先从商家网页登录一次', 'Try the provider console first') }}
+            </h2>
             <p>
-              {{
-                t(
-                  '在商家面板打开控制台或 VNC，保留现有连接，试一次登录。看到命令提示符后再安排测线。',
-                  'Open Console or VNC in the provider panel. Keep your existing connection open. Sign in and check for a shell prompt before testing the line.',
-                )
-              }}
+              <TermText
+                :omit="['line-test']"
+                :text="
+                  t(
+                    '在商家面板打开控制台或 VNC，保留现有连接，试一次登录。看到命令提示符后再安排测线。',
+                    'Open Console or VNC in the provider panel. Keep your existing connection open. Sign in and check for a shell prompt before testing the line.',
+                  )
+                "
+              />
             </p>
             <div class="actions">
               <button class="primary" @click="startGuide">
@@ -534,10 +464,14 @@ function reviewReport() {
           </p>
           <div ref="focus" class="stepfocus" tabindex="-1">
             <div class="kicker">{{ q.title }} · {{ p.cursor + 1 }} / {{ q.steps.length }}</div>
-            <progress :max="q.steps.length" :value="p.done.length"></progress>
+            <progress
+              :aria-label="t('已完成的步骤', 'Completed steps')"
+              :max="q.steps.length"
+              :value="p.done.length"
+            ></progress>
             <div class="task">
               <small>{{ u.where }}</small>
-              <h2>{{ s.title }}</h2>
+              <h2 id="current-step">{{ s.title }}</h2>
               <p>{{ s.body }}</p>
               <a :href="url(s.page)">{{ t('打开这一步的操作说明', 'Open this step') }} →</a>
               <p class="advice">{{ t('完成标志', 'What success looks like') }} · {{ u.ok }}</p>
@@ -590,27 +524,30 @@ function reviewReport() {
         ></template
       >
       <template v-if="mode === 'measure'"
-        ><p class="notice">
-          {{
-            buy
-              ? t(
-                  '正在比较商家候选。每行一个地址，按 A–F 编号。',
-                  'Comparing provider targets in A–F order.',
-                )
-              : t(
-                  '正在测实际机器。只填这台机器的授权地址和开放端口。',
-                  'Testing the purchased server. Use only its permitted address and open port.',
-                )
-          }}
+        ><p class="scope-note">
+          <TermText
+            :text="
+              buy
+                ? t(
+                    '买前比较 VPS，请先问商家要获准测试的 IP 地址和端口。多个套餐按 A、B 的顺序每行填一个。',
+                    'To compare VPS plans, ask the provider for an approved IP address and port. Enter one per line in A–F order.',
+                  )
+                : t(
+                    '测自己的 VPS，请在商家面板找出服务器的 IP 地址和登录端口。下面的工具会用到这两项。',
+                    'To test your VPS, find its IP address and login port in your provider’s dashboard. You’ll need both for the tool below.',
+                  )
+            "
+          />
         </p>
-        <button v-if="buy" @click="create('host', true)">
-          {{ t('切到新买的机器', 'Start a purchased server') }}</button
+        <button v-if="buy" class="switch-server" @click="selectServer">
+          {{ t('改测已买的服务器', 'Test my server instead') }}</button
         ><a v-else :href="url('buy')">{{
-          t('还没买？去选购档案', 'Still shopping? Open buying file')
+          t('还没买？先比较套餐', 'Still shopping? Compare plans')
         }}</a>
         <Probe :key="idx" :kind="p.kind" :copy="copy" :url="url" />
       </template>
       <Assistant
+        @topic="emit('topic', $event)"
         :loaded="ready"
         v-if="mode === 'assistant'"
         :key="String(ready) + idx"
@@ -621,36 +558,45 @@ function reviewReport() {
         :has-record="buy || p.planned || !!p.data || !!p.server || !!p.name || p.done.length > 0"
       />
       <section class="task" v-if="mode === 'report' && !buy" aria-live="polite">
-        <strong>{{ v.title }}</strong>
-        <p v-if="v.issues.length">{{ issueNames[v.issues[0].level] }} · {{ v.issues[0].text }}</p>
-        <a v-if="!p.planned" :href="url('plan')"
-          >{{ t('开始新机检查', 'Start server checks') }} →</a
-        >
-        <a v-else-if="!d" :href="url('measure')">{{ t('安排测线', 'Schedule tests') }} →</a>
-        <a v-else href="#checks">{{ t('查看核对项', 'Review checks') }} →</a>
+        <template v-if="!p.planned && !d && !p.server && !Object.keys(p.status).length">
+          <strong>{{ t('第一次检查这台 VPS？', 'Checking this VPS for the first time?') }}</strong>
+          <p>
+            {{
+              t(
+                '还没开始搭建，先跟着向导走一遍。已经能上网了，可以直接记录测试结果。',
+                'Start with the setup guide, or go straight to the checklist if you’re already connected.',
+              )
+            }}
+          </p>
+          <div class="actions">
+            <a :href="url('plan')">{{ t('从登录开始', 'Start with sign-in') }} →</a>
+            <a href="#checks">{{ t('手动记录结果', 'Record results by hand') }} ↓</a>
+          </div>
+        </template>
+        <template v-else>
+          <strong>{{ v.title }}</strong>
+          <p v-if="v.issues.length">{{ issueNames[v.issues[0].level] }} · {{ v.issues[0].text }}</p>
+          <a v-if="!p.planned" :href="url('plan')"
+            >{{ t('开始新机检查', 'Start server checks') }} →</a
+          >
+          <a v-else-if="!d" :href="url('measure')">{{ t('安排测线', 'Schedule tests') }} →</a>
+          <a v-else href="#checks">{{ t('查看核对项', 'Review checks') }} →</a>
+        </template>
       </section>
       <ShareReport v-if="mode === 'report' && !buy" :p="p" :en="en" />
       <template v-if="mode === 'report' || mode === 'measure' || (mode === 'buy' && buy)">
-        <p v-if="mode === 'report' && !buy && !d?.runs.length" class="quiet">
-          {{
-            t(
-              '导入实机测线结果后，可下载脱敏分享图。',
-              'Import server measurements to save a redacted image.',
-            )
-          }}
-        </p>
         <h2 id="import">
           {{
             buy
-              ? t('候选测线记录', 'Candidate evidence')
-              : t('这台机器的测量', 'Server measurements')
+              ? t('导入买前测试结果', 'Import comparison results')
+              : t('导入服务器测试结果', 'Import your server tests')
           }}
         </h2>
         <p>
           {{
             t(
-              '选择 measurements.json。实机还可单独导入 server.json。替换前会归档上一份，定时运行期间请用最新文件。请勿选择 private-session.json。',
-              'Choose measurements.json. For a server, also import server.json separately. Replacements archive the prior snapshot. Use the latest file. Never select private-session.json.',
+              '从测线结果文件夹选 measurements.json。只在本机保留 private-session.json，里面有地址。',
+              'Choose measurements.json from your results folder. Keep private-session.json on your own device. It contains addresses.',
             )
           }}
         </p>
@@ -658,6 +604,20 @@ function reviewReport() {
           >{{ t('导入测量', 'Import evidence') }}
           <input class="evidence" type="file" accept=".json" @change="read($event)"
         /></label>
+        <p class="quiet">
+          {{
+            t(
+              '请选最新文件。替换时会保存上一份。',
+              'Use the latest file. The previous version is archived.',
+            )
+          }}
+          <span v-if="!buy">{{
+            t(
+              '还可以单独导入服务器检查文件 server.json。',
+              'You can also import server.json separately.',
+            )
+          }}</span>
+        </p>
         <label
           >{{ t('本轮网络', 'Network') }}
           <select v-model="p.network" @change="p.status = {}">
@@ -900,7 +860,12 @@ function reviewReport() {
           {{ t('下载当前报告', 'Download current report') }} ↓
         </button></template
       >
-      <p v-if="mode !== 'plan' && mode !== 'assistant'">
+      <p v-if="mode === 'buy' && lastServer >= 0">
+        <button @click="resumeServer">
+          {{ t('回到已买的服务器', 'Resume a purchased server') }} →
+        </button>
+      </p>
+      <p v-if="mode === 'measure' || mode === 'report'">
         <a :href="url('plan')">{{ t('返回我的步骤', 'Resume my steps') }} →</a>
       </p>
     </template>
@@ -909,7 +874,73 @@ function reviewReport() {
       :id="['measure', 'report', 'buy'].includes(mode) ? 'import' : undefined"
       role="status"
     >
-      {{ t('正在读取本机档案…', 'Loading local records…') }}
+      {{ t('正在加载…', 'Loading…') }}
     </p>
+    <details v-if="ready" class="filebar" @toggle="managing = $event.target.open">
+      <summary>
+        {{ t('管理进度与备份', 'Manage progress and backups')
+        }}<span v-if="files.length > 1 || p.name">{{ title(p, idx) }}</span>
+      </summary>
+      <small>{{
+        t(
+          '仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。',
+          'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.',
+        )
+      }}</small>
+      <label
+        >{{ t('当前档案', 'Active file') }}
+        <select :value="idx" @change="changeFile">
+          <option v-for="(x, i) in files" :value="i" :key="i">{{ title(x, i) }}</option>
+        </select></label
+      >
+      <div class="transfer-tools">
+        <p>
+          {{
+            t(
+              '进度仅存本浏览器。单独开一个标签页操作。换设备时私下传递档案，导入会建立副本，不合并。手机测完再导回电脑，选最新副本继续。',
+              'Use one tab. Progress stays in this browser. Transfer privately. Import creates a separate copy. After phone checks, bring the latest copy back to your computer.',
+            )
+          }}
+        </p>
+        <label
+          >{{ t('档案别名，不填密码或地址', 'Nickname, no secrets or addresses') }}
+          <input v-model="p.name" maxlength="32"
+        /></label>
+        <button @click="exportFile">{{ t('导出当前档案', 'Export file') }}</button
+        ><label
+          >{{ t('导入档案副本', 'Import a copy') }}
+          <input class="transfer" type="file" accept=".json" @change="read($event, true)"
+        /></label>
+        <p>
+          {{
+            t(
+              '档案可能包含地区、公开链接、日期和端口。分享前检查。最近 12 份被替换的记录可另存报告。',
+              'Review locations, links, dates and ports before sharing. Save reports for up to 12 previous snapshots.',
+            )
+          }}
+        </p>
+        <button v-for="(old, i) in p.history" :key="i" @click="exportReport(old)">
+          {{ t('历史报告', 'Previous report') }} {{ i + 1 }} · {{ old.savedAt }}
+        </button>
+        <div>
+          <button @click="create('buy')">{{ t('另一次选购', 'New comparison') }}</button
+          ><button @click="create('host')">{{ t('另一台机器', 'New server') }}</button
+          ><button @click="remove">{{ t('删除当前档案', 'Delete this file') }}</button>
+        </div>
+      </div>
+    </details>
+    <nav
+      :aria-label="t('常用工具', 'Tools')"
+      v-show="mode !== 'assistant' || managing"
+      class="trail"
+    >
+      <a
+        v-for="[id, x, y] in tabs"
+        :key="id"
+        :aria-current="mode === id ? 'page' : undefined"
+        :href="url(id)"
+        >{{ t(x, y) }}</a
+      >
+    </nav>
   </div>
 </template>

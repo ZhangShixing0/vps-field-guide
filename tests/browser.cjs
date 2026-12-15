@@ -9,7 +9,7 @@ const server = http.createServer((req, res) => {
   let n = new URL(req.url, 'http://localhost').pathname.slice(prefix.length)
   if (n.endsWith('/') || !n) n += 'index.html'
   if (
-    !/^[a-zA-Z0-9_./-]+$/.test(n) ||
+    !/^[a-zA-Z0-9_@./-]+$/.test(n) ||
     n.includes('..') ||
     !fs.existsSync(dir + n) ||
     !fs.statSync(dir + n).isFile()
@@ -44,6 +44,7 @@ async function main() {
     errors = []
   try {
     const fx = require('./fixtures.cjs')
+    const { chapters } = await import('../site/reading.mjs')
     if (!live) {
       // Simulate the interval between the first paint and loading the Vue bundle.
       const pending = await b.newPage({ javaScriptEnabled: false })
@@ -69,6 +70,7 @@ async function main() {
     }
     for (const [width, l] of [
       [1360, ''],
+      [1360, 'en/'],
       [390, 'en/'],
       [390, ''],
     ]) {
@@ -88,8 +90,8 @@ async function main() {
             return x.files[x.idx]
           }),
         tab = async (id) => {
-          if ((await el('.ac-tools button').isVisible()) && !(await el('.trail').isVisible()))
-            await click('.ac-tools button')
+          if ((await el('.coach').isVisible()) && !(await el('.trail').isVisible()))
+            await click('.filebar > summary')
           await click('.trail a[href$="/' + id + '.html"]')
           await p.waitForURL('**/' + id + '.html')
           await el(id === 'assistant' ? '.coach' : '.filebar').waitFor()
@@ -111,8 +113,19 @@ async function main() {
       await p.goto(root + l + 'assistant.html')
       await el('[data-choice=new]').waitFor()
       await fit()
-      assert(!(await el('.filebar').isVisible()))
-      assert((await el('.ac-fast button').boundingBox()).y < 800)
+      assert(!(await el('.filebar').evaluate((e) => e.open)))
+      assert.equal(await el('[data-choice=new]').getAttribute('aria-pressed'), 'true')
+      assert.equal(await p.locator('[data-choice=chat],[data-choice=local],.ac-switch').count(), 0)
+      assert(await el('.ac-text').isVisible())
+      const repo = 'https://github.com/ZhangShixing0/vps-field-guide'
+      assert.equal(
+        await el('.ac-text a[href$="AI-START-HERE.md"]').getAttribute('href'),
+        repo + '/blob/main/AI-START-HERE.md',
+      )
+      assert.equal(await el('.ac-text a[href$="vps-field-guide"]').getAttribute('href'), repo)
+      assert.match(await el('.ac-text').innerText(), /QQG/)
+      assert.match(await el('.ac-source').getAttribute('href'), /unbox.html$/)
+      assert((await el('.ac-copy').boundingBox()).y < 800)
       const snap = async (name) => {
         if (process.env.VFG_PREVIEW)
           await p.screenshot({
@@ -136,7 +149,7 @@ async function main() {
           },
         }),
       )
-      await click('.ac-fast button')
+      await click('.ac-copy')
       assert.match(await el('.ac-paper textarea').inputValue(), /VPS/)
       await click('[role=alert] button')
       await el('.ac-example').waitFor()
@@ -150,13 +163,32 @@ async function main() {
           },
         }),
       )
+      await click('[data-choice=quick]')
+      assert.match(await el('pre').textContent(), /我是新手|I am new/)
       await click('[data-choice=new]')
-      await snap('tools')
-      await click('[data-choice=local]')
-      await el('.ac-copy').waitFor()
-      assert.equal(await p.locator('.ac-devices, .ac-content [aria-pressed]').count(), 0)
-      const msg = await el('.ac-paper pre').innerText()
-      assert.match(msg, /unbox.html/)
+      assert(await el('.ac-paper pre').evaluate((e) => e.scrollHeight <= e.clientHeight + 1))
+      // Guard against inherited code block colors on the light and dark reading surfaces.
+      const readable = () =>
+        el('.ac-text').evaluate((e) => {
+          const luminance = (css) =>
+            css
+              .match(/\d+/g)
+              .slice(0, 3)
+              .map((n) => Number(n) / 255)
+              .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+              .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+          const style = getComputedStyle(e),
+            fg = luminance(style.color),
+            bg = luminance(style.backgroundColor)
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+        })
+      for (const dark of [false, true]) {
+        if (dark) await p.locator('.reader-mode').click()
+        assert((await readable()) >= 4.5)
+      }
+      await p.locator('.reader-mode').click()
+      const msg = await el('.ac-paper pre').textContent()
+      assert.match(msg, /授权|authorization/)
       assert.match(msg, l ? /Skip confirmed details/ : /不要重复询问/)
       assert((await el('.ac-copy').boundingBox()).y < 800)
       await fit()
@@ -164,24 +196,96 @@ async function main() {
       await click('.ac-copy')
       await el('.ac-example').waitFor()
       assert.equal(await p.evaluate(() => window.copiedPrompt), msg)
+      assert.equal(
+        await el('.ac-copy').evaluate((e) => getComputedStyle(e).color),
+        'rgb(255, 255, 255)',
+      )
       await snap('sent')
       await p.reload()
       await click('[data-choice=buy]')
-      await click('[data-choice=chat]')
-      assert.match(await el('.ac-paper pre').innerText(), /buy.html/)
+      assert.match(await el('.ac-source').getAttribute('href'), /buy.html$/)
+      assert.match(await el('.ac-paper pre').textContent(), /vps\.xbuding\.com/)
       await p.reload()
       await click('[data-choice=fix]')
-      await click('[data-choice=chat]')
-      assert.match(await el('.ac-paper pre').innerText(), /diagnose.html/)
+      assert.match(await el('.ac-source').getAttribute('href'), /diagnose.html$/)
+      assert.match(await el('.ac-field').getAttribute('href'), /cases.html#racknerd$/)
+      const guide = (await download(p, el('.ac-down a[download]'))).toString('utf8')
+      assert.match(guide, /=== AI-START-HERE.md ===/)
+      assert(guide.includes('=== knowledge/README' + (l ? '.en' : '') + '.md ==='))
+      for (const chapter of ['unbox', 'plan', 'cases', 'measure', 'faq', 'acceptance']) {
+        assert(guide.includes('=== docs/' + chapter + (l ? '.en' : '') + '.md ==='))
+      }
+      await p.goto(root + l + 'assistant.html?stage=fix&symptom=0')
+      await el('[data-choice=fix][aria-pressed=true]').waitFor()
+      assert.match(await el('.ac-text').innerText(), /一个网站|One site/)
+      await p.goto(root + l + 'assistant.html#skill')
+      await el('#skill[open] a[download]').waitFor()
       console.log('buyer', width, l)
       assert.equal(await p.evaluate(() => localStorage.getItem('vfg.21')), null)
       await p.goto(root + l)
-      await p.locator('.toggle button').first().click()
-      assert.equal(await p.locator('.reading').count(), 1)
-      await p.locator('.toggle button').last().click()
-      assert.equal(await p.locator('.fault').count(), 6)
-      await p.locator('.periods button').first().click()
-      assert.equal(await p.locator('.fault').count(), 0)
+      assert.equal(await p.locator('.field-shortcuts a').count(), 3)
+      assert.match(
+        await p.locator('.b-copy a.primary').getAttribute('href'),
+        /assistant.html\?stage=new$/,
+      )
+      await p.locator('.tabs button').last().click()
+      assert.match(
+        await p.locator('.field-shortcuts a').first().getAttribute('href'),
+        /one-timeout.html$/,
+      )
+      await p.locator('.b-copy a.primary').click()
+      await p.locator('.path-list a').first().waitFor()
+      assert.equal(await p.locator('.path-list a').count(), 8)
+      await fit()
+      await p.locator('.path-list a[href$="/one-timeout.html"]').click()
+      await p.locator('[data-result=unknown]').click()
+      assert.equal(await p.locator('.case-draft').count(), 0)
+      await p.locator('[data-result=other]').click()
+      const advice = await p.locator('.follow-up p').innerText()
+      await p.locator('.case-draft summary').click()
+      await p.locator('.case-draft select').first().selectOption('4')
+      assert.match(await p.locator('.case-draft textarea').inputValue(), /移动数据|mobile data/)
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (v) => (window.publicDraft = v) },
+        }),
+      )
+      await p.locator('.case-draft button').click()
+      assert.equal(
+        await p.evaluate(() => window.publicDraft),
+        await p.locator('.case-draft textarea').inputValue(),
+      )
+      await fit()
+      await p.locator('.ask-next').click()
+      await el('.ac-record').waitFor()
+      assert.match(await p.locator('.ai-reader h1').innerText(), /排查故障|Troubleshoot with AI/)
+      assert((await el('.ac-text').textContent()).includes(advice))
+      assert.match(await el('.ac-text').textContent(), /换节点就能打开|The other connection works/)
+      assert.doesNotMatch(await el('.ac-text').textContent(), /Phone · mobile data|手机 · 移动数据/)
+      await fit()
+      if (width === 390) {
+        await p.evaluate(() =>
+          history.replaceState(history.state, '', location.href + '&notes=private-marker'),
+        )
+        await p.locator('.mobile-lang').click()
+        await p.waitForURL(
+          root + (l ? '' : 'en/') + 'assistant.html?stage=fix&issue=one-timeout&result=other',
+        )
+        await p.locator('.ac-record').waitFor()
+        assert.match(
+          await el('.ac-text').textContent(),
+          l ? /换节点就能打开/ : /The other connection works/,
+        )
+        assert.doesNotMatch(p.url(), /private-marker/)
+      }
+      await p.goto(root + l + 'cases.html')
+      await p.locator('.case-filter button:enabled').first().waitFor()
+      assert.equal(await p.locator('.case-row').count(), 7)
+      await p.locator('.case-filter button').last().click()
+      assert.equal(await p.locator('.case-row').count(), 3)
+      await fit()
+      await p.goto(root + l)
       await p.setViewportSize({ width: 768, height: 844 })
       await fit()
       await p.setViewportSize({ width, height: 844 })
@@ -189,23 +293,46 @@ async function main() {
       await p.locator('.b-copy a.primary').click()
       await el('#compare').waitFor()
       await fit()
+      assert.deepEqual(
+        await p
+          .locator('.guide a[href^="https://vps.xbuding.com/"]')
+          .evaluateAll((links) => links.map((a) => [a.href, a.target, a.rel])),
+        ['', '?provider=racknerd', '?provider=qqgnet'].map((q) => [
+          'https://vps.xbuding.com/' + q,
+          '_blank',
+          'noopener noreferrer',
+        ]),
+      )
+      assert((await el('.visit-market').boundingBox()).y < 800)
+      await click('.uses button:nth-child(2)')
+      assert.match(await el('.pick-note').innerText(), /300 GB/)
+      await click('.uses button:first-child')
+      await click('.personalize > summary')
       await el('.inputs input').fill('Example')
-      const offer = p
-        .locator('.guide details')
-        .filter({ has: p.locator('input[type=url]') })
-        .first()
-      for (const [i, n] of [30, 40, 500].entries())
-        await offer.locator('input[type=number]').nth(i).fill(String(n))
-      await offer.locator('input[type=checkbox]').check()
+      const plans = p.locator('.guide .cost-plan')
+      assert.equal(await plans.count(), 2)
+      assert.equal(await el('.cost-value output').textContent(), '—')
+      for (const [i, n] of [30, 40, 500, 32, 32, 400].entries())
+        await p.locator('.cost-plan input').nth(i).fill(String(n))
+      assert.match(await el('.cost-value output').textContent(), /70 CNY/)
+      assert.match(await el('.cost-result').innerText(), /B.*6 CNY/)
+      await el('.cost-head select').selectOption('USD')
+      assert.match(await el('.cost-result').innerText(), /B.*6 USD/)
+      await click('.offer-review summary')
+      await el('.offer-review input[type=checkbox]').check()
       await tab('assistant')
       await el('.ac-resume').waitFor()
       await tab('buy')
       await click('a[href$="assistant.html#resume"]')
-      await el('select[aria-label=Step]').waitFor()
-      await click('.ac-content button.ac-link')
+      await el('select[data-step]').waitFor()
+      assert.match(await el('pre').textContent(), /70 USD/)
+      assert.match(await el('pre').textContent(), /64 USD/)
+      assert.match(await el('pre').textContent(), /Example/)
+      await click('[data-choice=new]')
+      assert.doesNotMatch(await el('pre').textContent(), /Example|70 USD|64 USD/)
       await el('.ac-resume').waitFor()
       await click('.ac-resume')
-      await el('select[aria-label=Step]').selectOption('1')
+      await el('select[data-step]').selectOption('1')
       assert.match(await el('pre').textContent(), /buy.html#ask/)
       await tab('measure')
       for (const n of ['field-windows', 'field-tools']) {
@@ -232,11 +359,11 @@ async function main() {
       await click('.actions button.primary')
       assert.match(await el('.task a').getAttribute('href'), /measure.html$/)
       await click('.actions button:not(.primary)')
-      await click('.ac-foot button[aria-controls=skill]')
-      await el('a[download]').waitFor()
+      await click('#skill summary')
+      await el('#skill a[download]').waitFor()
       assert((await state()).help)
       assert.match(await el('pre').textContent(), /Blocked here|我卡在这里/)
-      assert((await download(p, el('a[download]'))).length > 100)
+      assert.equal((await download(p, el('#skill a[download]'))).slice(0, 2).toString(), 'PK')
       await tab('plan')
       for (let i = 0; i < 6; i++) {
         const a = el('.task a')
@@ -254,6 +381,8 @@ async function main() {
       const sample = structuredClone(fx.data('host'))
       sample.runs[2].rows[0].tcp = { ...sample.runs[2].rows[0].tcp, ok: 24 }
       await upload(sample, ok)
+      await click('#share .case-draft summary')
+      assert.match(await el('#share textarea').inputValue(), /24\/30/)
       await click('#share summary')
       await fit()
       const png = await download(p, el('.save-png'))
@@ -305,6 +434,91 @@ async function main() {
       await p.goto(root + l + 'buy.html')
       await el('#compare').waitFor()
       assert.equal((await state()).buy.city, 'Example')
+      await p.goto(root + l + 'measure.html')
+      await click('.switch-server')
+      assert.equal((await state()).kind, 'host')
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
+      assert.equal(new URL(p.url()).pathname.endsWith('/measure.html'), true)
+      await p.goto(root + l + 'beginner-walkthrough.html')
+      assert.equal(await p.locator('.read-utils button').count(), 1)
+      const firstWord = p.locator('a[data-word="vps"]')
+      const y = await p.evaluate(() => scrollY)
+      await firstWord.focus()
+      await p.keyboard.press('Enter')
+      await p.locator('.word-popup[open]').waitFor()
+      assert.equal(await p.locator('#term-label').innerText(), 'VPS')
+      await p.keyboard.press('Escape')
+      await p.locator('.word-popup').waitFor({ state: 'hidden' })
+      assert.equal(await p.evaluate(() => scrollY), y)
+      assert.equal(await p.evaluate(() => document.activeElement.dataset.word), 'vps')
+      await p.locator('.reader-mode').click()
+      await p.locator('.lesson.night').waitFor()
+      assert.equal(await p.locator('.step-depth').count(), 7)
+      if (width < 960) await p.locator('.read-show').click()
+      const index = p.locator('.read-index')
+      assert.equal(await index.locator('a[href^="#"]').count(), 7)
+      await index.locator('a').nth(1).click()
+      await p.waitForFunction(() => {
+        const heading = document.querySelector('.read-main .vp-doc > h2:nth-of-type(2)')
+        const top =
+          heading.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).paddingTop)
+        return top >= (innerWidth < 960 ? 120 : 64) && top < 230
+      })
+      await p.locator('.step-depth > summary').nth(1).click()
+      assert.equal(await p.locator('.step-depth[open]').count(), 1)
+      if (width < 960) await p.locator('.read-show').click()
+      await index.locator('.read-switch button').last().click()
+      assert.equal(
+        await index.locator('a').count(),
+        chapters.flatMap(([, , pages]) => pages).length,
+      )
+      await index.locator('a[href$="/faq.html"]').click()
+      await p.locator('.lesson.night .quick-answer').first().waitFor()
+      assert.equal(await p.locator('.quick-answer').count(), 24)
+      await fit()
+      const hash = await p.locator('.quick-answer h3').nth(8).getAttribute('id')
+      await p.goto(root + l + 'faq.html#' + encodeURIComponent(hash))
+      await p.locator('.quick-answer[open]').waitFor()
+      await p.reload()
+      await p.locator('.quick-answer[open]').waitFor()
+      assert.equal(await p.locator('.quick-answer[open] h3').getAttribute('id'), hash)
+      await p.keyboard.press('Control+k')
+      await p.locator('#localsearch-input').fill('SSH')
+      await p.locator('.VPLocalSearchBox .result').first().waitFor()
+      await p.keyboard.press('Escape')
+      await p.goto(root + l + 'unbox.html')
+      await p.locator('.reader-mode:enabled').waitFor()
+      assert.equal(await p.locator('code .term-mark,pre .term-mark,a .term-mark').count(), 0)
+      await p.locator('a[data-word="ssh"]').click()
+      await p.locator('.word-popup[open] a').click()
+      await p.waitForURL('**/glossary.html#ssh')
+      await p.locator('.lex-match #ssh').waitFor()
+      await p.waitForFunction(
+        () =>
+          document.querySelector('.lex-list #ssh').getBoundingClientRect().top >=
+          document.querySelector('.lex-search').getBoundingClientRect().bottom,
+      )
+      if (width < 768) {
+        await p.locator('.mobile-lang').click()
+        await p.waitForURL(root + (l ? '' : 'en/') + 'glossary.html#ssh')
+        await p.locator('.lex-match #ssh').waitFor()
+        await p.locator('.mobile-lang').click()
+        await p.waitForURL(root + l + 'glossary.html#ssh')
+        await p.locator('.lex-match #ssh').waitFor()
+      }
+      await fit()
+      const search = p.locator('.lex-search input')
+      await search.fill(l ? '连不上' : 'timed out')
+      assert(await p.locator('.lex-list #timeout').isVisible())
+      assert(!(await p.locator('.lex-list #ssh').isVisible()))
+      await search.fill('zzzznotfound')
+      await p.locator('.lex-empty').waitFor()
+      await p.locator('.lex-result button').click()
+      assert.equal(await p.locator('.lex-list section:visible').count(), 35)
+      await p.locator('.lex-grid nav button').nth(2).click()
+      assert(await p.locator('#ssh').isVisible())
+      assert(!(await p.locator('#vpn').isVisible()))
+      await fit()
       await ctx.close()
       console.log('PASS', width, l)
     }

@@ -19,20 +19,64 @@ const routes = computed(() => [
     ),
     action: t('开始选机', 'Compare offers'),
     target: 'buy',
-    units: t(['线路 A', '线路 B', '线路 C'], ['Line A', 'Line B', 'Line C']),
+    links: [
+      [
+        'buy#compare',
+        '首年便宜，续费贵不贵？',
+        'How much will renewal cost?',
+        '对比两年总价',
+        'Compare two-year costs',
+      ],
+      [
+        'buy#ask',
+        '下单前该问客服什么？',
+        'What should I ask the provider?',
+        '测试地址与退款条件',
+        'Test targets and refunds',
+      ],
+      [
+        'measure',
+        '晚上用会不会很慢？',
+        'Will it slow down at night?',
+        '用自己的网络分时测试',
+        'Compare time slots on your network',
+      ],
+    ],
   },
   {
     id: 'new',
     name: t('刚买好', 'New VPS'),
-    heading: t('这台 VPS，', 'Your new VPS.'),
-    emph: t('晚高峰稳吗？', 'Peak-hour ready?'),
+    heading: t('刚买好 VPS，', 'Your first VPS.'),
+    emph: t('怎么搭 VPN？', 'Set up a VPN.'),
     copy: t(
-      '趁还在退款期，先试一次备用登录，再用你平时的网络对比三个时段。',
-      'Check recovery access and compare three time windows on your own network before your refund expires.',
+      '把手册里的指令发给 AI，先确认能登录，再按你的设备和网络选一种搭法。最后用自己的手机或电脑验证。',
+      'Send a guide prompt to your AI. Check access, choose a setup for your network and verify it on your own device.',
     ),
-    action: t('开始新机检查', 'Check my VPS'),
-    target: 'plan',
-    units: t(['平峰', '下午', '晚高峰'], ['Quiet', 'Afternoon', 'Evening']),
+    action: t('生成 AI 指令', 'Get my AI prompt'),
+    target: 'assistant',
+    links: [
+      [
+        'unbox',
+        '拿到服务器，第一步做什么？',
+        'Where do I start?',
+        '从商家控制台登录',
+        'Sign in from the provider console',
+      ],
+      [
+        'plan',
+        '哪种搭法适合我的设备？',
+        'Which setup fits my devices?',
+        '按实际用途选择',
+        'Choose a setup for your needs',
+      ],
+      [
+        'report',
+        '连上了，怎么知道能用？',
+        'How do I know it works?',
+        '核对网页、出口和恢复情况',
+        'Check sites, exit address and recovery',
+      ],
+    ],
   },
   {
     id: 'fix',
@@ -45,13 +89,32 @@ const routes = computed(() => [
     ),
     action: t('开始排查', 'Troubleshoot'),
     target: 'diagnose',
-    units: t(['网站 A', '网站 B', '网站 C'], ['Site A', 'Site B', 'Site C']),
+    links: [
+      [
+        'one-timeout',
+        '只有一个节点超时',
+        'One connection times out',
+        '在同一网络换节点对照',
+        'Switch connections on the same network',
+      ],
+      [
+        'connected-no-internet',
+        '已连接，网页却打不开',
+        'Connected but pages will not load',
+        '确认哪些网站受影响',
+        'Identify the affected sites',
+      ],
+      [
+        'unexpected-ip',
+        '为什么还显示本地 IP？',
+        'Why is my local IP visible?',
+        '区分网页、DNS 和 WebRTC',
+        'Separate web, DNS and WebRTC checks',
+      ],
+    ],
   },
 ])
-const index = ref(1),
-  period = ref(2),
-  count = ref(30),
-  run = ref(2)
+const index = ref(1)
 const current = computed(() => routes.value[index.value])
 const saved = ref('')
 const interactive = ref(false)
@@ -70,61 +133,38 @@ onMounted(() => {
 })
 function select(i) {
   index.value = i
-  period.value = 2
-  count.value = 30
   history.replaceState(history.state, '', '#' + current.value.id)
 }
-// Synthetic readings only. Never imported, saved or used to build a report.
-const samples = [
+const path = computed(() => [
   [
-    122, 114, 112, 108, 107, 114, 105, 108, 104, 102, 112, 121, 129, 118, 114, 106, 102, 110, 116,
-    114, 118, 109, 111, 108, 116, 101, 108, 111, 102, 106,
+    'buy',
+    '挑一台合适的 VPS',
+    'Choose a VPS',
+    '先看用途、续费和退款条件',
+    'Check needs, renewals and refunds',
   ],
+  ['unbox', '第一次登录', 'Sign in', '从商家网页试一次登录', 'Try the provider console'],
   [
-    131, 148, 144, 128, 125, 115, 125, 142, 156, 157, 153, 135, 118, 132, 165, 146, 165, 178, 162,
-    151, 148, 142, 138, 139, 131, 137, 149, 172, 155, 148,
+    'measure',
+    '试试晚高峰',
+    'Test at busy hours',
+    '对比早晚的连接情况',
+    'Compare different times of day',
   ],
+  ['plan', '连上第一台设备', 'Connect a device', '按用途选择连接方式', 'Pick how to connect'],
   [
-    128,
-    136,
-    144,
-    142,
-    132,
-    135,
-    145,
-    156,
-    180,
-    212,
-    249,
-    265,
-    254,
-    223,
-    null,
-    210,
-    175,
-    145,
-    150,
-    162,
-    205,
-    234,
-    null,
-    null,
-    269,
-    null,
-    235,
-    null,
-    null,
-    193,
+    'report',
+    '检查并保存结果',
+    'Verify the result',
+    '核对网页和手机，留一份报告',
+    'Check your devices and save a report',
   ],
-]
-const hits = computed(() =>
-  samples.map((row) => row.slice(0, count.value).filter((v) => v !== null).length),
-)
-const failures = computed(() => count.value - hits.value[period.value])
+])
+const run = ref(2)
 const trials = computed(() => [
-  [t('主路立即断开 · 第一轮', 'Immediate disconnect · 1'), 1.515, '12.469'],
-  [t('主路立即断开 · 第二轮', 'Immediate disconnect · 2'), 1.546, '12.329'],
-  [t('已连接，TLS 无响应', 'Connected, no TLS response'), 17.265, '10.140'],
+  [t('立即断开 · 第一次', 'Immediate disconnect · 1'), 1.515, '12.469'],
+  [t('立即断开 · 第二次', 'Immediate disconnect · 2'), 1.546, '12.329'],
+  [t('连上后一直没回应', 'Connected but no reply'), 17.265, '10.140'],
 ])
 </script>
 <template>
@@ -174,7 +214,10 @@ const trials = computed(() => [
               >{{ current.action
               }}<svg class="ic" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
             ></a>
-            <a class="ask" :href="url('assistant') + '?stage=' + current.id"
+            <a v-if="index === 1" class="ask" :href="url('beginner-walkthrough') + '#access'"
+              >{{ t('自己跟着手册做', 'Follow the guide') }} →</a
+            >
+            <a v-else class="ask" :href="url('assistant') + '?stage=' + current.id"
               ><svg class="ic" viewBox="0 0 24 24">
                 <path
                   d="M10 3C9 10 8 11 1 12c7 1 8 3 9 10 1-7 3-9 10-10-7-1-9-2-10-9ZM19 1v6m-3-3h6"
@@ -191,116 +234,43 @@ const trials = computed(() => [
             →</a
           >
         </div>
-        <section
-          class="monitor"
-          :aria-label="t('模拟测线，与个人记录分开', 'Sample data, separate from your records')"
-        >
-          <div class="readhead">
-            <span class="sampletag"
-              ><svg class="ic" viewBox="0 0 24 24"><path d="M1 12h6L11 3l3 18 4-9h5" /></svg
-              >{{ t('模拟测线', 'Sample run') }}</span
-            >
-            <div class="toggle" role="group" :aria-label="t('样本次数', 'Sample size')">
-              <button
-                v-for="n in [1, 30]"
-                :key="n"
-                :disabled="!interactive"
-                @click="count = n"
-                :aria-pressed="n === count"
-              >
-                {{ n }}{{ t(' 次', n === 1 ? ' trial' : ' trials') }}
-              </button>
-            </div>
+        <nav class="field-shortcuts" :aria-label="t('常见问题', 'Common questions')">
+          <div class="field-heading">
+            <span>{{ t('从这里开始', 'Start here') }}</span
+            ><span aria-hidden="true">FIELD GUIDE &nbsp; / &nbsp; 0{{ index + 1 }}</span>
           </div>
-          <div class="numbers" aria-live="polite">
-            <div>
-              <strong>{{ hits[period] }}</strong
-              ><span> / {{ count }}</span> {{ t('次连接成功', 'connected') }}
-            </div>
-            <b :class="{ warning: failures }">{{
-              count === 1
-                ? t('样本少，先补测', 'Too few trials')
-                : failures
-                  ? t(failures + ' 次失败，建议复测', failures + ' failed. Retest.')
-                  : t('本轮全部连通', 'All connected')
-            }}</b>
-          </div>
-          <svg
-            viewBox="0 0 635 207"
-            role="img"
-            :aria-label="t('模拟延迟，叉号表示失败。', 'Sample latency. Crosses mean failures.')"
-          >
-            <defs>
-              <linearGradient id="bars" x1="0" y1="0" x2="0" y2="1">
-                <stop stop-color="#82efba" />
-                <stop offset="1" stop-color="#4db89b" stop-opacity=".22" />
-              </linearGradient>
-            </defs>
-            <g
-              v-for="n in [0, 100, 200, 300]"
-              :key="n"
-              :transform="'translate(0 ' + (182 - n * 0.53) + ')'"
+          <a v-for="([id, zh, eng, desc, sub], i) in current.links" :key="id" :href="url(id)">
+            <span class="field-num">0{{ i + 1 }}</span>
+            <span
+              ><strong>{{ t(zh, eng) }}</strong
+              ><small>{{ t(desc, sub) }}</small></span
             >
-              <path d="M3 0h538" stroke="#354541" :stroke-dasharray="n ? '4 5' : 'none'" />
-              <text x="632" y="5" fill="#a2b5b4" font-size="14" text-anchor="end">{{ n }} ms</text>
-            </g>
-            <g :key="index + '-' + period + '-' + count">
-              <g
-                v-for="(ms, i) in samples[period]"
-                :key="i"
-                :transform="'translate(' + (12 + i * 18) + ' 0)'"
-              >
-                <path v-if="i >= count" d="M0 177v5" stroke="#4a585d" stroke-width="8" />
-                <g v-else-if="ms === null" class="fault" stroke="#ff8d69" stroke-width="2.4">
-                  <path d="M-4 169l8 8m0-8-8 8" />
-                  <path opacity=".4" stroke-dasharray="2 6" d="M0 163V19" />
-                </g>
-                <g v-else class="reading" :style="{ '--delay': i * 11 + 'ms' }">
-                  <title>{{ ms }} ms</title>
-                  <rect
-                    x="-5.2"
-                    :y="182 - ms * 0.53"
-                    width="10.4"
-                    :height="ms * 0.53"
-                    rx="2.5"
-                    fill="url(#bars)"
-                  />
-                  <rect
-                    x="-5.2"
-                    :y="182 - ms * 0.53"
-                    width="10.4"
-                    height="3"
-                    rx="1.5"
-                    fill="#baffbf"
-                  />
-                </g>
-              </g>
-            </g>
-          </svg>
-          <div class="periods">
-            <button
-              v-for="(l, i) in current.units"
-              :disabled="!interactive"
-              :key="i"
-              :aria-pressed="period === i"
-              @click="period = i"
-            >
-              {{ l }}<span>{{ hits[i] }}/{{ count }}</span>
-            </button>
-          </div>
-          <div class="legend">
-            <span><i></i>{{ t('延迟', 'Latency') }}</span
-            ><span><b>×</b> {{ t('失败', 'Failure') }}</span>
+            <svg class="ic" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+    <section class="start-path">
+      <div class="wrap">
+        <div class="path-head">
+          <h2>{{ t('第一次搭 VPN，从哪开始？', 'Your first VPN, step by step') }}</h2>
+          <a :href="url('beginner-walkthrough')">{{ t('阅读完整教程', 'Full walkthrough') }} →</a>
+        </div>
+        <ol>
+          <li v-for="([id, name, enName, tip, enTip], i) in path" :key="id">
             <a
               :href="
-                url(index === 0 ? 'buy' : 'measure') +
-                (index === 1 ? '?scope=host' : '') +
-                '#import'
+                url(id) + (id === 'plan' ? '?stage=new' : id === 'measure' ? '?scope=host' : '')
               "
-              >{{ t('导入我的测量', 'Import my tests') }} →</a
+              ><b>{{ i + 1 }}</b
+              ><span
+                >{{ t(name, enName) }}<small>{{ t(tip, enTip) }}</small></span
+              ></a
             >
-          </div>
-        </section>
+          </li>
+        </ol>
       </div>
     </section>
     <section class="study">
@@ -308,20 +278,23 @@ const trials = computed(() => [
         <div class="caption">
           <div class="edition"><i></i>{{ t('实测手记', 'FIELD NOTES') }}<span>/</span>QQG</div>
           <h2>
-            {{ t('备用明明能连，', 'The backup works.') }}<br />{{ t('为什么还要等 ', 'Why wait ')
-            }}<em>{{ t('17 秒', '17 seconds') }}</em
-            >{{ t('？', '?') }}
+            {{ t('常用线路断了，', 'If the usual route fails,') }}<br />{{
+              t('多久能重新打开网页？', 'when will pages load again?')
+            }}
           </h2>
+          <p>
+            {{
+              t(
+                '我们在同一台服务器上试了三次。前两次，软件立即发现断线，约 1.5 秒后就能用备用线路打开网页。第三次看似连上了，却一直没回应。软件可能要等到超时才换线路，那次花了约 17 秒。',
+                'We ran three tests on one server. Twice, the app detected a disconnect immediately and a new page loaded via the backup in about 1.5 seconds. In the third test, the connection stayed open but stopped responding. The app may have waited for a timeout before switching. That test took about 17 seconds.',
+              )
+            }}
+          </p>
           <a :href="url('failover-test')">{{ t('查看测试方法', 'Read the method') }} →</a>
         </div>
         <div class="data">
           <h3>
-            {{
-              t(
-                '从主路故障到备用的首个新请求成功',
-                'Time to the first successful new request on backup',
-              )
-            }}
+            {{ t('切到备用线路，网页多久能打开？', 'Time until a new page loaded via the backup') }}
           </h3>
           <button
             v-for="([text, time], i) in trials"
@@ -337,10 +310,10 @@ const trials = computed(() => [
           <p aria-live="polite">
             {{
               t(
-                '同一台 VPS、同一 Wi-Fi。这轮主路恢复后，首次经主路成功用了 ' +
+                '选择上面任意一轮，查看恢复后的情况。这一轮，常用线路恢复后又过了 ' +
                   trials[run][2] +
-                  ' 秒。',
-                'Same VPS and Wi-Fi. The first new request on the restored primary took ' +
+                  ' 秒，新打开的网页才重新走常用线路。',
+                'Select a trial above. Returning to the usual route after recovery took ' +
                   trials[run][2] +
                   ' seconds.',
               )
@@ -359,6 +332,7 @@ const trials = computed(() => [
           ['report', '验收报告', 'Report'],
           ['diagnose', '故障排查', 'Troubleshooting'],
           ['faq', '常见问题', 'FAQ'],
+          ['glossary', 'VPS 小词典', 'VPS Glossary'],
           ['cases', '实测记录', 'Field notes'],
         ]"
         :key="id"

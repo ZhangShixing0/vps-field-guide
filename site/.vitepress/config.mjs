@@ -1,3 +1,4 @@
+import {addTermLinks} from '../term-markdown.mjs'
 process.env.VITE_WINDOWS_LOCAL=process.platform==='win32'?'1':'0'
 import {defineConfig} from 'vitepress'
 import {fileURLToPath} from 'node:url'
@@ -12,6 +13,7 @@ function locale(en){
  }}
 }
 export default defineConfig({
+ markdown:{config:addTermLinks},
  head:[['link',{rel:'icon',href:base+'icon.png'}]],title:'VPS Field Guide',base,srcDir:'pages',appearance:false,locales:{root:locale(false),en:locale(true)},
  vite:{publicDir:fileURLToPath(new URL('../public',import.meta.url))},
  sitemap:{hostname:origin+base},
