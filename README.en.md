@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **[English](README.en.md)**
 
-[![Build your first VPN. Open the online guide](docs/figures/cover.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/)
+[![Your first VPS. Set up a VPN. Confirm console access, pick a setup for your devices and check browsing and recovery.](docs/figures/first-steps.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
 **Choose your first VPS, set up a VPN with AI and troubleshoot timeouts one step at a time.**
 
@@ -30,12 +30,15 @@
 
 ## Just bought a VPS? Give your AI this prompt
 
-```text
-I just bought a VPS for my own VPN. Read AI-START-HERE.md at https://github.com/ZhangShixing0/vps-field-guide.
-Help me verify provider console access, then recommend one setup for my devices and network.
-Give one step at a time and wait for my observations. Never ask for passwords or private keys. Get permission before changes.
-Verify browsing, the exit address and recovery on my own devices. Mark anything we did not test.
-```
+> I just bought a VPS for my own VPN. Read AI-START-HERE.md at https://github.com/ZhangShixing0/vps-field-guide.
+>
+> Help me verify provider console access, then recommend one setup for my devices and network.
+>
+> Give one step at a time and wait for my observations. Never ask for passwords or private keys. Get permission before changes.
+>
+> Verify browsing, the exit address and recovery on my own devices. Mark anything we did not test.
+
+[Preview and copy a setup prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new)
 
 If your assistant cannot read GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt). You can also [get a prompt for shopping or troubleshooting](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html).
 

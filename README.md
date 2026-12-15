@@ -4,7 +4,7 @@
 
 **[简体中文](README.md)** · [English](README.en.md)
 
-[![从选购 VPS 到搭好 VPN。打开在线手册](docs/figures/cover.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/)
+[![刚买好 VPS，怎么搭 VPN？ 先确认能登录，再按自己的设备选择搭建方案，最后验证网页和断线恢复。](docs/figures/first-steps.svg)](https://zhangshixing0.github.io/vps-field-guide/)
 
 **第一次自建 VPN？跟着手册选 VPS、让 AI 带你搭建，遇到超时就按现象排查。**
 
@@ -30,12 +30,15 @@
 
 ## 刚买了 VPS，先把这段话发给 AI
 
-```text
-我刚买好 VPS，想搭自己的 VPN。请先读 https://github.com/ZhangShixing0/vps-field-guide 的 AI-START-HERE.md。
-先教我确认能从商家控制台登录，再按我的设备和网络推荐一种方案。
-一次只教一步，告诉我应该看到什么，等我反馈。不要索取密码或私钥，改动前先征得同意。
-搭好后带我用自己的设备打开网页、核对出口、验证断线恢复。没测过的项目请标明。
-```
+> 我刚买好 VPS，想搭自己的 VPN。请先读 https://github.com/ZhangShixing0/vps-field-guide 的 AI-START-HERE.md。
+>
+> 先教我确认能从商家控制台登录，再按我的设备和网络推荐一种方案。
+>
+> 一次只教一步，告诉我应该看到什么，等我反馈。不要索取密码或私钥，改动前先征得同意。
+>
+> 搭好后带我用自己的设备打开网页、核对出口、验证断线恢复。没测过的项目请标明。
+
+[预览并复制新机指令](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new)
 
 如果 AI 打不开仓库，可以附上[手册文本](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)。还在选购或已经遇到故障，可以[换一份指令](https://zhangshixing0.github.io/vps-field-guide/assistant.html)。
 

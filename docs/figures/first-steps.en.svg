@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="1200" height="444" viewBox="0 0 1200 444">
+  <title id="title">Your first VPS. Set up a VPN.</title>
+  <desc id="desc">Confirm console access, pick a setup for your devices and check browsing and recovery.</desc>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#345047"/></pattern>
+  </defs>
+  <rect width="1200" height="444" rx="20" fill="#101917"/>
+  <rect x="594" y="10" width="596" height="424" rx="16" fill="url(#grid)"/>
+  <g font-family="Arial,'Microsoft YaHei','PingFang SC',sans-serif">
+    <g fill="none" stroke="#bdfe88" stroke-width="6" stroke-linejoin="round">
+      <path d="M65 54h48v35H65z M74 64l9 8-9 8m15-1h14"/>
+    </g>
+    <text x="133" y="82" fill="#bdfe88" font-weight="700" font-size="28" letter-spacing="2">VPS FIELD GUIDE</text>
+    <text x="58" y="211" fill="#f2f8f4" font-size="71" font-weight="800" letter-spacing="-2">Your first VPS.</text>
+    <text x="58" y="311" fill="#bdfe88" font-size="71" font-weight="800" letter-spacing="-2">Set up a VPN.</text>
+    <text x="65" y="388" font-size="30" fill="#c2d9ce">From first login to recovery</text>
+    <rect x="646" y="42" width="497" height="360" rx="24" fill="#182822" stroke="#456455" stroke-width="2"/>
+    <path d="M731 108V336" stroke="#61916d" stroke-width="3" fill="none"/>
+    <g transform="translate(731 112)">
+      <circle r="34" fill="#bdfe88" stroke="#93c98c" stroke-width="2"/>
+      <text x="0" y="11" text-anchor="middle" font-size="31" font-weight="700" fill="#101917">01</text>
+      <text x="65" y="14" font-size="42" font-weight="700" fill="#f2f8f4">Check access</text>
+    </g>
+    <g transform="translate(731 222)">
+      <circle r="34" fill="#20392e" stroke="#93c98c" stroke-width="2"/>
+      <text x="0" y="11" text-anchor="middle" font-size="31" font-weight="700" fill="#c5f5ac">02</text>
+      <text x="65" y="14" font-size="42" font-weight="700" fill="#f2f8f4">Pick a setup</text>
+    </g>
+    <g transform="translate(731 332)">
+      <circle r="34" fill="#20392e" stroke="#93c98c" stroke-width="2"/>
+      <text x="0" y="11" text-anchor="middle" font-size="31" font-weight="700" fill="#c5f5ac">03</text>
+      <text x="65" y="14" font-size="42" font-weight="700" fill="#f2f8f4">Test recovery</text>
+    </g>
+  </g>
+</svg>
