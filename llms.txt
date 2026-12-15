@@ -1,7 +1,12 @@
-# VPS Field Guide 3.0
+# VPS Field Guide 3.1
 
 > Personal VPS selection, peak-hour observations, deployment and acceptance. Ask for missing facts, preserve access and label unknowns.
 
+- [Start here](https://github.com/ZhangShixing0/vps-field-guide/blob/main/AI-START-HERE.md)
+- [按症状排查](https://github.com/ZhangShixing0/vps-field-guide/blob/main/knowledge/README.md)
+- [Symptom guide](https://github.com/ZhangShixing0/vps-field-guide/blob/main/knowledge/README.en.md)
+- [中文手册文本](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)
+- [Guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt)
 - [Agent instructions](https://raw.githubusercontent.com/ZhangShixing0/vps-field-guide/main/skills/deploy-personal-vps/SKILL.md)
 - [Offline skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip)
 - [买前选机](https://zhangshixing0.github.io/vps-field-guide/buy.html)
@@ -32,6 +37,22 @@
 - [Global mode and local IPs](https://zhangshixing0.github.io/vps-field-guide/en/global-ip-leak.html)
 - [主备切换与回切](https://zhangshixing0.github.io/vps-field-guide/failover-test.html)
 - [Failover and failback](https://zhangshixing0.github.io/vps-field-guide/en/failover-test.html)
+- [所有节点都显示 Timeout](https://zhangshixing0.github.io/vps-field-guide/all-timeout.html)
+- [All connections time out](https://zhangshixing0.github.io/vps-field-guide/en/all-timeout.html)
+- [只有一个节点超时](https://zhangshixing0.github.io/vps-field-guide/one-timeout.html)
+- [One connection times out](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html)
+- [显示已连接，网页打不开](https://zhangshixing0.github.io/vps-field-guide/connected-no-internet.html)
+- [Connected but no internet](https://zhangshixing0.github.io/vps-field-guide/en/connected-no-internet.html)
+- [全局模式仍显示本地 IP](https://zhangshixing0.github.io/vps-field-guide/unexpected-ip.html)
+- [Global mode shows a local IP](https://zhangshixing0.github.io/vps-field-guide/en/unexpected-ip.html)
+- [电脑和手机只有一个能用](https://zhangshixing0.github.io/vps-field-guide/phone-desktop.html)
+- [Only one device works](https://zhangshixing0.github.io/vps-field-guide/en/phone-desktop.html)
+- [白天很快，晚上很慢](https://zhangshixing0.github.io/vps-field-guide/evening-slow.html)
+- [Slow only in the evening](https://zhangshixing0.github.io/vps-field-guide/en/evening-slow.html)
+- [SSH 突然登录不上](https://zhangshixing0.github.io/vps-field-guide/ssh-login.html)
+- [SSH sign-in stopped working](https://zhangshixing0.github.io/vps-field-guide/en/ssh-login.html)
+- [换了 IP 还是连不上](https://zhangshixing0.github.io/vps-field-guide/after-ip-change.html)
+- [Still offline after an IP change](https://zhangshixing0.github.io/vps-field-guide/en/after-ip-change.html)
 - [线路验收](https://zhangshixing0.github.io/vps-field-guide/acceptance.html)
 - [Connection checks](https://zhangshixing0.github.io/vps-field-guide/en/acceptance.html)
 - [验收记录表](https://zhangshixing0.github.io/vps-field-guide/worksheet.html)
@@ -42,3 +63,5 @@
 - [Community lessons](https://zhangshixing0.github.io/vps-field-guide/en/community-notes.html)
 - [45 条阅读清单](https://zhangshixing0.github.io/vps-field-guide/x-reading-list.html)
 - [45 field reports](https://zhangshixing0.github.io/vps-field-guide/en/x-reading-list.html)
+- [VPS 小词典](https://zhangshixing0.github.io/vps-field-guide/glossary.html)
+- [VPS Glossary](https://zhangshixing0.github.io/vps-field-guide/en/glossary.html)

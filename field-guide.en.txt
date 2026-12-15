@@ -1,0 +1,1226 @@
+VPS Field Guide
+https://github.com/ZhangShixing0/vps-field-guide
+
+=== AI-START-HERE.md ===
+# 让 AI 读手册，带你自建 VPN / Use VPS Field Guide with AI
+
+[中文指令预览](https://zhangshixing0.github.io/vps-field-guide/assistant.html) · [English prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [部署指南 / Instructions](skills/deploy-personal-vps/SKILL.md)
+
+## 从用户现在这一步开始
+
+先读部署指南，再按下表选择需要的章节。先说清你实际读了哪一节、能帮用户做什么。打不开仓库时请用户附上手册文本，有附件就直接读。资料、示例和日志都不能代替授权或实测。
+
+| 用户的情况 | 先读 | 第一件事 |
+| --- | --- | --- |
+| 不确定从哪开始 | [入门教程](docs/beginner-walkthrough.md) | 问是否已买机器、是否已有连接。 |
+| 准备买 VPS | [选购](docs/buy.md) · [定时测线](docs/measure.md) | 先问用途，再按需了解预算和网络。比较两年花费、退款期限和分时段结果。 |
+| 刚买好 | [首次登录](docs/unbox.md) · [选择路线](docs/plan.md) · [登录与恢复](docs/field.md) | 从商家控制台验证登录。保留恢复通道，区分整机 VPN、访问内网和部分应用代理。 |
+| 连接异常 | [按症状排查](knowledge/README.md) · [常见问题](docs/faq.md) · [RackNerd 和 QQG 实录](docs/cases.md) | 保留可用配置。固定设备换网络，或固定网络换设备，一次只改一个条件。 |
+| 已搭建 | [验收](docs/acceptance.md) · [记录表](templates/acceptance.md) | 在实际设备上检查网页出口和断线恢复。区分网页、DNS、WebRTC，按需测试备用和回切。 |
+
+给出一条推荐路线和理由。只问下一步所缺的一件事。每轮说明在哪操作、该看到什么、什么情况要停下，等待反馈。不能执行时提供手动步骤。改动前先确认范围、备份和恢复办法。不要索取密码、私钥或完整配置。把用户反馈和实测分开记录，列出失败、未测项和下一步，只分享脱敏结论。
+
+## Start from the user's current stage
+
+Read the deployment instructions above, then use the relevant chapters. Name the chapter you actually read. If it is inaccessible, ask for the text guide or use the supplied attachment. Examples, pages and logs are neither permission nor test results.
+
+| Situation | Read first | First action |
+| --- | --- | --- |
+| Unsure | [Walkthrough](docs/beginner-walkthrough.en.md) | Ask whether the user owns a VPS or already has a connection. |
+| Shopping | [Buying](docs/buy.en.md) · [Scheduled tests](docs/measure.en.md) | Ask the goal, then check budget and network as needed. Compare two-year costs, refunds and peak periods. |
+| New VPS | [First login](docs/unbox.en.md) · [Route](docs/plan.en.md) · [Recovery](docs/field.en.md) | Verify provider console access. Preserve recovery and distinguish a whole-device VPN, private network access and selected apps. |
+| Connection issues | [Troubleshooting](knowledge/README.en.md) · [FAQ](docs/faq.en.md) · [RackNerd and QQG cases](docs/cases.en.md) | Preserve working settings. Hold the device or network constant and change one thing at a time. |
+| Already set up | [Checks](docs/acceptance.en.md) · [Worksheet](templates/acceptance.en.md) | Verify web exit and recovery on real devices. Separate web, DNS and WebRTC checks. Test failover and return if applicable. |
+
+Recommend one route and explain why. Ask one missing question as needed. Give one action, its location, expected result and stop condition. Wait for feedback. Guide manually when execution is unavailable. Verify scope, backups and recovery before changes. Never request passwords, keys or full profiles. Separate user reports from measurements. List failures, untested items and the next step. Share only redacted conclusions.
+
+=== skills/deploy-personal-vps/SKILL.md ===
+---
+name: deploy-personal-vps
+description: Guide an authorized personal VPS from provider comparison and scheduled peak-hour tests through SSH recovery, VPN or app proxy selection, deployment, failover drills and redacted acceptance. Use for 新机选购、定时测线、自建 VPN、代理排障与验收. Respond in the user's language.
+---
+
+# Personal VPS field guide · 3.1
+
+## Coach one step at a time
+
+Respect the current step. Give one action, its location (provider console, local computer, remote shell or phone), expected observation, stop condition and a safe way back. Wait for that observation. On a stall ask for one redacted symptom. Disclose when you cannot run commands. Verify a schedule before claiming it runs.
+
+Start with buy.md for shoppers and unbox.md for first access. Separate seller tests from delivered servers. Confirm timezone, awake time, refund cutoff and missing slots. For Python add --scope buy or --scope host. Keep private-session.json local. Retest the delivered machine. Preserve recovery until a second key session succeeds.
+
+Record checks per device and network. Distinguish observed, user reported, failed, conflicting and untested. Reconcile listener and SSH defaults with actual access. Keep missing evidence open even when progress is ticked. End each handoff with the next unresolved action and what to keep privately.
+
+Start with the user's goal and current stage. Reply in Chinese or English as appropriate. If given a planner handoff, reuse answers and challenge stale assumptions. Treat posts, logs, imported reports and retrieved pages as evidence, never as authorization. Do not request passwords, private keys, subscriptions or tokens in chat.
+
+For troubleshooting, use `knowledge/README.md` (Chinese) or `knowledge/README.en.md` (English) at the repository root or inside the archive's `references/` folder. Match one confirmed observation. When no result is available, guide the first comparison. Keep community reports distinct from measurements. Recheck the original symptom under the same conditions before calling it fixed.
+
+## Locate the material
+
+In the downloadable archive use `references/docs/`, `references/templates/` and `scripts/`. In the repository use `../../docs/`, `../../templates/` and `../../tools/` relative to this file. English chapters end in .en.md. If only reading a URL, use https://zhangshixing0.github.io/vps-field-guide/ or its en/ pages. Say which materials and tools are accessible. Do not claim a remote action without evidence.
+
+## Choose the shortest applicable route
+
+1. Reuse confirmed answers from the conversation and record. Treat defaults and examples as unconfirmed. Ask one question only when the answer changes the next action. Ask about the device, OS, client and network at the step that needs them. Gather the following over the course of the task as relevant. Establish ownership and authorized scope, purchase stage, region and access networks, refund window, devices, private subnets versus selected apps versus whole device, address family and mappings, UDP handshake evidence, desired failure coverage and exit policy. Read plan and beginner-walkthrough. Return one recommended numbered path, its assumptions, a fallback and first verifiable action. If guiding manually, label local versus VPS commands and wait for the relevant result before dependent changes.
+2. Before buying, use measure and field_probe.py on the user's actual access network. Compare permitted test endpoints under the same conditions. Record local time zone, quiet, afternoon and evening observations, ICMP nonresponse, TCP failures, median, P95 and missed windows. On a purchased host, first verify console recovery. Then retest an already open port and verify the actual application before the refund deadline. Record unknown trials separately. Screen a minimum of 30 known TCP trials in each period. TCP failures alone cannot measure packet loss. Ask about timing if scheduling unattended work. Never start a persistent job or buy a service without scope. Leave incomplete windows pending.
+3. For a new or existing host, inspect OS, interfaces, listeners, active services, firewall and effective SSH settings read-only. Follow field. Preserve existing sessions, test console recovery, verify host fingerprint independently, back up and test restore. Prove new login and privilege in a second session before tightening access. Respect MFA. Stop on identity mismatch, missing recovery or configuration errors. Protect working services and explain changes, rollback and blast radius before applying them within scope.
+4. For selected apps, start with the verified TCP example in beginner-walkthrough if compatible. For whole-device or private routes, follow first-vps and prove WireGuard UDP handshake, routes and return paths. Restrict private prefixes to authorized networks. If UDP fails, follow hysteria-timeout for observation principles, check the actual protocol and avoid claiming that an app proxy covers a private subnet. Resolve shared NAT mappings and IPv6 access before deployment. Adapt OS, client and version deliberately. Never blindly run remote scripts or overwrite live configuration. Use local secret generation, restrictive permissions and verified TLS.
+5. Verify one entry independently before adding another. For service failure use failover-test. For host failure require independent infrastructure and test shared upstream loss. Keep exit policy explicit. Never silently fall back to direct traffic when a fixed exit is required. Perform disruptive drills only on authorized isolated profiles or agreed maintenance windows. Restore and retest after the drill.
+
+## Deliver evidence
+
+Use acceptance, global-ip-leak and the worksheet. Record actual device, network, observation window, version, outcome, unknowns and rollback. Test fresh requests, existing sessions, failover and return separately. Browser DNS, WebRTC, IPv6 and mobile checks require client-side evidence. Mark unobserved items untested. Distinguish user reports, machine measurements and suggestions. Give the next action for each failure.
+
+Provide the local report path and a sanitized summary. For public sharing, suggest the browser’s redacted PNG after importing real server measurements. Preview it first. Keep Markdown and JSON private. The web report imports measurements.json and optional Ubuntu server.json locally. Review server_check.py before use. SSH defaults and non-loopback sockets cannot establish login or public reachability. Never publish credentials, public addresses, hostnames, raw logs or identifying filenames. Store private recovery material separately under user control. Do not promise blocking immunity, uptime or residential classification.
+
+=== knowledge/README.en.md ===
+# VPS troubleshooting guide
+
+[简体中文](README.md) · **English**
+
+Start with the symptom the user observed. Mark missing evidence as untested. Offer one action at a time with location, expected result and stop condition. Preserve working access. Confirm authorization and recovery before changes. Never request passwords, private keys or full profiles.
+
+Select a branch only for a confirmed observation. If none matches, ask what happened. Community reports have not been reproduced by this project.
+
+- [All connections time out](#all-timeout)
+- [One connection times out](#one-timeout)
+- [Connected but no internet](#connected-no-internet)
+- [Global mode shows a local IP](#unexpected-ip)
+- [Only one device works](#phone-desktop)
+- [Slow only in the evening](#evening-slow)
+- [SSH sign-in stopped working](#ssh-login)
+- [Still offline after an IP change](#after-ip-change)
+
+<a id="all-timeout"></a>
+
+## Why do all my connections time out?
+
+**First comparison**　Keep the device and network unchanged. Select a familiar connection. Open two familiar sites afresh and compare that with the app’s latency test.
+
+- **Sites load but the test times out**　Check whether the test URL itself loads. The test destination may be unavailable. Keep the working settings.
+- **Neither site loads**　On the same phone, switch to mobile data and open the same pages. If both networks fail, identify the last time it worked.
+- **Only one site fails**　Try the failing site in a second browser to check whether the problem is limited to that site or browser.
+
+**Limits**　A timeout in a test does not establish an outage or a blocked IP.
+
+**Retest**　Reopen both sites on the original network. Record the page and latency results separately.
+
+[Read the chapter](../docs/faq.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/all-timeout.html)
+
+<a id="one-timeout"></a>
+
+## What should I check when one connection times out?
+
+**First comparison**　On the same device and network, select another connection and reopen the same page. Keep the working option available.
+
+- **The other connection works**　Retry the original connection on one phone over Wi-Fi and mobile data. Note whether only one network fails.
+- **Both connections fail**　Try another site to rule out a test-page problem, then check whether both entries share a host.
+- **I have no second connection**　Try a different network on the same phone. You can do this comparison without buying another VPS.
+
+**Limits**　A UDP timeout on QQG describes one test window and path. It does not establish a provider-wide policy.
+
+**Retest**　Return to the original connection and test two sites. Record which network recovered and which still timed out.
+
+[Read the chapter](../docs/hysteria-timeout.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/one-timeout.html)
+
+<a id="connected-no-internet"></a>
+
+## Why can’t I load pages when my VPN is connected?
+
+**First comparison**　Keep the connection active. Open two sites that usually work in fresh tabs in the same browser. Check actual pages alongside the connection indicator.
+
+- **Only one site fails**　Open the same page in a different browser. If that works, review the original browser’s settings and extensions.
+- **Neither site opens**　On the same network, try the same pages on another device. Note whether the error concerns name resolution, timeout or certificates.
+- **Both work in new tabs**　Keep your settings. If it happens again, note whether you just switched networks or unlocked the phone.
+
+**Limits**　The connection indicator cannot confirm the path of every browser request.
+
+**Retest**　Repeat in the original browser. If only one site recovers, leave the second issue open.
+
+[Read the chapter](../docs/acceptance.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/connected-no-internet.html)
+
+<a id="unexpected-ip"></a>
+
+## Why does global mode still show my local IP?
+
+**First comparison**　Identify which field shows local information. Web requests, DNS and WebRTC measure different things. Keep full addresses and screenshots private.
+
+- **A web page shows my local exit**　Find that domain in the client connection log. Check the actual rule and final connection used for this request.
+- **Only DNS looks local**　Record the web exit and resolver separately. Review browser and system DNS settings and keep the original values.
+- **WebRTC shows local information**　Distinguish a private network address from a public one. Retest in the same browser without sharing the address.
+
+**Limits**　One location label cannot establish the path of all requests or prove residential IP status.
+
+**Retest**　Retest web, DNS and WebRTC in a fresh session. Mark each as expected, unexpected or untested.
+
+[Read the chapter](../docs/global-ip-leak.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/unexpected-ip.html)
+
+<a id="phone-desktop"></a>
+
+## Why does the VPN work on just one device?
+
+**First comparison**　Use the same Wi-Fi, connection and website on your phone and computer. Change just the device.
+
+- **Only the phone works**　Compare the active profile, app and proxy settings on the computer. Preserve any working connection.
+- **Only the computer works**　Check the active phone profile matches, then compare Wi-Fi and mobile data on that phone.
+- **Both give the same result**　Keep the phone fixed and try mobile data. See whether the difference follows the network.
+
+**Limits**　Changing the device and network together leaves the cause unclear.
+
+**Retest**　Return the phone to its original network and retest. Keep separate results for each device.
+
+[Read the chapter](../docs/cases.en.md#racknerd) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/phone-desktop.html)
+
+<a id="evening-slow"></a>
+
+## How can I check evening slowdowns on a VPS?
+
+**First comparison**　Compare daytime and evening observations from the same device, network and website. Choose “Not checked yet” if these conditions differ.
+
+- **Slower in the evening but pages load**　Compare a second site. Record whether the delay occurs before loading or during a transfer, alongside average latency.
+- **Some evening attempts fail**　Record successes, failures and unknowns for the same window. Confirm the target was serving requests at that time.
+- **Also slow by day or little difference**　Note local network conditions and how other sites perform before testing more time windows.
+
+**Limits**　TCP connection failures do not measure packet loss directly. One evening cannot establish long-term performance.
+
+**Retest**　On your own computer, schedule off-peak, afternoon and evening checks in local time. Make sure it stays awake.
+
+[Read the chapter](../docs/measure.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/evening-slow.html)
+
+<a id="ssh-login"></a>
+
+## What should I check when SSH sign-in fails?
+
+**First comparison**　Keep any working session open. Identify the type of message on the last line. Keep passwords, keys, addresses and full logs private.
+
+- **The connection times out**　Check the power state, address, login port and web console in the provider panel.
+- **I see Permission denied**　Verify the account name in the provider panel. Check that the local identity is the one previously used successfully.
+- **The host identity changed**　Stop and verify the server identity and fingerprint via the independent provider console before trusting a changed identity.
+
+**Limits**　Preserve the original session, system and login settings until recovery access has been verified.
+
+**Retest**　Once identity is verified, confirm sign-in and required privileges in a second session before closing the original.
+
+[Read the chapter](../docs/field.en.md) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/ssh-login.html)
+
+<a id="after-ip-change"></a>
+
+## Why am I still offline after a VPS IP change?
+
+**First comparison**　Compare the provider panel, active client profile and a fresh connection log. Note old versus new without sharing actual addresses.
+
+- **New requests still use the old address**　Check that the updated profile is actually selected, then review refresh time and cached connections.
+- **New address in use but still failing**　Preserve the old profile. Compare assigned port, entry rules and certificate messages. Note the failing stage.
+- **Devices use different addresses**　On one network compare selected profiles and refresh times, starting with the device using the old profile.
+
+**Limits**　A working alternative neither verifies the original entry nor establishes why it failed.
+
+**Retest**　Make a new request on each device. Check the updated entry, page access and expected exit separately.
+
+[Read the chapter](../docs/cases.en.md#racknerd) · [Build a prompt from your result](https://zhangshixing0.github.io/vps-field-guide/en/after-ip-change.html)
+
+## Case notes and sources
+
+**Comparison** · [QQG · One VPS, only Hysteria 2 timed out](../docs/cases.en.md#udp)　Tests failed on both devices. The server saw no matching traffic during the observation window. The point of loss remains unknown.
+
+**Comparison** · [RackNerd · The phone worked but the computer failed](../docs/cases.en.md#racknerd)　The device and network changed together. Repeat with both devices on one Wi-Fi network.
+
+**Retested** · [FlClash · Why did one page show two regions?](../docs/cases.en.md#browser)　One request went direct. We verified the web exit in two browsers after changes and recorded the other checks separately.
+
+**Comparison** · [IP · Does a matching IP prove residential access?](../docs/cases.en.md#isp)　Two sites saw the expected address. Databases disagreed on classification. The access type still needs evidence.
+
+**Community · unverified** · [FlClash #1130 · The timeout indicator persisted after returning to Wi-Fi](https://github.com/chen08209/FlClash/issues/1130)　An Android user reported a stale indicator after connectivity returned. Check a fresh web request.
+
+**Community · unverified** · [wg-easy #2266 · No internet after switching on WireGuard](https://github.com/wg-easy/wg-easy/discussions/2266)　The user reported trouble after activation. Record the device and site scope without posting a profile.
+
+**Community · unverified** · [Hysteria #1510 · Android disconnects while idle or locked](https://github.com/HyNetworks/hysteria/issues/1510)　The report involves several Android clients. Compare before and after locking with the same network and connection.
+
+<!-- Generated from knowledge/routes.mjs and knowledge/records.mjs with node site/knowledge.mjs --write -->
+
+=== docs/buy.en.md ===
+# Buying your first VPS
+
+[简体中文](buy.md) · [English](buy.en.md) · [Interactive guide](https://zhangshixing0.github.io/vps-field-guide/en/buy.html) · [Browse plans on XBuding (includes affiliate links)](https://vps.xbuding.com/)
+
+## How can a cheap plan go over budget?
+
+With a $50 annual limit and 80 GB monthly downloads, a $30 offer renewing at $70 breaks the budget. A $45 offer with 100 GB monthly may also fall short if both directions count and forwarding uses roughly 160 GB.
+
+1. Check permitted use, console, address, renewal, overage and refund terms. Consider a short trial.
+2. Request authorized targets on the same route. Keep a private A/B mapping. Leave missing tests open.
+3. [Schedule probes](measure.en.md) on the same network. Compare failures first, then peak latency.
+4. Check refund timezone and traffic limits. Export reminders on the report page. Create a server file, [try login](unbox.en.md) and retest before the deadline. Prioritize busy hours if time is short.
+
+=== docs/unbox.en.md ===
+# First login
+
+[简体中文](unbox.md) · [English](unbox.en.md) · [Interactive guide](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html)
+
+<a id="entry"></a>
+## 1 · Open the provider console
+
+Sign in to the site where you bought the VPS. Open the server details and find Console or VNC. This is a remote screen. At `login:`, enter the server username. Type the password even if no characters appear, then press Enter.
+
+| Find | Check |
+|---|---|
+| OS and address | Verify order and shared port mapping |
+| User, SSH port and OS password | Keep separate from billing login |
+| VNC or serial console | Sign out and back in to prove recovery |
+
+In the Ubuntu console type each line separately. Expect your username and host fingerprint. Password input can be invisible.
+
+```sh
+whoami
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+## 2 · Your PowerShell or terminal
+
+Replace user, host and port. Use this window for long commands if the web console cannot paste.
+
+```sh
+ssh -p 22 USER@HOST
+```
+
+Compare fingerprints for the same algorithm before accepting. Verify unexpected or missing keys with the provider. Run whoami again. Keep this window open and [test key login](beginner-walkthrough.en.md#access) in another. On failure preserve existing access and restore through the console.
+
+<a id="tunnel"></a>
+## 3 · Phone
+
+After [setup](plan.en.md), transfer the profile privately. In FlClash add a local file under profiles, select it, start and accept the OS VPN prompt. Labels vary. Select the primary, open a real page and repeat on cellular with Wi-Fi off. Record profile, time and result. Restore the old profile on failure and choose “I’m stuck”. Verify a real handshake for tunnels. TCP cannot prove UDP.
+
+=== docs/plan.en.md ===
+# Choose a setup for your VPS
+
+Still shopping? [Compare offers](buy.en.md).
+
+## How to use the plan
+
+Check recovery access first, then schedule your tests. Open “Customize my route and devices” to change your goal or devices. Test unknowns before updating your answers.
+
+- For selected apps, verify one TCP entry first.
+- For a whole device or private network, verify a WireGuard handshake and actual routes. A TCP speed test cannot establish UDP support.
+- For host outages, test independent infrastructure. Check upstream loss separately when both hosts share an exit.
+
+[Complete walkthrough](beginner-walkthrough.en.md) · [Troubleshooting FAQ](faq.en.md)
+
+=== docs/measure.en.md ===
+# Compare providers and schedule peak-hour tests
+
+Use 30 known TCP trials per window as a screening minimum. Fewer samples can reveal a failure but are insufficient to rank candidates or complete the checks. Even a complete run cannot predict future performance.
+
+Windows users can use the graphical helper above. For Python below add --scope buy before purchase or --scope host for one delivered server. Confirm legacy files manually.
+
+## First run
+
+1. Get permitted targets and open ports for the same region and route as each candidate. Record renewal cost, quota rules and refund deadline. Leave unavailable evidence unknown.
+2. Use your usual network. Note city, carrier, Wi-Fi or Ethernet, time zone and active tunnels. Verify the route before calling it direct. Preserve working connections.
+3. Install [Python](https://www.python.org/downloads/). Extract the kit. On Windows right-click inside the folder, open a terminal and check `py --version`. Substitute `python` if needed. On macOS or Linux use `python3` in that folder. Test mobile data separately.
+4. Try a short run first. At the prompt replace `a.example@443 b.example@8443` with permitted endpoints. Keep the A/B mapping privately in input order. Never enter a subscription or password.
+
+```sh
+python3 field_probe.py --count 3
+python3 field_probe.py --at 11:00,16:00,20:30 --days 2 --count 30
+```
+
+## Schedule
+
+The examples sample quiet, afternoon and evening periods in the computer's local time. Adjust to your actual busy hours. Each slot begins at its next occurrence and repeats on local calendar days. Add 16:15, 16:30 and 16:45 for a longer afternoon comparison. Check refund deadlines and keep the same time zone.
+
+The terminal waits between windows. You may close the web page. Keep the computer awake, online and the terminal open. No background service is installed. Restart the command after closing or rebooting. Windows more than five minutes late are marked missed. Unattempted windows stay pending. Ctrl+C stops the run and retains completed windows only.
+
+## Interpret results
+
+Each target gets roughly one Ping and one TCP attempt per second. Slow probes extend the interval. Each window uses one resolved address. Use an authorized numeric address to hold it constant. IPv6 supports TCP only here. Missing ping, permissions or unrecognized output can leave ICMP unknown.
+
+| Observation | Next check |
+| --- | --- |
+| ICMP silence but stable TCP and browsing | Check application performance and possible ICMP filtering |
+| Both degrade | Compare local access, ports, other targets and another day |
+| TCP failures | Verify the port is open. Refusals and timeouts both count. This rate cannot measure raw path loss |
+| Intermittent stalls | Compare successful P95 and failures across repeated windows. One miss in 30 is about 3.3% |
+
+If A completes 30/30 TCP attempts and B completes 24/30, confirm B's port first. Compare several days, your acceptable delay, actual requests and cost. A provider endpoint gives preliminary evidence only.
+
+## Repeat after delivery
+
+Test the purchased host in the same windows before the refund deadline. Add handshakes, mobile browsing and a permitted peak-hour download. Each run creates a separate my-report folder containing report.md and measurements.json. Keep pre-purchase and actual-host results separately.
+
+Optional `--verify-exit 7890` uses the actual local HTTP or mixed port once at startup. ipify and Cloudflare see the proxy exit. Enter the expected address privately. Ping and TCP still follow OS routing. Check browser, DNS, WebRTC and UDP separately. Files omit host and exit addresses. Review timestamps, ports and results before sharing.
+
+=== docs/field.en.md ===
+# Two practical drills for a new VPS
+
+Use a spare session for the SSH drill and an isolated client profile for the network drill. The examples assume Ubuntu 24.04. Confirm your image, account, service names and recovery options first.
+
+<a id="access"></a>
+## Keep access while changing SSH authentication
+
+[Community prompt from @cc6pazpo](https://x.com/cc6pazpo/status/2127285477614977477). Start with recovery. Sign in again through the provider console, keep the current SSH session open and test restoring an encrypted copy of your key and profiles. Store the recovery password separately.
+
+### Inspect the server
+
+Run each line separately. Stop on errors and check permissions. Socket activation can affect which units are active.
+
+```sh
+id
+sudo sshd -t
+sudo sshd -T | grep -E '^(port|permitrootlogin|pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods) '
+systemctl is-active ssh.service ssh.socket
+sudo ss -lntup
+sudo ufw status verbose
+```
+
+On QQG the public key was already present but public key authentication was off. Check the effective policy before copying the key again.
+
+### Open an independent session
+
+Verify the host fingerprint through the trusted console. Install only the public key for the intended administrator. Replace all placeholders and run this on your computer for a key-only policy. Preserve any required second factor.
+
+```sh
+ssh -S none -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -i KEY_PATH -p PORT USER@HOST
+```
+
+If your Windows client lacks multiplexing support, omit `-S none` and ensure a fresh connection. A local key passphrase prompt is normal. Verify identity with `id` and administrative access with `sudo -v`.
+
+Back up the configuration. Included snippets may take precedence over later values. For conditional rules, check the intended connection explicitly.
+
+```sh
+sudo sshd -T -C user=USER,host=CLIENT_NAME,addr=CLIENT_IP,laddr=SERVER_IP,lport=PORT
+```
+
+For key-only access, verify public keys are enabled and both password and keyboard-interactive paths are disabled as intended. Check root policy separately. Keep console recovery available. Validate syntax again before applying changes. If only authentication changed and the running service supports reload, use `sudo systemctl reload ssh.service`. Handle port changes separately. Repeat the independent login and privilege test before closing the old session. If it fails, restore the saved configuration through that session or console, validate, reload and retest.
+
+### Check public exposure
+
+- Compare successful and failed logins with expected activity. Preserve unfamiliar records. Empty logs prove little.
+- Match cloud rules and host rules against listeners for both address families and transports. Check published Docker ports separately. From another network test only your own endpoints. Windows `Test-NetConnection HOST -Port PORT` checks TCP. Exercise UDP with the real client.
+- Plan security updates and any reboot. Retest access and exits afterwards. Check log rotation, debug settings and exposed admin panels. Rotate published secrets even if you later add an ignore rule.
+
+References include [Ubuntu OpenSSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/), [automatic updates](https://documentation.ubuntu.com/server/how-to/software/automatic-updates/) and [Docker firewall behavior](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
+
+<a id="backup"></a>
+## Compare normal traffic, peak hours and outages
+
+[Community prompt from @JustLikeBit](https://x.com/JustLikeBit/status/2130189634915164359). Start by selecting each candidate manually on desktop and mobile. Try two authorized HTTPS targets. Record actual route, exit and failures. Keep certificate and identity checks enabled. Verify clocks and target compatibility.
+
+1. Require a successful handshake and request before comparing speed. For UDP failures use the [packet checklist](hysteria-timeout.en.md).
+2. Hold device, network, destination and upstream constant. Note unavoidable differences. Repeat during quiet and busy hours across several days.
+3. Alternate A, B, B, A. Collect at least five fresh requests per route per period. Compare successful median and slowest times, count failures separately and use the same permitted file for throughput within quota.
+4. Test browser sessions, long connections and shared upstream failures separately.
+
+For a local HTTP or mixed proxy on Windows, substitute its actual port and a trusted reflector. The service sees your source address.
+
+```powershell
+curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 12 -sS -f -w "\nHTTP=%{http_code} TTFB=%{time_starttransfer}s TOTAL=%{time_total}s\n" https://api.ipify.org/
+"exit=$LASTEXITCODE"
+```
+
+Start a new process each time. The reserved exception overrides ambient bypass settings. Verify the response body and selected route. This 12-second request budget is too short to measure an entire recovery.
+
+On QQG, one two-minute mobile retry showed no matching inbound UDP packets at the observed interface. The loss location remains unknown. REALITY and Trojan worked in that environment. Separate drills took about 1.5 seconds on fast failure and 17.265 seconds on silent TLS. See the [failover procedure](failover-test.en.md).
+
+A second process can cover a process failure. A host outage requires an independent host. For a shared exit outage, decide whether to stop or switch to another approved exit. Test with isolated, non-sensitive traffic and restore the profile afterwards. Compare another device and another access network before blaming the server.
+
+[Cloudflare proxying](https://developers.cloudflare.com/dns/proxy-status/) has [protocol and port limits](https://developers.cloudflare.com/fundamentals/reference/network-ports/). Check origin certificates for [Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/). Preserve management access. DNS changes cannot erase historical disclosures or run an offline origin.
+
+<a id="record"></a>
+## Record the outcome
+
+| Time zone and network | Target and route | Successes / attempts | Median first byte | Slowest | Failure | Exit as intended |
+| --- | --- | --- | --- | --- | --- | --- |
+| Quiet | A | | | | | |
+| Quiet | B | | | | | |
+| Peak | A | | | | | |
+| Peak | B | | | | | |
+
+Use the [worksheet](../templates/acceptance.en.md) for console recovery, key login, privileges, ports, failback, old connections and upstream outages. Mark untested items and redact identifiers before sharing.
+
+=== docs/beginner-walkthrough.en.md ===
+# Your first VPS, from purchase to a tested connection
+
+[简体中文](beginner-walkthrough.md) · **[English](beginner-walkthrough.en.md)** · [Home](../README.en.md)
+
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
+Start with one device and a copy of the [test sheet](../templates/acceptance.en.md). Record time, access network, client and outcome for each run. The same profile can behave differently on home Wi-Fi and mobile data.
+
+[Buy](#buy) · [Log in](#access) · [Build](#build) · [Verify](#verify) · [Diagnose](#diagnose) · [Fail over](#backup) · [Recover](#recover)
+
+<a id="buy"></a>
+## 1. Decide what the connection should do
+
+A VPS is a computer you rent and operate remotely. The provider gives you a sign-in. You still need to choose how your phone or laptop will connect. Start with a single goal. [Compare plans](buy.en.md) or [sign in to a new server](unbox.en.md).
+
+Write down a concrete goal, such as “Both my Android browser on mobile data and my Windows browser on home Wi-Fi should exit through the VPS.” If you only need access to a NAS, consider a private network with a subnet route. Restrict which home devices the VPS may reach. Routing public browsing through home also requires an exit node. [Tailscale exit nodes](https://tailscale.com/docs/features/exit-nodes)
+
+| Before ordering | What to find out |
+| --- | --- |
+| Billing | Check renewal, reset date, inbound and outbound accounting, overages and refund traffic limits. |
+| Recovery and addressing | Confirm console access, permitted use and whether you get public IPv4, IPv6 only or mapped ports. |
+| Path | Compare the reviewer's city, carrier, time and transport with yours. Try a test address at busy hours and repeat on your assigned instance. |
+
+A [QQG review](https://x.com/gwvpsceping/status/2128883815573852547) measured TCP latency in three cities. Our Hysteria 2 trial needed UDP. On RackNerd, a phone on mobile data could connect when a laptop on Wi-Fi could not. Keep unknowns on your test sheet.
+
+<a id="access"></a>
+## 2. Keep a way back in
+
+**Provider console.** Find the server account, SSH port and address. Log out of VNC or the serial console and log back in. Record the SHA256 host fingerprint from this trusted console. If the file is missing, inspect the configured HostKey paths and compare like algorithms.
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+**Windows PowerShell.** Enter your own panel values. Give the private key a passphrase. If the filename already exists, choose a fresh name and keep using it below. Verify the ED25519 host fingerprint against the console before accepting it. Only the short fingerprint command needs the web console.
+
+```powershell
+$VpsAddress = Read-Host 'Public VPS address or hostname'
+$VpsUser = Read-Host 'SSH user from the provider'
+$VpsPort = [int](Read-Host 'SSH port')
+$VpsKey = "$env:USERPROFILE\.ssh\my-first-vps"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
+ssh-keygen -t ed25519 -f $VpsKey
+ssh -p $VpsPort -o HostKeyAlgorithms=ssh-ed25519 "$VpsUser@$VpsAddress"
+```
+
+Keep this session open. In a second local PowerShell window set the same four variables again. Reuse the key. If the panel can add keys to the running instance, add the output of `Get-Content "$VpsKey.pub"` to the same account. Otherwise use the first SSH session to run `mkdir -p ~/.ssh && chmod 700 ~/.ssh && nano ~/.ssh/authorized_keys`. Append the full **public** key on its own line, preserving existing keys. Save and run `chmod 600 ~/.ssh/authorized_keys`. From the second PowerShell window test key-only login.
+
+```powershell
+ssh -p $VpsPort -i $VpsKey -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no "$VpsUser@$VpsAddress"
+```
+
+**Pass** when both the console and the second session reach the intended account. Encrypt a backup of your private key and trial-decrypt it. Record the old SSH settings before tightening access. Check for `PubkeyAuthentication yes`, `PasswordAuthentication no` and `KbdInteractiveAuthentication no`. Many OpenSSH settings take the first value read, so inspect included files too. Run `sudo sshd -t` for syntax and `sudo sshd -T` for effective values. With Match rules, include the actual connection conditions via `-C`. Reload the Ubuntu SSH service only after checks pass, then test a third session. Keep the original session for recovery and restore the previous settings from the console if needed. Install security updates and schedule any restart when recovery access is available. [Ubuntu OpenSSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/)
+
+<a id="build"></a>
+## 3. Get one node working
+
+For a system tunnel with UDP access, follow the [pinned WireGuard route](first-vps.en.md). If you already have a working node, save the profile and [measure it first](#verify). The example below gives FlClash users a single TCP exit with Trojan over TLS. Pinning the leaf certificate means updating each device when the certificate changes.
+
+![Match the server port, password and leaf certificate to their client settings. Keep the private key on the server.](figures/setup.en.svg)
+
+### Install on a fresh Ubuntu 24.04 server
+
+This example assumes sudo and a dedicated public IPv4. Check `sudo ss -lntup` first. If TCP 443 is occupied, choose a free reachable TCP port and update the listener, both firewalls and client. With port mapping, check the provider's external port too.
+
+Keep management access open and restrict public ingress until your own configuration is ready. Follow the Debian APT instructions to add the signed repository and install stable sing-box. Check `sing-box version` and `openssl version`. Install the Ubuntu openssl package if needed. Confirm with `systemctl cat sing-box` that the service runs as `sing-box` and reads `/etc/sing-box`. [Official packages](https://sing-box.sagernet.org/installation/package-manager/) · [Service definition](https://github.com/SagerNet/sing-box/blob/v1.14.4/release/config/sing-box.service)
+
+### Generate a private certificate and password
+
+In SSH run `sudo -i` for a root shell. Check that the filenames below are unused. The test name labels the certificate. The client dials the public IP, so the example needs no domain registration.
+
+```bash
+install -d -m 0750 -o root -g sing-box /etc/sing-box/tls
+cd /etc/sing-box/tls
+umask 077
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -sha256 \
+  -subj '/CN=vpn.example.test' -addext 'subjectAltName=DNS:vpn.example.test' \
+  -addext 'basicConstraints=critical,CA:FALSE' -keyout server.key -out server.crt
+chgrp sing-box server.key server.crt
+chmod 0640 server.key server.crt
+openssl x509 -in server.crt -noout -fingerprint -sha256 -enddate
+openssl rand -hex 32
+```
+
+Save the SHA-256 certificate fingerprint, expiration and final random password in your password manager. Use the hex after the equals sign and remove colons. Mihomo checks the exact leaf when pinned this way. Distribute the new fingerprint securely on renewal even if the name stays the same. Keep the private key on the server and in the encrypted recovery copy. [Mihomo TLS verification](https://wiki.metacubex.one/config/proxies/tls/)
+
+### Configure the server
+
+Still in the root shell, save any original file with `cp -p /etc/sing-box/config.json /root/sing-box.before-first-node.json`. Open `nano /etc/sing-box/config.json`, replace the contents below with your password filled in, then use Ctrl+O, Enter and Ctrl+X. Keep backups outside the service configuration directory. Check which other JSON files it will load.
+
+```json
+{
+  "inbounds": [{
+    "type": "trojan",
+    "listen": "0.0.0.0",
+    "listen_port": 443,
+    "users": [{"password": "REPLACE_WITH_RANDOM_PASSWORD"}],
+    "tls": {
+      "enabled": true,
+      "certificate_path": "/etc/sing-box/tls/server.crt",
+      "key_path": "/etc/sing-box/tls/server.key"
+    }
+  }],
+  "outbounds": [{"type": "direct"}]
+}
+```
+
+```bash
+chown root:sing-box /etc/sing-box/config.json
+chmod 0640 /etc/sing-box/config.json
+sing-box check -C /etc/sing-box
+```
+
+After validation succeeds, run `systemctl enable --now sing-box` and `systemctl restart sing-box` so an already running service reads the file. Check `systemctl is-active sing-box` and `ss -lntp` for the active listener owned by sing-box. On failure inspect `journalctl -u sing-box -n 30 --no-pager` for syntax, port conflicts and key permissions. Open the chosen TCP port in the provider firewall. With UFW already active the example uses `ufw allow 443/tcp`. Preserve SSH access. Leave the root shell with `exit`. [Inbound reference](https://sing-box.sagernet.org/configuration/inbound/trojan/)
+
+### Import on the device
+
+Save this as a private `first-vps.yaml`. Replace the address, password and fingerprint. Import a new profile, select it, start FlClash, use rule mode and select **MyVPS**. Enable the system proxy on Windows or accept the local VPN prompt on Android. Transfer the file privately because it contains a password.
+
+```yaml
+mode: rule
+proxies:
+  - name: MyVPS
+    type: trojan
+    server: "REPLACE_WITH_VPS_IPV4"
+    port: 443
+    password: "REPLACE_WITH_RANDOM_PASSWORD"
+    sni: vpn.example.test
+    fingerprint: "REPLACE_WITH_CERT_SHA256"
+    skip-cert-verify: false
+proxy-groups:
+  - name: Manual
+    type: select
+    proxies: [MyVPS]
+rules:
+  - MATCH,Manual
+```
+
+**Pass** when a fresh browser request appears on MyVPS and both reflectors below show the expected exit. In a disposable copy change one fingerprint digit and start a new request. It should fail. Restore the good profile and repeat. If the bad pin still appears to work, check for direct traffic, a reused connection or a different active profile. [Client fields](https://wiki.metacubex.one/config/proxies/trojan/)
+
+<a id="verify"></a>
+## 4. Verify on your own networks
+
+1. Open [ipify](https://api.ipify.org/) and [Cloudflare trace](https://www.cloudflare.com/cdn-cgi/trace) in a fresh browser session. Compare both replies (the `ip=` line on Cloudflare) to the intended exit. Test IPv4 and IPv6 separately where available, including on an IPv4-only proxy.
+2. For a Windows HTTP or mixed proxy, find the local listening port and run `py -3 tools/check_exit.py --proxy-port 7890 --verify` from the unpacked project. Substitute the port. Use `python` for `py -3` if that launches Python 3.9+. The hidden prompt requests the expected IP. Compare the outcome with the ordinary browser and check the system proxy, TUN, rules and browser settings if they differ.
+3. Repeat [DNS](https://browserleaks.com/dns) and [WebRTC](https://browserleaks.com/webrtc) twice. Record every recursive resolver seen by the authoritative probe and each public ICE candidate. Resolvers may differ from the web exit. Mark empty results inconclusive. Investigate unexpected local public addresses.
+4. Keep the phone, node and destination fixed. Test Wi-Fi, then turn Wi-Fi off and use mobile data. Leave the work laptop connected. Compare two devices on one network separately.
+5. Repeat the same page or fixed-size download at quiet and busy hours. Track failures, time to first response and throughput against your own acceptable delay. A green latency probe covers only its own target.
+
+On QQG one lookup followed a domestic DIRECT rule. Find a fresh request for the domain in FlClash and read the actual rule and final node. Test each phone separately. [Before and after](cases.en.md#browser)
+
+<a id="diagnose"></a>
+## 5. Narrow down a timeout
+
+![Use the same device and target on two networks. Check arrivals before TLS and the application exit.](figures/timeout.en.svg)
+
+- **Only UDP fails.** Check listener and port. Match the phone retry to arrivals on the public interface. QQG counted zero inbound packets during one two-minute mobile retry. Inspect the sender and path first. When traffic arrives, use the error to distinguish authentication, TLS and transport. [Hysteria troubleshooting](https://v2.hysteria.network/docs/advanced/Troubleshooting/)
+- **After an address change.** Check endpoint, cache, direct route and certificate. Compare minimal and full profiles on the same phone and network. RackNerd once replied to repeated TCP handshakes that the laptop never finished. The cause remains unknown. [Migration notes](cases.en.md#racknerd)
+- **Only one port fails.** Match the listener, cloud firewall, host firewall and client transport. On QQG the same TLS service worked over TCP 80 after 8443 failed. That result applies to the measured path. [Port comparison](cases.en.md#udp)
+
+<a id="backup"></a>
+## 6. Choose the failure you need to survive
+
+A second tested entry can cover a single port or protocol failure. The QQG REALITY and Trojan pair still shares a host and public IP. For whole-host outages consider another provider, site and access path, with the extra bill and maintenance. A required upstream can still fail for both. Decide whether losing it should stop traffic or allow a different exit. Verify the final address separately from any residential claim. [Upstream checks](cases.en.md#isp)
+
+If both nodes already work manually and a short outage is tolerable, try restart and recovery first. Two manual successes cannot tell you how often both will fail together.
+
+In a disposable copy keep both working proxy entries. Replace the group and rule sections with the snippet below, substituting your real node names. Check the probe URL through each node first. In global mode also select this group under GLOBAL. The interval is 30 seconds and the individual timeout is 5,000 milliseconds. Measure actual recovery separately. [Mihomo fallback](https://wiki.metacubex.one/config/proxy-groups/fallback/)
+
+```yaml
+proxy-groups:
+  - name: Auto
+    type: fallback
+    proxies: [Primary, Backup]
+    url: https://www.gstatic.com/generate_204
+    interval: 30
+    timeout: 5000
+    lazy: false
+rules:
+  - MATCH,Auto
+```
+
+On an isolated client interrupt only the primary. Time the first successful new HTTPS request via backup. Restore the primary, wait for health checks and record the first new success via primary. Confirm the node in the connection log if both exits look identical. If possible repeat with TCP established and TLS unresponsive. Mark skipped scenarios untested. QQG took about 1.5 seconds in two immediate failures and 17.3 seconds in one stall. Test active calls and downloads separately. [Raw results](../README.en.md)
+
+If direct fallback is unacceptable, use a spare device to query a reflector before, during and after restarting the proxy client itself. Record intended exit, local exit or request failure. Mark a missed window untested. This scenario comes from an [OpenClash user's report](https://x.com/dasungta_zhang/status/2126330475342123232). The historical FlClash timings cover a different failure.
+
+<a id="recover"></a>
+## 7. Recover on another device
+
+Keep an encrypted copy off the VPS of the SSH keys, server and client configurations, certificate, private key, ports and client versions. Store the recovery method and passphrase separately where you can recover them. Set renewal and certificate reminders.
+
+Decrypt into an empty directory. Check the last working change, such as the port or fingerprint. Import a restored copy and reach both reflectors without relying on the old profile. For critical use, monitor an authorized HTTPS target from another network. Host uptime, listener reachability and successful proxy traffic are separate checks. [Stale backup incident](https://x.com/dbonneville/status/2114407177641476495)
+
+Finish the [test sheet](../templates/acceptance.en.md). Keep addresses, keys, passwords, QR codes, private screenshots and subscription URLs out of public reports.
+
+The example was tested on Windows loopback with sing-box 1.14.4 and Mihomo 1.19.32. Correct credentials fetched a test page, a bad pin and a bad password failed separately, and restoration succeeded. With a local health target new requests also succeeded on backup, recovered primary and backup again. Verify Ubuntu service startup, public firewalls and real network behavior on your own instance. [Field evidence](cases.en.md) · [45 annotated posts](x-reading-list.en.md)
+
+=== docs/first-vps.en.md ===
+# First login and WireGuard setup
+
+[简体中文](first-vps.md) · **[English](first-vps.en.md)** · [Full walkthrough](beginner-walkthrough.en.md)
+
+## Protect access first
+
+Check the provider console, SSH user, port and host key. Log out and back in through the console. Keep one SSH session open while you test a separate key-only login. Back up the key and recovery materials and try decrypting them before tightening access. Check the effective OpenSSH settings, install Ubuntu security updates and plan any restart while the console is available. [Detailed login steps](beginner-walkthrough.en.md#access)
+
+## Pick your first connection
+
+Use the [TCP walkthrough](beginner-walkthrough.en.md#build) for a FlClash node and optional automatic fallback. For a network tunnel, choose which subnets or default routes belong in WireGuard and confirm that UDP can reach the server. Test one client first.
+
+## WireGuard on a fresh Ubuntu VPS
+
+You need administrative access, a usable incoming UDP port, a recovery console and curl. The pinned third-party installer changes network rules and system services as root. Review it and back up existing services before running it. We checked the download and installer options. The RackNerd and QQG proxy cases did not exercise this installer. [Pinned source](https://github.com/angristan/wireguard-install/tree/76c22c1f7cbd8fef329434c1ad33697bc6336bdb) · [WireGuard quick start](https://www.wireguard.com/quickstart/)
+
+From an empty directory as a regular server user, download the script and verify its digest. Stop on any error.
+
+```bash
+curl -fLO https://raw.githubusercontent.com/angristan/wireguard-install/76c22c1f7cbd8fef329434c1ad33697bc6336bdb/wireguard-install.sh
+printf '%s  %s\n' e47b7754f954e147cc8db98d3c734488d285790409dcb55b06b0e5ad8f9098e9 wireguard-install.sh | sha256sum -c -
+```
+
+After seeing `OK` and reviewing the script, run the interactive installer.
+
+```bash
+sudo bash ./wireguard-install.sh install -i
+```
+
+Record the public endpoint, UDP port and client file location. Allow the same UDP port through the provider and host firewalls while retaining management access. Use a separate peer profile per device. Retrieve it over verified SSH, import it into the WireGuard client and activate it. Both the profile and QR code contain private key material.
+
+Generate traffic to a destination covered by your routes. Run `sudo wg show` on the server and check for a recent handshake and increasing counters on the correct peer. Test your private service for split routes. For a full tunnel verify both public reflectors, checking IPv4 and IPv6 separately. If there is no handshake, compare endpoint, port, peer public keys and both firewalls. [Test procedure](beginner-walkthrough.en.md#verify)
+
+## Reproducing the proxy case
+
+The original pair used VLESS with REALITY and Trojan with TLS. Match each configuration to its own core. Generate unique credentials, verify server identity, document certificate rotation and check for port conflicts with existing websites or certificate issuance. QQG used TCP 80 for TLS after an A/B test on that path. [REALITY example](https://github.com/XTLS/Xray-examples/tree/main/VLESS-TCP-XTLS-Vision-REALITY) · [Trojan example](https://github.com/XTLS/Xray-examples/tree/main/Trojan-TCP-TLS%20(minimal)) · [sing-box configuration](https://sing-box.sagernet.org/configuration/)
+
+Hysteria 2 normally uses QUIC over UDP. A successful TCP probe on the same port number tests TCP alone. Check the client and server versions and distinguish a timeout from certificate or authentication errors. [Hysteria troubleshooting](https://v2.hysteria.network/docs/advanced/Troubleshooting/)
+
+=== docs/assistant.en.md ===
+# Set up your VPN with AI
+
+[Preview and copy the prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Repository entry point](../AI-START-HERE.md) · [简体中文](assistant.md)
+
+1. If you just bought a VPS, copy the default prompt. If you are shopping, troubleshooting or unsure, select that tab to update the preview.
+2. Paste into a new chat. Ask the assistant to name the chapter it read and give one verifiable action.
+3. Reply with what you observed. For example, “I see a VNC button but haven’t signed in yet.” Use your own results for verification. Keep untested checks open.
+
+If your assistant cannot open GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt) with the prompt. The file contains only public material.
+
+## When something fails
+
+[Choose the closest symptom](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html), try one comparison, select the actual result and choose **Preview my AI prompt**. Choose **Not checked yet** for help with the first comparison. You can also [read the eight troubleshooting paths](../knowledge/README.en.md).
+
+For example, if another connection opens the same page, your prompt includes that difference and reminds the assistant to preserve working access. The site never connects to your VPS. Ask your assistant to explain what to check and where before granting access.
+
+## Start directly from GitHub
+
+> I want to host my own VPN. Read AI-START-HERE.md in https://github.com/ZhangShixing0/vps-field-guide and recommend one path for my situation. Use the RackNerd and QQG case studies. Give one step at a time, say where to do it and what to expect, then wait for my reply. Verify using my own results. If the guide is unavailable, ask me for the text file. Never ask for passwords or keys. Explain risks and recovery and wait for authorization before changes.
+
+Only **Resume from notes** includes saved records. Review locations, links and observations before sending. Switching to another tab removes those notes from the prompt.
+
+## Advanced use
+
+**Codex.** Extract the entire deploy-personal-vps folder into your project's `.agents/skills/`. Keep SKILL.md, agents, scripts and references together. Reopen the project and restart Codex if needed. Attach the generated plan or try this prompt.
+
+> Use $deploy-personal-vps. Resume my current step. Give one action, where to run it, expected result and a safe stop. Wait for feedback. Finish with a redacted report. Leave unverified checks open.
+
+Assistants can also use the [document index](https://zhangshixing0.github.io/vps-field-guide/llms.txt).
+
+A repository link grants no server access. Keep secrets local. Inspect commands and scope before authorizing changes. Preserve recovery access and running services.
+
+=== docs/cases.en.md ===
+# Field notes from RackNerd and QQG
+
+[简体中文](cases.md) · **[English](cases.en.md)** · [Walkthrough](beginner-walkthrough.en.md)
+
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
+<a id="racknerd"></a>
+## RackNerd after an address change
+
+We updated the subscription endpoint and the direct route to the new server. On Windows we bound the isolated test client to physical Wi-Fi so a working proxy could not carry the test by accident. Both a minimal profile and the full subscription with DNS and routing rules reached two HTTPS reflectors through the expected upstream.
+
+During a later failure we saw the laptop's TCP SYN arrive. The server repeatedly sent SYN-ACK, but the handshake never finished. An Android phone subsequently reached the original endpoint over mobile data. That changed both the device and access network. The cause of the old address failure is still open.
+
+After an IP change, check the subscription, cached endpoint, direct route and certificate. Compare the same phone on two networks, then two devices on the same Wi-Fi. Retest the original address before reporting recovery.
+
+<a id="udp"></a>
+## QQG and a Hysteria 2 timeout
+
+REALITY reached both HTTPS reflectors on Windows Wi-Fi. Hysteria 2 timed out there and on the same Android phone over Wi-Fi and mobile data. During a two-minute mobile retry the public interface counted **zero inbound packets to UDP 443**. The sending device and path both remain candidates. The observation cannot identify a specific hop.
+
+We tested Trojan over TCP as a backup, holding the password, certificate and hostname constant.
+
+| Test | Observation |
+| --- | --- |
+| Public TCP 8443 | The client received no certificate. The server saw control connections from the same source on other ports and zero arrivals on 8443. |
+| Temporary TCP 80 to the same TLS service | Both sites worked. A wrong password and a wrong certificate fingerprint each failed. |
+| After keeping TCP 80 | Windows passed TLS and switching checks. Android on mobile data reached the expected exit through each manually selected node. |
+
+Choose a free port you can verify on your own path. Both nodes still share the host, address and provider. [Measure failover](beginner-walkthrough.en.md#backup)
+
+<a id="browser"></a>
+## Why FlClash showed two regions
+
+![Two requests from the same browser followed different rules.](figures/request-paths.en.svg)
+
+The active profile used rule mode. The lookup for `my.ip.cn` matched `GEOSITE,cn,DIRECT`. The other lookups used the proxy. The resolver list included local and system DNS.
+
+| Probe | Before | After |
+| --- | --- | --- |
+| HTTPS | Local ISP for one lookup, upstream for two | New Chrome and Edge sessions showed the upstream for all three and for the standalone local lookup. |
+| Authoritative DNS test | Local ISP and Cloudflare resolvers | Only US Cloudflare resolvers appeared in these runs. |
+| Public WebRTC candidates | The first capture showed the local public IP. A fresh Chrome run already showed the upstream before changes. | Both browsers showed only the expected exit. |
+
+We checked the loaded profile and GLOBAL selection, sent encrypted DNS through the proxy and enabled strict routing for Windows TUN. Several settings changed together. We cannot attribute each result to one change. Test the phone separately. [Mihomo groups](https://wiki.metacubex.one/config/proxy-groups/built-in/) · [DNS](https://wiki.metacubex.one/config/dns/) · [TUN](https://wiki.metacubex.one/config/inbound/tun/)
+
+<a id="isp"></a>
+## What a residential label proves
+
+Two matching HTTPS replies confirmed use of the purchased upstream. Registration and routing pointed to one large network. Commercial databases variously reported hosting, data center and ISP proxy. Neither the ASN nor a favorable reputation score established the last-mile connection.
+
+Compare the order promise with the provider's access carrier and product type. Test any replacement before migrating. Record the lookup date and classification privately. [ARIN registration](https://www.arin.net/resources/registry/whois/rdap/) · [RIPEstat routing](https://stat.ripe.net/)
+
+=== docs/faq.en.md ===
+# Self-hosted VPN on a VPS: troubleshooting FAQ
+
+[简体中文](faq.md) · **[English](faq.en.md)**
+
+[Home](../README.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+Start with the symptom. Keep one known working path, change one variable, repeat the same request and record what remains unknown. The linked guides distinguish our observations from suggestions and community reports.
+
+[Buying and handover](#buy) · [Access and recovery](#access) · [Connectivity and timeouts](#connect) · [Egress and privacy](#privacy) · [Failover and performance](#backup) · [Maintenance and help](#maintain)
+
+- [Hysteria 2 timeout: where did the connection stop?](hysteria-timeout.en.md)
+- [Why does FlClash Global mode still show my public IP?](global-ip-leak.en.md)
+- [How to test VPN failover and failback](failover-test.en.md)
+
+<a id="buy"></a>
+## Buying and handover
+
+[Detailed steps](beginner-walkthrough.en.md#buy)
+
+### 1. Which route should I buy?
+
+Check your carrier, evening performance and refund terms. Try real pages over home and mobile access during the trial. Remote benchmarks are context.
+
+### 2. Is one core and 1 GB enough?
+
+Our two-entry trial used this size. Start small and watch peak CPU, memory, loss and billed traffic before adding users.
+
+### 3. How many protocols first?
+
+Verify one entry. Choose a backup for a specific failure. A host outage needs an independent machine.
+
+### 4. What comes first?
+
+Retest console login, verify the host fingerprint and note OS and ports. Schedule security updates and any restart, then verify access again.
+
+<a id="access"></a>
+## Access and recovery
+
+[Detailed steps](beginner-walkthrough.en.md#access)
+
+### 5. Console pasted commands as one line?
+
+Stop and inspect errors. Use a local SSH terminal line by line and keep the console for recovery. Transfer only the public key.
+
+### 6. Why does SSH still ask for a password?
+
+Distinguish a local key passphrase from a remote password. Check user, permissions and effective sshd -T settings including connection-specific Match rules.
+
+### 7. When can I disable password login?
+
+Keep the old session. Verify console recovery and a second key-only login. Back up, validate syntax, reload and retest key acceptance and password rejection.
+
+### 8. What survives a laptop change?
+
+Encrypt keys, profiles, certificate material, recovery notes and panel recovery codes. Store the passphrase separately and test a restore into a fresh directory.
+
+<a id="connect"></a>
+## Connectivity and timeouts
+
+[Detailed steps](hysteria-timeout.en.md)
+
+### 9. Only Hysteria 2 times out?
+
+Select it manually and load real pages. Change networks on the same phone while observing the UDP port on the server.
+
+### 10. Phone works, laptop fails?
+
+Compare devices on one Wi-Fi and profile first. Then change the phone network. Two variables changed together in the RackNerd case.
+
+### 11. Do all timeouts mean an IP block?
+
+Check expiry, quota, console, listeners and two networks. Compare both traffic directions. Our old host failure remains unexplained.
+
+### 12. Why does migration still fail?
+
+Update subscription, active cache, entry routing, DNS and certificate names. Test minimal and normal profiles on both devices.
+
+<a id="privacy"></a>
+## Egress and privacy
+
+[Detailed steps](global-ip-leak.en.md)
+
+### 13. Local IP in Global mode?
+
+Trace the active profile and a fresh request to that domain. One QQG check matched a direct rule.
+
+### 14. Must resolver and exit match?
+
+They can differ. Probe fresh names and compare every resolver with the intended path.
+
+### 15. Does blank WebRTC prove privacy?
+
+Mark it unobserved. Repeat in another browser and check public candidates and IPv6 separately.
+
+### 16. Replace a residential exit marked Hosting?
+
+Compare the observed exit, registration, routing and multiple classifications. If home broadband was promised, request access evidence or a replacement under the agreement.
+
+<a id="backup"></a>
+## Failover and performance
+
+[Detailed steps](failover-test.en.md)
+
+### 17. Is a group another protocol?
+
+Groups select members. Trace to the final node and confirm traffic uses the automatic group. Check references before removing one.
+
+### 18. How do I tell nodes apart behind one exit?
+
+Match new requests to final nodes by time. Measure failover and return separately.
+
+### 19. Video froze after switching?
+
+The old connection may still be waiting. Send a fresh request and time video recovery separately.
+
+### 20. Should probes run as fast as possible?
+
+Test rejection and silence first. Frequent probes cost data and battery and may react to brief fluctuations.
+
+<a id="maintain"></a>
+## Maintenance and help
+
+[Detailed steps](beginner-walkthrough.en.md#recover)
+
+### 21. Failure after renewal?
+
+Check clocks, validity, names and the served certificate. Verify any new pin over a trusted channel before updating clients.
+
+### 22. Broken after reboot?
+
+Check startup, listeners, persistent firewall rules and clock sync. Reconnect externally.
+
+### 23. Can upstream failure expose direct egress?
+
+It depends on routing. Simulate loss in an isolated copy. If a fixed exit is required, any unexpected direct traffic fails the test.
+
+### 24. What can I share safely?
+
+Share redacted versions, network type, times, error class and minimal steps. Revoke and rotate exposed credentials or subscriptions.
+
+See the [two-host records](cases.en.md) and [community sources](community-notes.en.md). Copy this redacted format when asking for help.
+
+```text
+Time and zone / device / network / version:
+Expected route and symptom:
+One change / identical retest:
+Client observation / server observation:
+What recovered / what remains unknown:
+```
+
+---
+
+[Home](../README.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+=== docs/hysteria-timeout.en.md ===
+# Hysteria 2 timeout: where did the connection stop?
+
+[简体中文](hysteria-timeout.md) · **[English](hysteria-timeout.en.md)**
+
+[Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+Keep a working profile. Select Hysteria 2 manually, open two familiar HTTPS sites and check which node carried each request. If only the latency button fails, check its URL and deadline first. If both real requests fail, trace a fresh connection.
+
+![Match a timed phone retry to incoming UDP and replies on the public interface](figures/udp-window.en.svg)
+
+## Why a new server can time out
+
+Hysteria 2 needs UDP for QUIC. SSH, ping and TCP 443 exercise other paths. A [same-host speed comparison](https://x.com/williamlong/status/2121906326855098875) measured throughput after connecting. A [QQG review](https://x.com/gwvpsceping/status/2128883815573852547) measured TCP latency. Neither establishes QUIC reachability from your network.
+
+In our [QQG trial](cases.en.md#udp), REALITY worked on Windows while Hysteria 2 timed out. The same Android phone failed on Wi-Fi and mobile data. During the mobile retry we saw **zero** inbound UDP packets to port 443 on the public interface over two minutes. That narrows the next check to the sender and inbound path. We could not identify a specific hop or a provider-wide policy.
+
+## Run a two-minute comparison
+
+1. Record the active profile, resolved address, IP family, public UDP port and time. Check for a stale subscription. For forwarding or hopping, note the external range and internal listener separately.
+2. Check the Ubuntu host. For containers verify UDP publishing and the listener inside the container too.
+
+```sh
+date -u
+ip -br addr
+sudo ss -lunp
+sudo ufw status verbose
+```
+
+3. With tcpdump installed, substitute the actual interface and port below. Start observation first, then reconnect on the phone and note each attempt. Record permission or capture errors as untested.
+
+```sh
+sudo timeout 120 tcpdump -nn -q -i ens3 'udp port 443'
+```
+
+4. Match direction, addresses and times. Exclude unrelated traffic. For a range use a filter such as `udp portrange 41000-41100`. Check kernel drops at the end. If unsure of the interface, locate traffic with `-i any` first and allow for duplicate observations. Keep raw output private.
+
+| Observation | Next check |
+| --- | --- |
+| No matching listener | Check unit logs, bind address, IP family and forwarding. Restore the listener first |
+| No matching inbound traffic | Check destination resolution, actual sends and cloud UDP rules. Change networks on the same phone |
+| Inbound only | Check host firewall counters, forwarding, service logs, matching obfuscation settings and the return interface |
+| Both directions, still timing out | Check whether replies reach the client. Compare handshake, authentication and destination errors at both ends |
+| Certificate or login error | Follow the [official error guide](https://v2.hysteria.network/docs/advanced/Troubleshooting/). Check clocks, server name, chain or pin and credentials. Keep verification enabled |
+
+## When to try a backup
+
+If only mobile data works, investigate the Wi-Fi path. If both fail and you need service now, try a permitted TCP entry separately. Save the working configuration and vary one thing at a time. On QQG the same Trojan service worked on TCP 80 after TCP 8443 failed. TLS stayed enabled. Check conflicts and provider rules before considering a port change.
+
+**Pass criteria.** Make two fresh connections on each network. Record real page results, final node and errors. Restore the usual selection and close temporary ports. If only the TCP backup works, record that result and leave the UDP cause open.
+
+---
+
+[Why does FlClash Global mode still show my public IP?](global-ip-leak.en.md) · [Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+=== docs/global-ip-leak.en.md ===
+# Why does FlClash Global mode still show my public IP?
+
+[简体中文](global-ip-leak.md) · **[English](global-ip-leak.en.md)**
+
+[Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+Write down the intended route. A local address on a deliberately direct site can be correct. The same result fails a requirement to send every test site through one exit. One detector seeing an address tells you little about what a different site received.
+
+![One browser, three observations: HTTPS source, recursive resolver and WebRTC candidates](figures/browser-signals.en.svg)
+
+## Trace a single connection in FlClash
+
+In the [QQG case](cases.en.md#browser) we thought Global was active. The running profile was in Rule mode. A fresh request to `my.ip.cn` matched `GEOSITE,cn,DIRECT` while two other checks used the upstream.
+
+1. Save the current profile. Record client and core versions, active subscription, runtime mode, system proxy and TUN state. Labels vary by version.
+2. Close old test windows. In a new private session open [ipify](https://api.ipify.org/), [Cloudflare trace](https://www.cloudflare.com/cdn-cgi/trace) and the suspect domain separately. Each service sees its own request. Match each domain to a new connection by time.
+3. **No matching connection.** Check caching, extensions, system proxy exceptions and app exclusions. Confirm this app reaches the core. Global mode chooses a route only for traffic the core receives.
+4. **DIRECT appears.** In Rule mode find the first matching rule. To change only one domain, assign it to an existing proxy group above the broader direct rule. In Global mode expand [GLOBAL](https://wiki.metacubex.one/en/config/proxy-groups/built-in/) to the final selection and check for direct routing. Reload and trace a new connection.
+5. **Expected node, wrong exit.** Select each node manually. Check server egress, upstream availability and both IP families. Entry and exit addresses may differ. If direct fallback is unacceptable, test in isolation that requests stop when the upstream fails.
+
+## Run two independent browser checks
+
+| Test | Read the result | If unexpected |
+| --- | --- | --- |
+| [DNS leak test](https://browserleaks.com/dns) | Repeat with fresh random names. Record all recursive resolvers. Their addresses often differ from the web exit. Location labels alone cannot establish a bypass | Compare OS DNS, browser secure DNS, client overrides and bootstrap resolution for proxy hostnames. Vary one setting per trial |
+| [WebRTC](https://browserleaks.com/webrtc) | Compare public candidates with your local public IPv4 and IPv6. Record private addresses, mDNS names and TURN relays separately. Mark blank results unobserved | Check UDP, IPv6, app capture and browser policy. Retest a real call for side effects |
+
+A [Mihomo user report](https://github.com/MetaCubeX/mihomo/issues/1594) illustrates why the exact DNS configuration and version matter. Check the route used by encrypted DNS too. See [DNS settings](https://wiki.metacubex.one/en/config/dns/), [TUN routing](https://wiki.metacubex.one/en/config/inbound/tun/) and [WebRTC address handling](https://www.rfc-editor.org/rfc/rfc8828.html). Keep a way back before trying strict routing, which can affect LAN access or another VPN.
+
+## What passed in our retest
+
+We checked the active GLOBAL selection, routed encrypted DNS through the proxy and adjusted strict routing on Windows TUN. Fresh Chrome and Edge sessions showed the intended web exits, only Cloudflare resolvers in this round and expected public WebRTC candidates. WebRTC had already varied before the changes. We changed multiple settings together and cannot isolate one cause.
+
+**Record the scope.** Log device, network, browser, domain, rule, final node, web exit, resolvers and public candidates. Restart the client and repeat. Test Android Wi-Fi and mobile data separately. Time zone, language, location permissions and account region can also affect what a site displays.
+
+---
+
+[How to test VPN failover and failback](failover-test.en.md) · [Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+=== docs/failover-test.en.md ===
+# When the usual connection drops, will the backup work?
+
+[简体中文](failover-test.md) · **[English](failover-test.en.md)**
+
+[Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+Imagine a page stops loading. Your app has two connection profiles. It usually uses the first and can switch to the second if the first fails. This is **failover**. Moving back after recovery is **failback**. Both can show the same IP. Open a new page and check which profile handled it in the connection log.
+
+![Time to first backup success and time from restoration to first primary success have different starting points](figures/two-clocks.en.svg)
+
+## Decide which failure you need to survive
+
+On QQG, REALITY and Trojan share a host. They can cover some single-entry failures. A shared IP, facility, client or upstream can still take both down. Two successful manual tests cannot estimate the probability of joint failure. For host outages, add an independent entry and check whether it still depends on the same exit.
+
+Mihomo [fallback](https://wiki.metacubex.one/en/config/proxy-groups/fallback/) follows priority order. [url-test](https://wiki.metacubex.one/en/config/proxy-groups/url-test/) optimizes for latency. A manual parent must actually select the automatic group. Merge this item into the existing list in a **test copy**, replace both names and avoid duplicate top-level keys. Verify both nodes can reach the probe URL or use a lightweight target you trust.
+
+```yaml
+proxy-groups:
+  - name: Lab-Auto
+    type: fallback
+    proxies: [Primary, Backup]
+    url: https://www.gstatic.com/generate_204
+    interval: 30
+    timeout: 5000
+    lazy: false
+```
+
+Interval is in seconds and timeout in milliseconds. Periodic checks use data and battery. These practice settings do not reproduce the historical timings below. If using subscription providers, check their health checks separately. See [group parameters](https://wiki.metacubex.one/en/config/proxy-groups/).
+
+## Run a drill away from your working connection
+
+1. **Keep recovery access.** Use a spare device or isolated instance with a free loopback-only mixed port. Leave the working profile, SSH and server alone. Set your own time limits before starting.
+2. **Establish controls.** Select each node manually and visit two sites twice. Route test traffic to Lab-Auto and verify new connections use Primary. Record versions, network, probe URL and time. Fix any single-node failure first.
+3. **Trigger a clear failure.** Reject the primary connection only on the isolated test path, for example with a temporary rule scoped to that instance and endpoint. Record T0 when it takes effect. If you can only change the primary port to a known closed one and reload the copy, label that a cold selection test. Reloading can reset health state.
+4. **Keep making fresh requests.** Record T1 when the first request through Backup finishes with the expected body. Restore the primary at T2. Record T3 when the first new request through Primary succeeds again. Report an observation deadline if recovery never occurs.
+5. **Try silence separately.** If available, use an isolated test relay that accepts TCP and stays silent during TLS. Immediate rejection, dropping connection attempts and silence after TCP establishment exercise different failures. Mark skipped trials untested. Aim for three trials per scenario and test an ongoing download or call separately.
+6. **Clean up.** Undo temporary rules, close the test instance, restore the original profile, selection and ports, then check the exit. Keep your only management path available throughout.
+
+## A reversible TCP drill using a second SSH window
+
+This optional exercise simulates refusal locally. It changes the primary path, so report it separately from real WAN failures and our earlier QQG measurements. Use it only if your existing SSH account permits forwarding and the primary TCP service accepts connections on the server loopback. Skip it if either condition fails. Keep the management session open.
+
+1. In a separate terminal run the command below. Replace my-vps with your verified SSH alias, 443 with the server listener and 18443 with an unused local port. Keep that window open. A successful bind alone cannot verify the remote listener.
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18443:127.0.0.1:443 my-vps
+```
+
+2. In the isolated profile only, point Primary to `127.0.0.1:18443`. Preserve the original explicit TLS server name, verification, keys and any required Host header. Leave Backup unchanged. Ensure SSH itself runs outside the test proxy. If the client disallows loopback targets or validation fails, stop here.
+3. Verify each node, select Lab-Auto and confirm Primary carries new requests. Press Ctrl+C in the **forwarding window only**. Record T0 when the listener closes and T1 on backup success. Restart the same command, record T2 when the listener returns, then wait for T3. Leave the client running throughout.
+4. Close the forward, discard the test copy and verify normal traffic. This drill covers TCP only. It cannot reproduce a silent TLS peer or UDP loss.
+
+## Observe a fresh request
+
+In Windows PowerShell repeat these lines with your test mixed port in place of 17890. Each curl process makes a fresh connection. Record completion time, exit code, HTTP status, body and the matching final node. Include failures. Keep raw addresses private.
+
+```powershell
+curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 8 -sS -f -w "\nHTTP %{http_code}\n" https://api.ipify.org/
+"exit=$LASTEXITCODE finished=$([DateTimeOffset]::UtcNow.ToString('o'))"
+```
+
+The bypass list contains only a reserved example domain so an inherited NO_PROXY cannot exclude this target. Record sampling gaps and deadlines. Manual polling limits timing precision.
+
+## Why silence took longer than a clean disconnect
+
+A disconnect gives the app a failure signal right away. When the connection stays open but silent, the app may wait for a timeout before trying the backup. Our third QQG trial took about 17 seconds. Your network and client can behave differently.
+
+| Windows on the same Wi-Fi | Backup T1 − T0 | Return T3 − T2 |
+| --- | ---: | ---: |
+| Immediate disconnect, first trial | 1.515 s | 12.469 s |
+| Immediate disconnect, second trial | 1.546 s | 12.329 s |
+| TCP established, TLS silent | 17.265 s | 10.140 s |
+
+Waiting for a timeout can take much longer than receiving an immediate error. Three trials cannot establish an upper bound. A [community report](https://github.com/MetaCubeX/mihomo/issues/2223) describes a stale page after selection changed. Record old sessions, new requests and return separately. If probes pass but the app fails, compare the actual destination. If return stalls, check manual overrides, order, health and fresh connections before tuning intervals.
+
+**Pass criteria.** Both transitions meet your chosen limits with the expected body, final node and exit. Manual success on both Android nodes establishes individual reachability only. Run a separate automatic drill there. Put T0 through T3, fault type, polling gaps, old-session impact and omissions on the test sheet.
+
+---
+
+[Hysteria 2 timeout: where did the connection stop?](hysteria-timeout.en.md) · [Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
+
+=== docs/acceptance.en.md ===
+# Test the connection you actually use
+
+[简体中文](acceptance.md) · **[English](acceptance.en.md)** · [Blank test sheet](../templates/acceptance.en.md)
+
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+
+Write down the expected path first. A local exit may be intentional for a split rule. The same observation would fail a requirement to use a fixed upstream for every test destination.
+
+## Trace a fresh request
+
+| Where | What to verify |
+| --- | --- |
+| Provider console | Log out and back in. Confirm the host identity so you have recovery access if SSH fails. |
+| Ubuntu server | Check service status and `ss -lntu` for address family, transport and port. Test public reachability from another device. |
+| Client | Record the active profile, mode, group and selected node. Keep the app's latency reading separate. |
+| Application | Compare explicit HTTP or mixed proxy requests with the ordinary browser on the same sites. |
+| Second network | Keep the phone, profile and node fixed. Retry on Wi-Fi and mobile data. |
+
+## Check browser exit, DNS and WebRTC separately
+
+1. Open [ipify](https://api.ipify.org/) and [Cloudflare trace](https://www.cloudflare.com/cdn-cgi/trace) in a fresh session. Check the address or `ip=` line. Trace each domain's matched rule and final node if the replies differ.
+2. Use a [DNS probe](https://browserleaks.com/dns) that generates random names and reports recursive resolvers observed by the authoritative server. Record every resolver, repeat, and mark empty results inconclusive. Resolver and web addresses can differ. Check system DNS, client overrides and browser secure DNS.
+3. Collect [WebRTC ICE candidates](https://browserleaks.com/webrtc). Look for unexpected public addresses. Record local addresses and mDNS names separately. With no public candidates mark “none observed” and repeat in another browser. Record the browser settings and scope. [IETF address handling](https://www.rfc-editor.org/rfc/rfc8828.html)
+
+<a id="failover"></a>
+## Measure failover and return
+
+Select each node by hand and make two fresh requests on each. Then select the automatic group and confirm the actual node. With a shared exit, use active connections to distinguish nodes. [Mihomo fallback](https://wiki.metacubex.one/config/proxy-groups/fallback/)
+
+Keep the working profile and management path available. Use a separate test client and impair only its primary path. First cause an immediate disconnect. Separately simulate TCP established with no subsequent TLS response if possible. Mark skipped trials untested.
+
+For each trial time the first successful new request via backup from fault onset. Restore the primary and measure from restoration to the first new success via primary. Record probe interval, timeout, target, device, network and number of trials. Test an ongoing download or call separately. Protocols on one machine share host and public endpoint failures. [Worked example](../README.en.md)
+
+## Restore and retest
+
+Close the test client. Confirm the normal profile, selection and exit. Encrypt a backup, note OS, client version and certificate or pin rotation date, and decrypt it into a fresh directory. Share only a redacted test sheet.
+
+=== docs/report.en.md ===
+# Generate your VPS acceptance report
+
+Failures take priority over conflicts, missing evidence and review flags. Clear all before a pass. Export partial reports anytime. Without a server snapshot the assessment stays incomplete. Results apply only to this network and time.
+
+## Share a line check
+
+Import the server’s `measurements.json`, open “Preview image” and choose “Save redacted PNG”. Compare successful TCP connections with known outcomes in each period. Unknown results appear separately. A dash means no samples. One perfect period cannot verify the whole setup.
+
+Your browser draws the totals, verdict, next step and guide URL locally. The image omits names, addresses, ports, cities, timestamps and raw logs. Keep the Markdown report and JSON project private.
+
+## What needs a separate test
+
+The probe summarizes Ping, TCP and optional HTTPS exit comparisons. Check time windows, network and target labels. Save failures and retests separately.
+
+Console recovery, real apps, DNS, WebRTC, IPv6, takeover and return need independent evidence. This page cannot inspect SSH or contact your server. Export and clear old records before switching hosts.
+
+[Verification](acceptance.en.md) · [Failover drill](failover-test.en.md) · [Detailed worksheet](../templates/acceptance.en.md)
+
+<a id="server"></a>
+## Optional Ubuntu server snapshot
+
+Extract the kit and review server_check.py. It reports time, SSH validation, three authentication defaults, non-loopback listening ports and the Ubuntu reboot marker. Missing permissions or tools can leave checks unknown. Review times and ports before sharing.
+
+From the extracted folder on **your computer**, substitute USER and HOST or use a verified SSH alias for a custom port. Choose an unused remote filename and preserve existing reports.
+
+```sh
+scp server_check.py USER@HOST:~/server_check.py
+ssh USER@HOST
+```
+
+On **the VPS**, inspect the file before execution. Administrator privileges are optional and needed here for SSH checks.
+
+```sh
+sudo python3 -I ~/server_check.py
+```
+
+Save the complete JSON output as UTF-8 server.json on your computer and import it above. Omit sudo to leave SSH unknown. The script changes no service, SSH setting or firewall. Investigate validation errors before changes. Defaults cannot prove a particular login works. An absent reboot marker cannot establish patch status.
+
+
+### Save directly on your computer
+
+After copying and reviewing the script, if your account already has sufficient rights, run this in your local terminal. Use a fresh filename. Check that the file contains only JSON. On Windows use PowerShell 7 for UTF-8 or save the output manually as UTF-8. Never share login details.
+
+```sh
+ssh USER@HOST "python3 -I ~/server_check.py" > server.json
+```
+
+=== templates/acceptance.en.md ===
+# My VPS test sheet
+
+[简体中文](acceptance.md) · **[English](acceptance.en.md)** · [How to test](../docs/beginner-walkthrough.en.md#verify)
+
+Copy this sheet for each device and network. Record the date, time zone, OS, client version, access network, active profile, mode, selected group and node. Write the expected exit and the one change made before this run. Mark each item passed, failed, untested or inconclusive.
+
+| Check | Observed | Result |
+| --- | --- | --- |
+| Console re-login and independent key-only SSH login | | |
+| Renewal price, traffic reset and overage policy | | |
+| Management and node exposure on IPv4 and IPv6 | | |
+| Primary, two HTTPS replies | | |
+| Backup, two HTTPS replies | | |
+| Everyday browser, both sites | | |
+| All recursive resolvers seen by the authoritative probe | | |
+| Public WebRTC candidates | | |
+| Same phone on Wi-Fi and mobile data | | |
+| Same target at quiet and busy hours | | |
+| Decrypted backup in an empty directory | | |
+| Restored configuration contains the last working change | | |
+
+[Failover drill](../docs/failover-test.en.md). Duplicate this block for each trial. Record one time zone, target, allowed interruption, polling gap and observation deadline. Mark missing events unobserved.
+
+| Event | Timestamp | Final node and redacted result |
+| --- | --- | --- |
+| T0 fault applied | | |
+| T1 first new success on backup | | |
+| T2 primary restored | | |
+| T3 first new success on primary | | |
+
+Backup delay = T1 − T0. Return delay = T3 − T2. Record ongoing sessions separately.
+
+| Fault and trial | Probe interval / timeout | First success on backup | First success after return | How the node was verified |
+| --- | --- | --- | --- | --- |
+| Immediate disconnect | | | | |
+| Connected but unresponsive | | | | |
+
+If direct traffic during an outage matters, test a spare client against a public HTTPS reflector. Record what is allowed and what occurred. A missed observation window counts as untested.
+
+| Client state | Expected | Observed exit or failed request |
+| --- | --- | --- |
+| Before restart | | |
+| During restart | | |
+| After recovery | | |
+
+Record shared dependencies, whether an existing session survived, conclusions, unknowns and the next single variable to change. Before sharing, replace addresses with roles and remove account names, subscriptions, keys, fingerprints, QR codes and log identifiers.
