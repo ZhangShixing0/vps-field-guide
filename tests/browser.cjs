@@ -44,6 +44,29 @@ async function main() {
     errors = []
   try {
     const fx = require('./fixtures.cjs')
+    if (!live) {
+      // Simulate the interval between the first paint and loading the Vue bundle.
+      const pending = await b.newPage({ javaScriptEnabled: false })
+      for (const l of ['', 'en/']) {
+        for (const [path, controls] of [
+          ['', '.board button'],
+          ['assistant.html', '.guide button'],
+          ['diagnose.html', '.choice'],
+        ]) {
+          await pending.goto(root + l + path)
+          const buttons = pending.locator(controls)
+          assert((await buttons.count()) > 0)
+          assert.equal(await pending.locator(controls + ':enabled').count(), 0)
+          if (!path)
+            assert.match(
+              await pending.locator('.b-copy a.primary').getAttribute('href'),
+              /stage=new/,
+            )
+        }
+      }
+      await pending.close()
+      console.log('PASS pre-hydration controls and links')
+    }
     for (const [width, l] of [
       [1360, ''],
       [390, 'en/'],

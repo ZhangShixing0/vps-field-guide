@@ -338,7 +338,7 @@ function reviewReport() {
   <div class="guide" :class="{ 'ai-page': mode === 'assistant' }">
     <div v-if="mode === 'assistant'" class="ac-tools">
       <a :href="withBase(en ? '/en/' : '/')">{{ t('← 在线手册', '← Field guide') }}</a
-      ><button :aria-expanded="managing" @click="managing = !managing">
+      ><button :disabled="!ready" :aria-expanded="managing" @click="managing = !managing">
         {{ managing ? t('收起档案', 'Close records') : t('我的进度', 'My progress') }}
       </button>
     </div>
@@ -352,7 +352,7 @@ function reviewReport() {
       >
     </div>
     <template v-if="ready || mode === 'assistant'">
-      <div v-show="mode !== 'assistant' || managing" class="filebar">
+      <div v-if="ready" v-show="mode !== 'assistant' || managing" class="filebar">
         <small>{{
           t(
             '仅在当前浏览器保存。请勿填写密码、私钥、订阅或私人链接。',

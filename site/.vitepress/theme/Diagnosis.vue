@@ -1,6 +1,10 @@
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { useData, withBase } from 'vitepress'
+const ready = ref(false)
+onMounted(() => {
+  ready.value = true
+})
 const { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a),
   url = (id) => withBase(t('/', '/en/') + id + '.html')
@@ -70,6 +74,7 @@ const options = [
   </p>
   <button
     v-for="(s, i) in symptoms"
+    :disabled="!ready"
     :key="i"
     class="choice"
     :aria-pressed="i === symptom"
@@ -110,6 +115,7 @@ const options = [
   </p>
   <button
     v-for="(o, i) in options"
+    :disabled="!ready"
     class="choice"
     :key="i"
     :aria-pressed="chosen === i"

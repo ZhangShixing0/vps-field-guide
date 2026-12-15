@@ -63,6 +63,11 @@
 .vp-doc a:hover {
   color: var(--vp-c-brand-2);
 }
+body :is(.board, .guide) button:disabled,
+body .vp-doc button.choice:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
 .choice {
   display: block;
   width: 100%;

@@ -248,6 +248,7 @@ onMounted(() => {
               :key="key"
               class="ac-choice"
               :data-choice="key"
+              :disabled="!loaded"
               @click="pick(key)"
             >
               <span class="ac-icon"
@@ -260,9 +261,11 @@ onMounted(() => {
           </div>
           <button v-if="stage" class="ac-link" @click="go(0)">← {{ t('上一步', 'Back') }}</button>
           <div v-else class="ac-fast">
-            <button class="ac-link ac-starter" :disabled="pending" @click="copy(true)">
+            <button class="ac-link ac-starter" :disabled="!loaded || pending" @click="copy(true)">
               {{ t('直接复制，让 AI 从头问我', 'Copy a starter and let AI ask me') }} →</button
-            ><button @click="start('quick')">{{ t('先预览', 'Preview') }}</button>
+            ><button :disabled="!loaded" @click="start('quick')">
+              {{ t('先预览', 'Preview') }}
+            </button>
           </div>
         </template>
         <template v-else-if="stage === 2">
@@ -385,7 +388,7 @@ onMounted(() => {
       <a :href="url('plan')">{{
         hasRecord ? t('查看我的步骤', 'My steps') : t('自己跟着手册搭建', 'Follow the setup guide')
       }}</a
-      ><button class="ac-link" aria-controls="skill" @click="openSkill">
+      ><button :disabled="!loaded" class="ac-link" aria-controls="skill" @click="openSkill">
         {{ t('安装 Codex Skill', 'Install Codex skill') }} ↓
       </button>
     </footer>

@@ -54,7 +54,9 @@ const index = ref(1),
   run = ref(2)
 const current = computed(() => routes.value[index.value])
 const saved = ref('')
+const interactive = ref(false)
 onMounted(() => {
+  interactive.value = true
   const idx = routes.value.findIndex((x) => x.id === location.hash.slice(1))
   if (idx >= 0) index.value = idx
   try {
@@ -156,6 +158,7 @@ const trials = computed(() => [
             <button
               v-for="(r, i) in routes"
               :key="r.id"
+              :disabled="!interactive"
               :aria-pressed="index === i"
               @click="select(i)"
             >
@@ -198,7 +201,13 @@ const trials = computed(() => [
               >{{ t('模拟测线', 'Sample run') }}</span
             >
             <div class="toggle" role="group" :aria-label="t('样本次数', 'Sample size')">
-              <button v-for="n in [1, 30]" :key="n" @click="count = n" :aria-pressed="n === count">
+              <button
+                v-for="n in [1, 30]"
+                :key="n"
+                :disabled="!interactive"
+                @click="count = n"
+                :aria-pressed="n === count"
+              >
                 {{ n }}{{ t(' 次', n === 1 ? ' trial' : ' trials') }}
               </button>
             </div>
@@ -271,6 +280,7 @@ const trials = computed(() => [
           <div class="periods">
             <button
               v-for="(l, i) in current.units"
+              :disabled="!interactive"
               :key="i"
               :aria-pressed="period === i"
               @click="period = i"
@@ -317,6 +327,7 @@ const trials = computed(() => [
             v-for="([text, time], i) in trials"
             :key="i"
             class="samplebar"
+            :disabled="!interactive"
             :aria-pressed="run === i"
             @click="run = i"
           >
