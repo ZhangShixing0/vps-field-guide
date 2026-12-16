@@ -87,6 +87,10 @@ body .vp-doc button.choice:disabled {
   background: var(--vp-c-bg-soft);
   scroll-margin: 110px;
 }
+.mobile-lang[aria-busy="true"] {
+  pointer-events: none;
+  opacity: 0.55;
+}
 .mobile-lang {
   font-size: 14px;
   color: var(--vp-c-brand-1);

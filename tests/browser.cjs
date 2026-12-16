@@ -660,6 +660,13 @@ async function main() {
           )
         }
       }
+      if (!live && width < 768) {
+        // Keep the previous language on screen after the router has updated the URL.
+        await p.route('**/assets/*glossary.md.*.js', async route => {
+          await new Promise(resolve => setTimeout(resolve, 450))
+          await route.continue()
+        })
+      }
       await p.goto(root + l + 'unbox.html')
       await p.locator('.reader-mode:enabled').waitFor()
       assert.equal(await p.locator('code .term-mark,pre .term-mark,a .term-mark').count(), 0)
@@ -678,7 +685,9 @@ async function main() {
         await p.locator('.lex-match #ssh').waitFor()
         await p.locator('.mobile-lang').click()
         await p.waitForURL(root + l + 'glossary.html#ssh')
+        await p.locator('.mobile-lang[href]').waitFor()
         await p.locator('.lex-match #ssh').waitFor()
+        assert.equal(await p.locator('.mobile-lang').innerText(), l ? '中文' : 'EN')
       }
       await fit()
       const search = p.locator('.lex-search input')

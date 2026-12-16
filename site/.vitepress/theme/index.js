@@ -2,7 +2,7 @@ import ReadingMode from './ReadingMode.vue'
 import AssistantPage from './AssistantPage.vue'
 import GlossaryPage from './GlossaryPage.vue'
 import DefaultTheme from 'vitepress/theme'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import { fixUrl } from '../../support.mjs'
 import { profiles } from '../../assistant.mjs'
 import { useData, withBase } from 'vitepress'
@@ -20,6 +20,8 @@ import './guide.css'
 import './instrument.css'
 import './reading.css'
 import './glossary.css'
+// The URL can change before the translated glossary and its language link are ready.
+const switchingGlossary = ref(false)
 const MobileLanguage = {
   setup() {
     const { page, lang } = useData()
@@ -31,7 +33,12 @@ const MobileLanguage = {
         .replace(/\.md$/, '.html')
       return h(
         'a',
-        { class: 'mobile-lang', href: withBase((en ? '/' : '/en/') + path) },
+        {
+          class: 'mobile-lang',
+          href: switchingGlossary.value ? undefined : withBase((en ? '/' : '/en/') + path),
+          'aria-disabled': switchingGlossary.value || undefined,
+          'aria-busy': switchingGlossary.value || undefined,
+        },
         en ? '中文' : 'EN',
       )
     }
@@ -49,7 +56,7 @@ export default {
     // A pending VitePress outline scroll callback can outlive its marker when
     // leaving a document for the standalone assistant. Load that page afresh.
     if (typeof window !== 'undefined')
-      router.onBeforeRouteChange = (href) => {
+      router.onBeforeRouteChange = async (href) => {
         const next = new URL(href, location.href)
         // The glossary uses the same term IDs in both languages.
         if (
@@ -60,7 +67,12 @@ export default {
           location.hash &&
           !next.hash
         ) {
-          router.go(href + location.hash)
+          switchingGlossary.value = true
+          try {
+            await router.go(href + location.hash)
+          } finally {
+            switchingGlossary.value = false
+          }
           return false
         }
         if (
