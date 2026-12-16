@@ -1,4 +1,4 @@
-# VPS Field Guide 4.0
+# VPS Field Guide 4.1
 
 > Personal VPS selection, peak-hour observations, deployment and acceptance. Ask for missing facts, preserve access and label unknowns.
 
@@ -59,8 +59,8 @@
 - [IP cross-check](https://zhangshixing0.github.io/vps-field-guide/en/ip-check.html)
 - [首周观察](https://zhangshixing0.github.io/vps-field-guide/week.html)
 - [First-week checks](https://zhangshixing0.github.io/vps-field-guide/en/week.html)
-- [长期监控](https://zhangshixing0.github.io/vps-field-guide/komari.html)
-- [Long-term monitoring](https://zhangshixing0.github.io/vps-field-guide/en/komari.html)
+- [私人监控面板](https://zhangshixing0.github.io/vps-field-guide/komari.html)
+- [Private dashboard](https://zhangshixing0.github.io/vps-field-guide/en/komari.html)
 - [验收记录表](https://zhangshixing0.github.io/vps-field-guide/worksheet.html)
 - [Test worksheet](https://zhangshixing0.github.io/vps-field-guide/en/worksheet.html)
 - [RackNerd 与 QQG 实录](https://zhangshixing0.github.io/vps-field-guide/cases.html)

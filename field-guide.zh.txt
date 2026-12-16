@@ -20,6 +20,7 @@ https://github.com/ZhangShixing0/vps-field-guide
 | 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
 | 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
 | 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想搭同款私人面板 | [Field Monitor](docs/komari.md) | 读 tools/monitor/README.md。先打开本地预览，分步验证本机 TCP、SSH、获准的三网测点、固定节点端口和提醒。不要读取用户现有监控设置。 |
 | 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
 | 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
@@ -39,6 +40,7 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
 | Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
 | Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Private dashboard | [Field Monitor](docs/komari.en.md) | Read tools/monitor/README.md. Start with the local example, then verify TCP, SSH, approved carrier targets, pinned proxy ports and alerts one step at a time. Leave existing monitoring settings untouched. |
 | Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
 | Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 
@@ -85,6 +87,8 @@ For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, acc
 For intermittent stalls read week. Ask about timezone and refund cutoff. Offer FieldProbe First week on Windows, or use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the selected tool open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
 
 For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
+
+For Field Monitor read `tools/monitor/README.md` and the komari chapter (under references in the offline skill). Offer the separate dashboard in a new directory. Launch the example first. With consent, run `tools/field_monitor.py` (offline skill uses `scripts/field_monitor.py`) or the local Windows app. Never send or print the session URL. Start with one approved local TCP check. Ask before using a verified SSH alias for Linux resources and carrier checks. Never invent carrier targets or use unverified labels. Before enabling exit checks explain the two HTTPS destinations and validate separate pinned loopback ports. Check deduplication, recovery and notifications without interrupting real nodes. Explain local retention, stopping, and what remained untested.
 
 For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
@@ -491,9 +495,37 @@ python3 ip_evidence.py
 换过出口后，再在同一个应用复测，并把结论记入[验收表](../templates/acceptance.md)。
 
 === docs/komari.md ===
-# 测完七天，还需要天天盯着吗？
+# 怎么看 VPS 有没有在正常工作？
 
 [简体中文](komari.md) · [English](komari.en.md)
+
+## 用 Field Monitor 开始第一轮
+
+![Field Monitor 示例面板。左下是电脑到服务器的连接，右上是服务器到三网测点的连接。](figures/monitor.png)
+
+**这张图怎么读？** 示例里电脑连接 40 次，失败 2 次，所以显示 5%。右侧的两条出口都符合预期。如果你也遇到这种情况，先在同一台电脑上打开常用网页，记下卡顿时间，再对照下方「下午与晚高峰」。示例数据不会随你的网络变化。
+
+想跟着做，可以从[在线示例](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)试切地区，再从 [v4.1 下载页](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0)选 `field-monitor-windows.zip` 或 `field-monitor.zip`（Python）。已有 Komari 也可以单独运行这个工具。
+
+**只看一条线路，第一步就够了。** 你可以先让 AI 读本章和 `tools/monitor/README.md`，一次只带你核对一项。地址、密钥和代理信息都由你在自己的电脑上输入。
+
+1. **从电脑开始。** 解压到新文件夹，先看 `preview.html`。Windows 版双击 `FieldMonitor.exe`，不需要管理员权限。程序未签名，不要绕过系统安全提示。源码版可以在解压目录运行 `python3 field_monitor.py` 或 `python field_monitor.py`，使用 Python 3.9 及以上。点「连接我的 VPS」，填一项获准测试的 IPv4 和已开放的 TCP 端口，例如把 `192.0.2.1@443` 换成你的地址和端口。勾选许可，点「开始监测」。第一轮后看「我的电脑 → VPS」有没有成功记录。
+2. **按需打开服务器卡片。** 需要已验证指纹、可用密钥免交互登录的低权限 SSH 别名，以及服务器上的 Linux、Python 3 和可读的 /proc。每轮临时读取资源和两个地区最多六个 IPv4 测点，不安装远程服务。向商家确认测试地址对应的地区、运营商、端口和允许的频率。每个格子只填一个确认获准的测点，不知道就留空。方向是 VPS 到测点。网速是短时接口采样，核算流量请看商家账单。
+3. **验证节点和提醒。** 只有客户端已为主备分别提供固定到单个节点的本机 HTTP 或 mixed 端口时才填两行。共用自动选择端口只能看当前路径。每轮每个已填端口都会通过代理向 ipify 和 Cloudflare 各请求一次，两站能看到出口 IP。确认路由并接受后再启用。预期 IP 留空时只显示两站是否一致。实际网页、DNS 和 WebRTC 仍要[单独验证](global-ip-leak.md)。
+
+### 跨洋连接只有几毫秒，可信吗？
+
+在 QQG 实测时，系统默认路径有一次只显示 15 毫秒。同一台电脑指定 Wi-Fi 网卡后，两次对照都是 219 毫秒。虚拟网卡可能在本机先回应，TCP 建连时间不能单独证明跨洋延迟。
+
+先记下原读数。若同意电脑可能从指定网卡直连 VPS，在 Windows 运行 `ipconfig`，找到正在用的 Wi-Fi 或以太网下面的 IPv4。打开「设置」第一步，展开「指定本机网卡」，在本机填这个地址，再开始一轮。只影响电脑到 VPS 的 TCP 测试。换网后绑定失败会显示缺测，核对地址再测。重新开始会清空本次历史。
+
+### 什么情况会收到提醒
+
+每 1 或 5 分钟采一轮。同类异常连续 3 轮时发一次提醒，恢复时再发一次。CPU、内存、根分区门槛均为 90%。两站观察到同一地址且与预期不同会立即提示。SSH 未采到数据时三网显示缺测。TCP 失败率和网络丢包率是不同的指标。
+
+**保留启动窗口。** 关网页后按启动窗口里的回车键重新打开，输入 Q 退出。Windows 用户可选本机通知，点击「试发提醒」后确认系统实际显示。系统策略或勿扰模式可能阻止通知。断网、休眠或关机时，本机无法提供持续的掉线提醒。
+
+监控只监听本机。不要分享启动链接或真实截图。统计按电脑时间在内存中保留本次运行最近 7 天，重新开始时清空。只有勾选记住时才明文保存地址、别名和端口，Windows 存放在 `%LOCALAPPDATA%\VPSFieldGuide\FieldMonitor`，其他系统在 `~/.local/share/VPSFieldGuide/FieldMonitor`。从设置选择「停止并清除设置」即可移除。
 
 ## 先选一个值得提醒你的问题
 

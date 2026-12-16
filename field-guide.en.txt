@@ -20,6 +20,7 @@ https://github.com/ZhangShixing0/vps-field-guide
 | 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
 | 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
 | 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想搭同款私人面板 | [Field Monitor](docs/komari.md) | 读 tools/monitor/README.md。先打开本地预览，分步验证本机 TCP、SSH、获准的三网测点、固定节点端口和提醒。不要读取用户现有监控设置。 |
 | 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
 | 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
@@ -39,6 +40,7 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
 | Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
 | Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Private dashboard | [Field Monitor](docs/komari.en.md) | Read tools/monitor/README.md. Start with the local example, then verify TCP, SSH, approved carrier targets, pinned proxy ports and alerts one step at a time. Leave existing monitoring settings untouched. |
 | Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
 | Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 
@@ -85,6 +87,8 @@ For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, acc
 For intermittent stalls read week. Ask about timezone and refund cutoff. Offer FieldProbe First week on Windows, or use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the selected tool open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
 
 For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
+
+For Field Monitor read `tools/monitor/README.md` and the komari chapter (under references in the offline skill). Offer the separate dashboard in a new directory. Launch the example first. With consent, run `tools/field_monitor.py` (offline skill uses `scripts/field_monitor.py`) or the local Windows app. Never send or print the session URL. Start with one approved local TCP check. Ask before using a verified SSH alias for Linux resources and carrier checks. Never invent carrier targets or use unverified labels. Before enabling exit checks explain the two HTTPS destinations and validate separate pinned loopback ports. Check deduplication, recovery and notifications without interrupting real nodes. Explain local retention, stopping, and what remained untested.
 
 For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
@@ -491,9 +495,37 @@ Redact addresses and credentials in screenshots. Adapt this note for support.
 After any change, retest in the same app and update your [worksheet](../templates/acceptance.en.md).
 
 === docs/komari.en.md ===
-# What should you keep monitoring?
+# How do I monitor my VPS?
 
 [简体中文](komari.md) · [English](komari.en.md)
+
+## Run your first Field Monitor check
+
+![Field Monitor demo. The bottom left shows PC connections. The top right shows connections from the VPS to carrier targets.](figures/monitor.en.png)
+
+**Read the example.** Two of 40 PC connections failed, hence the 5% reading. Both exits matched. If this happens to you, open a familiar page on the same PC. Note the time of any stall and compare it with **Afternoon and evening**. The example uses fixed sample data.
+
+Try changing regions in the [interactive demo](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en). Then pick `field-monitor-windows.zip` or `field-monitor.zip` (Python) from the [v4.1 downloads](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0). Field Monitor runs independently of any existing Komari installation.
+
+**For one connection, stop after step one.** Ask your assistant to read this chapter and `tools/monitor/README.md` and guide you one step at a time. Enter private values only on your own computer.
+
+1. **Start locally.** Extract into a new folder. Open `preview.html` for sample data. On Windows, run `FieldMonitor.exe` without administrator access. It is unsigned. Do not bypass security warnings. With the source package use `python3 field_monitor.py` or `python field_monitor.py` and Python 3.9+. Select **Connect my VPS**. Replace `192.0.2.1@443` with an authorized IPv4 address and open TCP port, confirm permission, select **Start checks** and look for a successful sample in **This PC → VPS**.
+2. **Add server data if needed.** Use an existing unprivileged SSH alias with a verified host key and non-interactive key access. Linux needs Python 3 and readable /proc. Each round reads metrics and optionally contacts up to six IPv4 targets across two regions, without installing a server process. Confirm carrier, region, port and permitted frequency with the provider. Leave unknowns blank. These paths start at the VPS. Interface rates are short samples. Use provider billing for actual traffic totals.
+3. **Verify exits and notifications.** Enter two loopback HTTP or mixed proxy ports only when each is pinned to a different node. A shared automatic port checks the current route only. Each configured port contacts ipify and Cloudflare once per round over HTTPS. Both see the exit IP. Confirm your client routing before opting in. Without an expected IP, only agreement can be checked. Verify [browsing, DNS and WebRTC](global-ip-leak.en.md) separately.
+
+### Why does an overseas connection take just a few milliseconds?
+
+One QQG test took 15 ms on the default route. Two control checks bound to Wi-Fi on the same PC each took 219 ms. A virtual adapter can answer locally. A short TCP handshake alone cannot establish end-to-end latency.
+
+Note the original reading first. If you agree to a possible direct connection from the chosen adapter, run `ipconfig` on Windows and find the active Wi-Fi or Ethernet IPv4. In **Settings**, expand **Choose an adapter** in step one, enter that address locally and start again. Only the PC-to-VPS test binds to it. A failed bind after a network change leaves a gap. Check the address and retry. Restarting clears this session’s history.
+
+### When will I get an alert?
+
+Check every 1 or 5 minutes. The same issue three rounds in a row triggers one alert, followed by a single recovery. CPU, memory and root disk use a 90% threshold. Two identical replies differing from the expected exit alert immediately. An SSH failure leaves carrier data missing. TCP failure rates and packet loss are different measurements.
+
+**Keep the launcher open.** Press Enter there to reopen the page or Q to quit. On Windows, opt in to desktop notifications and confirm a test arrives. System policy and focus mode may suppress them. Offline or sleeping computers cannot provide continuous outage alerts.
+
+The dashboard binds to loopback. Keep the launch link and real screenshots private. History uses local time and stays in memory for up to seven days of this session. Starting over clears history. Only opt-in settings store plain-text addresses, aliases and ports in `%LOCALAPPDATA%\VPSFieldGuide\FieldMonitor` or `~/.local/share/VPSFieldGuide/FieldMonitor`. Select **Stop and forget** to clear them.
 
 ## Pick a question worth an alert
 
