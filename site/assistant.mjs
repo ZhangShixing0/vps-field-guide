@@ -72,7 +72,7 @@ export function message({ topic, project, task, symptom, issueId, resultKey, pro
       goal = t('我已能连接，想看看晚高峰会不会卡。', 'My connection works. I want to check evening slowdowns.')
       steps = [
         t('读首周观察章节和 RackNerd、QQG 实录。先确认时区、常用网络、退款截止时间、可测的自有目标与端口。先试一次，说明数据保存位置、流量估算和停止办法。', 'Read First-week checks and the RackNerd and QQG cases. Confirm time zone, network, refund deadline and my authorized endpoint. Try one check. Explain storage, traffic and how to stop.'),
-        t('我同意后再用 week_watch.py 测最多七天，每分钟取样，分开下午、晚高峰和其他时段。无需装面板、改路由或下载测速。电脑离线记缺测。', 'With approval run week_watch.py for up to seven days at one-minute intervals. Separate afternoon, evening and other hours. No dashboard, route changes or speed downloads. Mark offline gaps missing.'),
+        t('我同意后再测最多七天。Windows 优先用 FieldProbe 的首周观察，也可用 week_watch.py。每分钟取样，分开下午、晚高峰和其他时段。休眠记缺测，另记本机断网时段。不改路由或安装服务。', 'With approval use FieldProbe First week on Windows or week_watch.py for up to seven days. Sample every minute. Split afternoon, evening and other hours. Separate sleep gaps from local connectivity failures. No route changes or service installs.'),
         t('分开报告 Ping 未回复、TCP 失败和慢连接、对照点及覆盖率。另带我实测真实网页、终端和手机。到退款前先给阶段结论，到期停测，证据不足就写未测。', 'Separate Ping silence, TCP failures, slow connects, controls and coverage. Guide real browser, terminal and phone checks separately. Review before refund, stop on time and label missing evidence untested.'),
       ]
       break

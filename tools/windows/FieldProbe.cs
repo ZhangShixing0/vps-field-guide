@@ -59,11 +59,11 @@ public class Session {
   d.plan.Sort(StringComparer.Ordinal);
   return new Session{hosts=hosts,data=d};
  }
- static double Echo(IPAddress ip){
+ internal static double Echo(IPAddress ip){
   try{using(var p=new Ping()){var r=p.Send(ip,2000);return r.Status==IPStatus.Success?r.RoundtripTime:-1;}}
   catch{return -2;}
  }
- static double Connect(IPAddress ip,int port){
+ internal static double Connect(IPAddress ip,int port){
   try{using(var c=new TcpClient(ip.AddressFamily)){
    var watch=Stopwatch.StartNew();var ar=c.BeginConnect(ip,port,null,null);
    using(var wait=ar.AsyncWaitHandle){if(!wait.WaitOne(2000))return -1;c.EndConnect(ar);}
@@ -136,9 +136,11 @@ public class FieldForm:Form {
  }
  void LabelAt(string s,int y){Place(new Label(),s,24,y,690,26);}
  public FieldForm(){
-  Text="VPS Field Guide 3.1";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(16,24,23);ForeColor=Color.FromArgb(239,245,241);
+  Text="VPS Field Guide 4.0";Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(16,24,23);ForeColor=Color.FromArgb(239,245,241);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;ClientSize=new Size(740,665);StartPosition=FormStartPosition.CenterScreen;
-  Place(new Label(),"VPS Field Guide    /    线路实测    Route tests",24,18,690,40).Font=new Font(Font.FontFamily,17,FontStyle.Bold);
+  Place(new Label(),"VPS Field Guide    /    线路实测",24,18,450,40).Font=new Font(Font.FontFamily,17,FontStyle.Bold);
+  var week=Place(new Button(),"首周观察  /  First week",484,12,220,40);
+  week.Click+=(o,e)=>{using(var form=new WeekForm())form.ShowDialog(this);};
   Place(scope,"",24,66,680,32);scope.DropDownStyle=ComboBoxStyle.DropDownList;
   scope.Items.AddRange(new object[]{"买前对比 · Compare up to 6 permitted targets","到手复测 · Test ONE purchased server"});scope.SelectedIndex=0;
   LabelAt("每行一个获准地址，默认端口 443。One per line, e.g. host.example@443. No passwords.",109);
@@ -160,7 +162,7 @@ public class FieldForm:Form {
   foreach(var input in new Control[]{hosts,times,days,count,scope,log}) {
    input.BackColor=Color.FromArgb(32,49,44);input.ForeColor=ForeColor;
   }
-  foreach(var button in new[]{now,schedule,resume,stop,open}) {
+  foreach(var button in new[]{now,schedule,resume,stop,open,week}) {
    button.FlatStyle=FlatStyle.Flat;
    button.FlatAppearance.BorderColor=Color.FromArgb(67,94,83);
    button.ForeColor=BackColor;
@@ -200,6 +202,13 @@ public class FieldForm:Form {
  }
  [STAThread] public static int Main(string[] args){
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+  if(args.Length==1&&args[0]=="--preview-week"){
+   using(var w=new WeekForm()){
+    w.ShowInTaskbar=false;w.Opacity=0;w.StartPosition=FormStartPosition.Manual;w.Location=new Point(-30000,-30000);w.Show();w.Refresh();Application.DoEvents();
+    using(var b=new Bitmap(w.Width,w.Height)){w.DrawToBitmap(b,new Rectangle(0,0,b.Width,b.Height));b.Save("windows-week.png",System.Drawing.Imaging.ImageFormat.Png);}
+   }
+   return 0;
+  }
   using(var form=new FieldForm()){
    if(args.Length==1&&args[0]=="--preview"){
     form.hosts.Text="a.example@443\r\nb.example@8443";

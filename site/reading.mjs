@@ -7,7 +7,7 @@ export const chapters = [
     'Start here',
     ['beginner-walkthrough', 'buy', 'unbox', 'measure', 'plan', 'assistant', 'first-vps'],
   ],
-  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'week', 'worksheet', 'field']],
+  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'ip-check', 'week', 'komari', 'worksheet', 'field']],
   [
     '遇到问题',
     'Troubleshooting',
@@ -105,12 +105,28 @@ const entries = {
     'week',
     ['测线', 'TCP', 'P95', '快照', '出口'],
   ],
+  'ip-check': [
+    '卖家说是家宽，怎么核对？',
+    'Does the exit match what you bought?',
+    '先确认两次查询看的是同一个出口，再分别核对登记、路由和用途标签。这里不需要填写 IP。',
+    'Confirm the same exit first. Compare registration, routing and usage labels. No IP entry on this page.',
+    'week',
+    ['IP', '出口', 'IPv6'],
+  ],
+  komari: [
+    '测完七天，还需要天天盯着吗？',
+    'What should you keep monitoring?',
+    '家里的体验和服务器的状态需要分开看。先选想收到的提醒，再决定要不要安装 Komari。',
+    'Your device and server see different things. Choose the alerts you need before installing Komari.',
+    'worksheet',
+    ['VPS', '流量', 'SSH', '端口'],
+  ],
   week: [
     '白天能用，晚上也稳吗？',
     'Will it work through the evening?',
     '先试一次。确认测对了机器，再让电脑记录下午和晚高峰的差别。退款快到期时，先看今晚的结果。',
     'Try one check, then compare afternoons and evenings from your computer. Review tonight’s results if the refund deadline is close.',
-    'worksheet',
+    'komari',
     ['测线', 'TCP', 'P95', '流量', '备用'],
   ],
   worksheet: [

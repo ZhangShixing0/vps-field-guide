@@ -51,7 +51,7 @@ Concerned about evening slowdowns? [Schedule tests on your computer](https://zha
 
 **[Build your own report →](https://zhangshixing0.github.io/vps-field-guide/en/report.html)** The site never logs into your VPS. Test browsing and recovery yourself. You can also run [optional server checks](docs/report.en.md#server).
 
-**Still getting evening stalls?** [First-week checks](docs/week.en.md) separate Ping misses, failed connections and gaps while your computer sleeps. Try one check before choosing a duration.
+**Evening stalls?** [First-week checks](docs/week.en.md) separate Ping misses, failed connections and sleep gaps. No Python needed on Windows. [Cross-check an exit IP](docs/ip-check.en.md) against the listing or [plan ongoing Komari alerts](docs/komari.en.md).
 
 ## Two field cases from RackNerd and QQG
 

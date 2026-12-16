@@ -1,11 +1,36 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { assessExit, monitorPlan } from '../site/follow-up.mjs'
 import { route, fields, defaults } from '../site/route.mjs'
 import { clean, rows, evidenceText } from '../site/evidence.mjs'
 import { pages } from '../site/catalog.mjs'
 import { chapters, lesson } from '../site/reading.mjs'
 import { categories, glossary, searchWords } from '../site/glossary.mjs'
 import { termPieces } from '../site/inline-terms.mjs'
+
+test('exit labels require the same IP and comparable fields', () => {
+  const pair = { first: 'hosting', second: 'hosting' }
+  assert.match(assessExit(pair, true), /IPv4/)
+  assert.match(assessExit({ ...pair, same: 'no' }), /分流/)
+  assert.match(assessExit({ ...pair, same: 'yes' }), /退款期/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'unknown' }, true), /unknown/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'isp' }), /分歧/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'other' }), /无法直接比较/)
+  for (const label of ['isp', 'residential']) {
+    assert.match(assessExit({ same: 'yes', first: label, second: label }, true), /Confirm/)
+  }
+})
+
+test('monitor prompts separate client, host and independent observer', () => {
+  assert.match(monitorPlan('home'), /不安装服务/)
+  assert.match(monitorPlan('host'), /告警盲区/)
+  assert.match(monitorPlan('fleet', true), /independent observer/)
+  assert.equal(monitorPlan('__proto__'), monitorPlan('home'))
+  for (const goal of ['home', 'host', 'fleet']) {
+    assert.match(monitorPlan(goal, true), /AI-START-HERE\.md/)
+    assert.match(monitorPlan(goal, true), /Wait for approval/)
+  }
+})
 
 test('term hints preserve prose, skip URLs and avoid ambiguous substrings', () => {
   const seen = new Set()

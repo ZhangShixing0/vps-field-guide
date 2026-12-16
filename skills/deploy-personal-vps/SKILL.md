@@ -3,7 +3,7 @@ name: deploy-personal-vps
 description: Guide an authorized personal VPS from provider comparison and scheduled peak-hour tests through SSH recovery, VPN or app proxy selection, deployment, failover drills and redacted acceptance. Use for 新机选购、定时测线、自建 VPN、代理排障与验收. Respond in the user's language.
 ---
 
-# Personal VPS field guide · 3.1
+# Personal VPS field guide · 4.0
 
 ## Coach one step at a time
 
@@ -35,7 +35,11 @@ Use unbox for read-only reviews. Stop after reporting evidence and unknowns. Che
 
 For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, account permissions, proxy exceptions and both IP families. Do not assume an IP ban, disable IPv6, force TUN or clear user data by default.
 
-For intermittent stalls read week. Ask about timezone and refund cutoff. Use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the terminal open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
+For intermittent stalls read week. Ask about timezone and refund cutoff. Offer FieldProbe First week on Windows, or use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the selected tool open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
+
+For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
+
+For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
 ## Deliver evidence
 

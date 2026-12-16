@@ -1,8 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { withBase, useData } from 'vitepress'
+const localBuild = import.meta.env.VITE_WINDOWS_LOCAL === '1'
 const windowsZip =
-  import.meta.env.VITE_WINDOWS_LOCAL === '1'
+  localBuild
     ? withBase('/field-windows.zip')
     : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v3.1.0/field-windows.zip'
 const props = defineProps(['kind', 'copy', 'url']),
@@ -51,6 +52,7 @@ const later = computed(() =>
     }}
   </p>
   <a :href="windowsZip" download>{{ t('下载 Windows 测线工具', 'Download Windows helper') }} ↓</a>
+  <small v-if="!localBuild">{{ t('此版本仅支持定时测线，不含首周观察。','This build supports scheduled checks only. First week requires 4.0.') }}</small>
   <p>
     {{
       t(

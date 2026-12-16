@@ -11,6 +11,7 @@ import Atlas from './Atlas.vue'
 import TroublePath from './TroublePath.vue'
 import CaseIndex from './CaseIndex.vue'
 import WeekPlan from './WeekPlan.vue'
+import FollowUp from './FollowUp.vue'
 import './trouble.css'
 import Diagnosis from './Diagnosis.vue'
 import Guide from './Guide.vue'
@@ -95,6 +96,7 @@ export default {
     app.component('Atlas', Atlas)
     app.component('CaseIndex', CaseIndex)
     app.component('WeekPlan', WeekPlan)
+    app.component('FollowUp', FollowUp)
     app.component('TroublePath', TroublePath)
     app.component('Diagnosis', Diagnosis)
   },

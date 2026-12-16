@@ -51,6 +51,8 @@ const choices = computed(() => [
 ])
 const sources = computed(() => {
   const list = {
+    monitor: ['komari', t('长期监控', 'Monitoring'), t('七天后该保留哪些提醒？', 'Which alerts should stay on?')],
+    ip: ['ip-check', t('核对出口属性', 'Compare IP records'), t('两个库的标签不同，怎么判断？', 'What if providers disagree?')],
     week: ['week', t('首周观察', 'First-week checks'), t('晚高峰卡顿时，先看哪几个数字？', 'Which numbers help explain evening stalls?')],
     terminal: ['global-ip-leak#terminal', t('终端返回 403', 'Terminal returns 403'), t('分开核对应用路径与权限。', 'Check app routing and permissions separately.')],
     buy: [
@@ -105,7 +107,7 @@ const sources = computed(() => {
     buy: ['buy', 'measure', 'guide'],
     fix: ['diagnose', 'faq', 'report'],
     new: ['unbox', 'plan', 'report'],
-    week: ['week', 'measure', 'report'],
+    week: ['week', 'ip', 'monitor'],
     quick: ['guide', 'buy', 'plan'],
   }[key]
   if (problem.value)

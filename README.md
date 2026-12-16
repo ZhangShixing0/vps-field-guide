@@ -51,7 +51,7 @@
 
 **[生成自己的验收报告 →](https://zhangshixing0.github.io/vps-field-guide/report.html)**　网站不会登录你的 VPS。网页和断线恢复需要亲自试，[服务器检查](docs/report.md#server)可按需运行。
 
-**验收后，晚上还是偶尔卡？** [首周观察](docs/week.md)会把 Ping 未回复、建连失败和电脑休眠分开统计。先测一次，确认目标正确再决定测几天。
+**验收后，晚上还是偶尔卡？** 用[首周观察](docs/week.md)分清 Ping 未回复、建连失败和电脑休眠。Windows 版无需 Python。想确认买到的出口，试试 [IP 多源核对](docs/ip-check.md)。需要持续告警，再看 [Komari 长期监控](docs/komari.md)。
 
 ## RackNerd 和 QQG 的两次排查
 
