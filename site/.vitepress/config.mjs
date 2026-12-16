@@ -1,4 +1,5 @@
 import {addTermLinks} from '../term-markdown.mjs'
+process.env.VITE_MONITOR_WINDOWS=process.env.VFG_MONITOR_EXE?'1':'0'
 process.env.VITE_WINDOWS_LOCAL=process.platform==='win32'?'1':'0'
 import {defineConfig} from 'vitepress'
 import {fileURLToPath} from 'node:url'

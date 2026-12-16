@@ -391,6 +391,10 @@ onMounted(async () => {
           <strong>{{ lesson[1] }} <span aria-hidden="true">→</span></strong>
           <span>{{ lesson[2] }}</span>
         </a>
+        <a v-if="topic === 'week'" class="ac-field" :href="url('komari')">
+          <strong>{{ t('搭建私人监控面板', 'Build a private dashboard') }} →</strong>
+          <span>{{ t('预览三网延迟、节点出口和本机提醒。','Preview carrier latency, node exits and local alerts.') }}</span>
+        </a>
         <div class="ac-down">
           <h3>{{ t('AI 打不开 GitHub？', 'Can’t open GitHub?') }}</h3>
           <p>

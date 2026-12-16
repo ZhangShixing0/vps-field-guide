@@ -1,6 +1,34 @@
-# What should you keep monitoring?
+# How do I monitor my VPS?
 
 [简体中文](komari.md) · [English](komari.en.md)
+
+## Run your first Field Monitor check
+
+![Field Monitor demo. The bottom left shows PC connections. The top right shows connections from the VPS to carrier targets.](figures/monitor.en.png)
+
+**Read the example.** Two of 40 PC connections failed, hence the 5% reading. Both exits matched. If this happens to you, open a familiar page on the same PC. Note the time of any stall and compare it with **Afternoon and evening**. The example uses fixed sample data.
+
+Try changing regions in the [interactive demo](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en). Then pick `field-monitor-windows.zip` or `field-monitor.zip` (Python) from the [v4.1 downloads](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0). Field Monitor runs independently of any existing Komari installation.
+
+**For one connection, stop after step one.** Ask your assistant to read this chapter and `tools/monitor/README.md` and guide you one step at a time. Enter private values only on your own computer.
+
+1. **Start locally.** Extract into a new folder. Open `preview.html` for sample data. On Windows, run `FieldMonitor.exe` without administrator access. It is unsigned. Do not bypass security warnings. With the source package use `python3 field_monitor.py` or `python field_monitor.py` and Python 3.9+. Select **Connect my VPS**. Replace `192.0.2.1@443` with an authorized IPv4 address and open TCP port, confirm permission, select **Start checks** and look for a successful sample in **This PC → VPS**.
+2. **Add server data if needed.** Use an existing unprivileged SSH alias with a verified host key and non-interactive key access. Linux needs Python 3 and readable /proc. Each round reads metrics and optionally contacts up to six IPv4 targets across two regions, without installing a server process. Confirm carrier, region, port and permitted frequency with the provider. Leave unknowns blank. These paths start at the VPS. Interface rates are short samples. Use provider billing for actual traffic totals.
+3. **Verify exits and notifications.** Enter two loopback HTTP or mixed proxy ports only when each is pinned to a different node. A shared automatic port checks the current route only. Each configured port contacts ipify and Cloudflare once per round over HTTPS. Both see the exit IP. Confirm your client routing before opting in. Without an expected IP, only agreement can be checked. Verify [browsing, DNS and WebRTC](global-ip-leak.en.md) separately.
+
+### Why does an overseas connection take just a few milliseconds?
+
+One QQG test took 15 ms on the default route. Two control checks bound to Wi-Fi on the same PC each took 219 ms. A virtual adapter can answer locally. A short TCP handshake alone cannot establish end-to-end latency.
+
+Note the original reading first. If you agree to a possible direct connection from the chosen adapter, run `ipconfig` on Windows and find the active Wi-Fi or Ethernet IPv4. In **Settings**, expand **Choose an adapter** in step one, enter that address locally and start again. Only the PC-to-VPS test binds to it. A failed bind after a network change leaves a gap. Check the address and retry. Restarting clears this session’s history.
+
+### When will I get an alert?
+
+Check every 1 or 5 minutes. The same issue three rounds in a row triggers one alert, followed by a single recovery. CPU, memory and root disk use a 90% threshold. Two identical replies differing from the expected exit alert immediately. An SSH failure leaves carrier data missing. TCP failure rates and packet loss are different measurements.
+
+**Keep the launcher open.** Press Enter there to reopen the page or Q to quit. On Windows, opt in to desktop notifications and confirm a test arrives. System policy and focus mode may suppress them. Offline or sleeping computers cannot provide continuous outage alerts.
+
+The dashboard binds to loopback. Keep the launch link and real screenshots private. History uses local time and stays in memory for up to seven days of this session. Starting over clears history. Only opt-in settings store plain-text addresses, aliases and ports in `%LOCALAPPDATA%\VPSFieldGuide\FieldMonitor` or `~/.local/share/VPSFieldGuide/FieldMonitor`. Select **Stop and forget** to clear them.
 
 ## Pick a question worth an alert
 

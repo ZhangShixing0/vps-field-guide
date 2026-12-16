@@ -2,7 +2,13 @@
 from pathlib import Path
 import re
 import posixpath
+import os
+import subprocess
+import sys
 from zipfile import ZipFile, ZIP_DEFLATED
+
+sys.path.insert(0, str(Path("tools").resolve()))
+from monitor_build import FILES, pack
 
 out = Path("site/.vitepress/dist")
 skill = Path("skills/deploy-personal-vps")
@@ -46,15 +52,19 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
         bundle.write(Path("tools")/name,skill.name+"/scripts/"+name)
     for name in ("SKILL.md","agents/openai.yaml"):
         bundle.write(skill/name,skill.name+"/"+name)
-    report_images = [Path("docs/figures") / name for name in ("report.png", "report.en.png")]
-    for image in report_images:
+    guide_images = [Path("docs/figures") / name for name in ("report.png", "report.en.png", "monitor.png", "monitor.en.png")]
+    for image in guide_images:
         kit.write(image, image.relative_to("docs"))
+    for relative in FILES:
+        if relative != "check_exit.py":
+            bundle.write(Path("tools")/relative, skill.name+"/scripts/"+relative)
     references = [
+        Path("tools/monitor/README.md"),
         Path("knowledge/README.md"), Path("knowledge/README.en.md"),
         *Path("docs").glob("*.md"),
         *Path("docs/figures").glob("*.svg"),
         *Path("docs/badges").glob("*.svg"),
-        *report_images,
+        *guide_images,
         *[Path("site/public") / name for name in ("windows-guide.png", "windows-guide.en.png", "windows-week.png", "windows-week.en.png")],
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
@@ -76,7 +86,9 @@ for name in ("field-tools.zip","deploy-personal-vps.zip"):
     with ZipFile(out/name) as z:
         if z.testzip(): raise ValueError(name)
 
-import os, subprocess
+pack(out)
+if os.environ.get("VFG_MONITOR_EXE"):
+    pack(out, Path(os.environ["VFG_MONITOR_EXE"]))
 win=Path("tools/windows")
 if os.name=="nt":
     subprocess.run(["powershell.exe","-NoProfile","-File",str(win/"build.ps1")],check=True)

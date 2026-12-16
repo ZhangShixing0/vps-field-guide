@@ -26,7 +26,15 @@ test('monitor prompts separate client, host and independent observer', () => {
   assert.match(monitorPlan('host'), /告警盲区/)
   assert.match(monitorPlan('fleet', true), /independent observer/)
   assert.equal(monitorPlan('__proto__'), monitorPlan('home'))
-  for (const goal of ['home', 'host', 'fleet']) {
+  for (const en of [false,true]) {
+    const guide=monitorPlan('panel',en)
+    assert.match(guide,/Field Monitor/)
+    assert.match(guide,/ipify/)
+    assert.match(guide,/Cloudflare/)
+    assert.match(guide,/127\.0\.0\.1/)
+    assert.match(guide,/停止|stop/i)
+  }
+  for (const goal of ['home', 'host', 'fleet','panel']) {
     assert.match(monitorPlan(goal, true), /AI-START-HERE\.md/)
     assert.match(monitorPlan(goal, true), /Wait for approval/)
   }

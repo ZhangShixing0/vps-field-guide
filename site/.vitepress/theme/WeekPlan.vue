@@ -26,7 +26,7 @@ async function copy() {
 <template>
   <section class="week-plan" @change="status = ''">
     <div class="week-links">
-      <a class="win-week" :href="windowsBuild ? withBase('/field-windows.zip') : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip'" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
+      <a class="win-week" :href="windowsBuild ? withBase('/field-windows.zip') : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-windows.zip'" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
       <a v-if="!windowsBuild" href="https://github.com/ZhangShixing0/vps-field-guide/tree/main/tools/windows">{{ t('Windows 源码与构建', 'Windows source and build') }} ↗</a>
       <a :href="withBase(t('/assistant.html?stage=week','/en/assistant.html?stage=week'))">{{ t('让 AI 带我测', 'Check with AI') }} →</a>
     </div>
