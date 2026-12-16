@@ -16,6 +16,7 @@
 | 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
 | 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
 | 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想搭同款私人面板 | [Field Monitor](docs/komari.md) | 读 tools/monitor/README.md。先打开本地预览，分步验证本机 TCP、SSH、获准的三网测点、固定节点端口和提醒。不要读取用户现有监控设置。 |
 | 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
 | 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
@@ -35,6 +36,7 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
 | Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
 | Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Private dashboard | [Field Monitor](docs/komari.en.md) | Read tools/monitor/README.md. Start with the local example, then verify TCP, SSH, approved carrier targets, pinned proxy ports and alerts one step at a time. Leave existing monitoring settings untouched. |
 | Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
 | Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 

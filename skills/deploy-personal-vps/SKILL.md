@@ -39,6 +39,8 @@ For intermittent stalls read week. Ask about timezone and refund cutoff. Offer F
 
 For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
 
+For Field Monitor read `tools/monitor/README.md` and the komari chapter (under references in the offline skill). Offer the separate dashboard in a new directory. Launch the example first. With consent, run `tools/field_monitor.py` (offline skill uses `scripts/field_monitor.py`) or the local Windows app. Never send or print the session URL. Start with one approved local TCP check. Ask before using a verified SSH alias for Linux resources and carrier checks. Never invent carrier targets or use unverified labels. Before enabling exit checks explain the two HTTPS destinations and validate separate pinned loopback ports. Check deduplication, recovery and notifications without interrupting real nodes. Explain local retention, stopping, and what remained untested.
+
 For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
 ## Deliver evidence

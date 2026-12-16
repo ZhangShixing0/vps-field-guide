@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-preview="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Field Monitor · VPS Field Guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#1a8c82" d="M2 27 20 17 38 27 20 37Z"/>
+      <path fill="#081d25" d="M2 23 20 13 38 23 20 33Z"/>
+      <path fill="#38d9ae" d="M2 20 20 10 38 20 20 30Z"/>
+      <path fill="#081d25" d="M2 16 20 6 38 16 20 26Z"/>
+      <path fill="#72f4ca" d="M2 13 20 3 38 13 20 23Z"/>
+      <path fill="#103e40" d="m11 13 9-5 9 5-9 5Z"/>
+    </svg>
+    <strong>Field Monitor</strong><span class="brandSub" id="subtitle"></span>
+  </div>
+  <nav id="tools" aria-label="Tools"></nav>
+</header>
+<div id="notice" role="status"></div>
+<section id="dashboard"></section>
+<footer id="foot"></footer>
+</main>
+<dialog id="settings" aria-labelledby="wizardTitle">
+<form id="wizard" autocomplete="off">
+<div class="dialogHead"><h2 id="wizardTitle"></h2><button class="icon" type="button" data-action="close">×</button></div>
+<div id="steps"></div>
+<div id="fields"></div>
+<div id="consent"></div>
+<div id="formError" role="alert"></div>
+<div id="actions"></div>
+</form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="panel.js"></script>
+</body>
+</html>

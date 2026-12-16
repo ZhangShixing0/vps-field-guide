@@ -5,7 +5,7 @@ const localBuild = import.meta.env.VITE_WINDOWS_LOCAL === '1'
 const windowsZip =
   localBuild
     ? withBase('/field-windows.zip')
-    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip'
+    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-windows.zip'
 const props = defineProps(['kind', 'copy', 'url']),
   { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a)

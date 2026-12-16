@@ -8,7 +8,7 @@
 
 **买好 VPS，让 AI 一步步带你搭 VPN，再用自己的手机和电脑验收。**
 
-[![在线阅读](docs/badges/read.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
+[![在线阅读](docs/badges/read.svg?v=4.1.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=4.1.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
 </div>
 
@@ -28,7 +28,7 @@
 
 **第一步，用自己的电脑测线路**
 
-[下载 Windows 工具](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip)，解压后打开 `FieldProbe.exe`。有自己的服务器就选「已购 VPS」，只有商家测试地址就选「买前对比」。先点「现在测」，想对比下午和晚高峰再[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)。
+[下载 Windows 工具](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-windows.zip)，解压后打开 `FieldProbe.exe`。有自己的服务器就选「已购 VPS」，只有商家测试地址就选「买前对比」。先点「现在测」，想对比下午和晚高峰再[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)。
 
 [![线路实测主窗口。默认显示买前对比，已有服务器可切换到右侧的已购 VPS。](site/public/windows-guide.png)](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)
 
@@ -72,6 +72,16 @@
 
 </details>
 
+### v4.1 · 用 Field Monitor 看实时状态
+
+网页又卡了，先看左下角的「我的电脑 → VPS」。如果这里连接正常，再看右下角的主备出口。右上角的三网延迟测的是从 VPS 出发的另一段路。
+
+[![Field Monitor 演示数据。电脑到 VPS 的 40 次连接中有两次失败，主备出口均符合预期。点击打开交互示例。](docs/figures/monitor.png)](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)
+
+1. **先看效果。** [打开示例面板](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)，试着切换地区和时间。示例不会连接你的服务器。
+2. **测自己的 VPS。** [下载 Windows 版](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-monitor-windows.zip)并解压，打开 `FieldMonitor.exe`，点「连接我的 VPS」。填自己的 IPv4 和开放端口，勾选许可，点「开始监测」。程序未签名，请保留系统安全防护。也可用 [Python 源码版](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-monitor.zip)。
+3. **按需加功能。** 在[监控教程](https://zhangshixing0.github.io/vps-field-guide/komari.html)展开「让 AI 一步步带我搭建」，再加服务器资源、获准的三网测点、主备出口和提醒。地址只在本机填写。保留启动窗口，按回车重开面板，输入 `Q` 退出。
+
 ## RackNerd 和 QQG 的两次排查
 
 **手机能连，电脑却连不上。** 测 RackNerd 时，手机用移动数据，电脑用 Wi-Fi。想分清是设备还是网络的问题，先让手机连上电脑的 Wi-Fi 再试。[看当时的排查记录](docs/cases.md#racknerd)
@@ -94,7 +104,7 @@
 <details>
 <summary>下载工具、AI 部署 Skill 和验收表</summary>
 
-- [让 AI 阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.0 工具与发布说明](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.0.0)
+- [让 AI 阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.1 工具与发布说明](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0)
 - [SSH 交接与晚高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html) · [一页验收表](templates/acceptance.md) · [逐项验收方法](docs/acceptance.md)
 - [离线排障手册](knowledge/README.md) · [实测与社区反馈](https://zhangshixing0.github.io/vps-field-guide/cases.html) · [34 位作者的 45 条 X 帖子](docs/x-reading-list.md)
 - [为什么网上测速快，手机却超时](docs/community-notes.md#qqg) · [怎样确认 SSH 设置生效](docs/community-notes.md#ssh)

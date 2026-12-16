@@ -8,7 +8,7 @@
 
 **Let AI guide your VPN setup, then test it on your own phone and computer.**
 
-[![Read online](docs/badges/read.en.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+[![Read online](docs/badges/read.en.svg?v=4.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=4.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
 </div>
 
@@ -28,7 +28,7 @@
 
 **1. Test from the computer you use every day**
 
-[Download FieldProbe for Windows](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip), extract the ZIP and open `FieldProbe.exe`. Choose **My VPS** for your own server or **Compare offers** for a provider's test address. Start with **Now**. To compare afternoons and evenings, [schedule a test](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host).
+[Download FieldProbe for Windows](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-windows.zip), extract the ZIP and open `FieldProbe.exe`. Choose **My VPS** for your own server or **Compare offers** for a provider's test address. Start with **Now**. To compare afternoons and evenings, [schedule a test](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host).
 
 [![FieldProbe opens on Compare offers. Select My VPS to test a server you own.](site/public/windows-guide.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host)
 
@@ -72,6 +72,16 @@ The client waited longer before trying the backup in the last trial. These times
 
 </details>
 
+### v4.1 · Check your connection with Field Monitor
+
+When a page stalls, start with **This PC → VPS** at bottom left. If the connection is healthy, check the primary and backup exits at bottom right. The carrier chart measures a separate path starting at the VPS.
+
+[![Field Monitor demo. Two of 40 connections from this PC failed. Both node exits matched. Open the interactive example.](docs/figures/monitor.en.png)](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en)
+
+1. **Explore the [demo](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en).** Switch regions and time windows. The demo never contacts your VPS.
+2. **Check your VPS.** Extract the [Windows app](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-monitor-windows.zip), open `FieldMonitor.exe` and select **Connect my VPS**. Enter an authorized IPv4 address and open port, confirm permission and select **Start checks**. The app is unsigned. Keep system protections enabled. A [Python version](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-monitor.zip) is available.
+3. **Add what you need.** Expand **Walk me through setup with AI** in the [monitoring guide](https://zhangshixing0.github.io/vps-field-guide/en/komari.html) to add resource readings, authorized carrier targets, exit checks and alerts. Enter addresses locally. Keep the launcher open, press Enter to reopen the panel or type `Q` to quit.
+
 ## Two field cases from RackNerd and QQG
 
 **RackNerd worked on a phone but failed on a laptop.** The phone used mobile data and the laptop used Wi-Fi. Two things changed at once. Put the phone on the laptop’s Wi-Fi and try again to narrow down the cause. [Read the field notes](docs/cases.en.md#racknerd)
@@ -94,7 +104,7 @@ The client waited longer before trying the backup in the last trial. These times
 <details>
 <summary>Download tools, the AI setup skill and a test sheet</summary>
 
-- [AI instructions](AI-START-HERE.md) · [Download the skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.0 tools and release notes](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.0.0)
+- [AI instructions](AI-START-HERE.md) · [Download the skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.1 tools and release notes](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0)
 - [SSH handover and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html) · [Test sheet](templates/acceptance.en.md) · [Verification steps](docs/acceptance.en.md)
 - [Offline troubleshooting guide](knowledge/README.en.md) · [Tests and community reports](https://zhangshixing0.github.io/vps-field-guide/en/cases.html) · [45 posts from 34 authors](docs/x-reading-list.en.md)
 - [Why a fast benchmark can coexist with a timeout](docs/community-notes.en.md#qqg) · [Check effective SSH settings](docs/community-notes.en.md#ssh)
