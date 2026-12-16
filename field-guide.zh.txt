@@ -17,6 +17,11 @@ https://github.com/ZhangShixing0/vps-field-guide
 | 刚买好 | [首次登录](docs/unbox.md) · [选择路线](docs/plan.md) · [登录与恢复](docs/field.md) | 从商家控制台验证登录。保留恢复通道，区分整机 VPN、访问内网和部分应用代理。 |
 | 连接异常 | [按症状排查](knowledge/README.md) · [常见问题](docs/faq.md) · [RackNerd 和 QQG 实录](docs/cases.md) | 保留可用配置。固定设备换网络，或固定网络换设备，一次只改一个条件。 |
 | 已搭建 | [验收](docs/acceptance.md) · [记录表](templates/acceptance.md) | 在实际设备上检查网页出口和断线恢复。区分网页、DNS、WebRTC，按需测试备用和回切。 |
+| 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
+| 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
+| 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
+| 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
 给出一条推荐路线和理由。只问下一步所缺的一件事。每轮说明在哪操作、该看到什么、什么情况要停下，等待反馈。不能执行时提供手动步骤。改动前先确认范围、备份和恢复办法。不要索取密码、私钥或完整配置。把用户反馈和实测分开记录，列出失败、未测项和下一步，只分享脱敏结论。
 
@@ -31,6 +36,11 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | New VPS | [First login](docs/unbox.en.md) · [Route](docs/plan.en.md) · [Recovery](docs/field.en.md) | Verify provider console access. Preserve recovery and distinguish a whole-device VPN, private network access and selected apps. |
 | Connection issues | [Troubleshooting](knowledge/README.en.md) · [FAQ](docs/faq.en.md) · [RackNerd and QQG cases](docs/cases.en.md) | Preserve working settings. Hold the device or network constant and change one thing at a time. |
 | Already set up | [Checks](docs/acceptance.en.md) · [Worksheet](templates/acceptance.en.md) | Verify web exit and recovery on real devices. Separate web, DNS and WebRTC checks. Test failover and return if applicable. |
+| Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
+| Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
+| Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
+| Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 
 Recommend one route and explain why. Ask one missing question as needed. Give one action, its location, expected result and stop condition. Wait for feedback. Guide manually when execution is unavailable. Verify scope, backups and recovery before changes. Never request passwords, keys or full profiles. Separate user reports from measurements. List failures, untested items and the next step. Share only redacted conclusions.
 
@@ -40,7 +50,7 @@ name: deploy-personal-vps
 description: Guide an authorized personal VPS from provider comparison and scheduled peak-hour tests through SSH recovery, VPN or app proxy selection, deployment, failover drills and redacted acceptance. Use for 新机选购、定时测线、自建 VPN、代理排障与验收. Respond in the user's language.
 ---
 
-# Personal VPS field guide · 3.1
+# Personal VPS field guide · 4.0
 
 ## Coach one step at a time
 
@@ -65,6 +75,18 @@ In the downloadable archive use `references/docs/`, `references/templates/` and 
 3. For a new or existing host, inspect OS, interfaces, listeners, active services, firewall and effective SSH settings read-only. Follow field. Preserve existing sessions, test console recovery, verify host fingerprint independently, back up and test restore. Prove new login and privilege in a second session before tightening access. Respect MFA. Stop on identity mismatch, missing recovery or configuration errors. Protect working services and explain changes, rollback and blast radius before applying them within scope.
 4. For selected apps, start with the verified TCP example in beginner-walkthrough if compatible. For whole-device or private routes, follow first-vps and prove WireGuard UDP handshake, routes and return paths. Restrict private prefixes to authorized networks. If UDP fails, follow hysteria-timeout for observation principles, check the actual protocol and avoid claiming that an app proxy covers a private subnet. Resolve shared NAT mappings and IPv6 access before deployment. Adapt OS, client and version deliberately. Never blindly run remote scripts or overwrite live configuration. Use local secret generation, restrictive permissions and verified TLS.
 5. Verify one entry independently before adding another. For service failure use failover-test. For host failure require independent infrastructure and test shared upstream loss. Keep exit policy explicit. Never silently fall back to direct traffic when a fixed exit is required. Perform disruptive drills only on authorized isolated profiles or agreed maintenance windows. Restore and retest after the drill.
+
+## Inspection and follow-up
+
+Use unbox for read-only reviews. Stop after reporting evidence and unknowns. Check actual SSH listeners including socket activation, cloud rules and Docker port publishing. Inspect memory pressure, free disk and log growth before proposing changes. A high port, kernel tuning, swap or a dashboard is optional. Confirm recovery and a separate key login before retiring an old path.
+
+For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, account permissions, proxy exceptions and both IP families. Do not assume an IP ban, disable IPv6, force TUN or clear user data by default.
+
+For intermittent stalls read week. Ask about timezone and refund cutoff. Offer FieldProbe First week on Windows, or use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the selected tool open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
+
+For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
+
+For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
 ## Deliver evidence
 
@@ -284,6 +306,18 @@ ssh -p 22 USER@HOST
 
 核对同一算法的指纹再接受。不同或找不到公钥时先向商家核实。登录后再执行 whoami。保留原窗口，按[登录交接](beginner-walkthrough.md#access)验证第二个窗口能用密钥登录。失败时保留原认证方式，通过救援窗口恢复备份。
 
+<a id="inspect"></a>
+## 动手前，先看哪些地方不能改
+
+还不确定机器上有什么？在 AI 部署页选「刚买好 VPS → 先验机，不做改动」。给自己留一张表，逐项填**改动前、建议、实际改动、复测结果、恢复办法**。只验机时在建议处停止。密码、私钥和完整配置留在本机。
+
+| 看到什么 | 先做什么 |
+| --- | --- |
+| 想关闭密码登录 | 确认控制台能重新登录，保留原 SSH 窗口，备份并确认能恢复。配置语法检查通过后，从另一条独立连接验证密钥和所需管理权限。失败就保留原入口。无需为了验机换端口。 |
+| Ubuntu 24.04 改了端口仍没变 | 查看实际监听、有效配置和 `ssh.socket`，核对主机及云防火墙。只有新路径实测通过才考虑停旧入口。[Ubuntu 说明](https://discourse.ubuntu.com/t/sshd-now-uses-socket-based-activation-ubuntu-22-10-and-later/30189) |
+| 内存小或磁盘快满 | 看可用内存、内存不足记录、交换空间、日志增长和剩余磁盘。没有证据时先保留现状。不要把 BBR、ZRAM、Swap 都当成必选项。 |
+| 已有 Docker 服务 | 逐项核对容器发布端口、绑定地址和云防火墙。只看 UFW 可能漏掉已发布的服务。保留当前容器与数据卷。[Docker 说明](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw) |
+
 <a id="tunnel"></a>
 ## 3 · 搭好后再用手机检查
 
@@ -347,6 +381,150 @@ python3 field_probe.py --at 11:00,16:00,20:30 --days 2 --count 30
 对实际 VPS 重复同样时段，在试用期内补做握手、手机网页和晚高峰实际下载。每次运行在当前目录生成独立的 my-report 文件夹，内有可直接阅读的 report.md 和供网站导入的 measurements.json。分别保存买前和到手记录。
 
 可选出口核对需要本机已运行 HTTP 或 mixed 代理。加上 `--verify-exit 7890` 并换成实际端口。仅启动时通过代理访问 ipify 和 Cloudflare，对照终端私下输入的预期地址。普通 Ping 和 TCP 仍按操作系统路由。出口核对不覆盖浏览器、DNS、WebRTC 或 UDP。文件不写目标地址和出口原值，时间、端口与结果仍可能识别环境，分享前检查。
+
+=== docs/week.md ===
+# 验收后的首周观察
+
+[简体中文](week.md) · [English](week.en.md)
+
+## 先确认今晚能测到什么
+
+刚能打开网页，先记下**退款截止时间**。只有一天试用期，就今晚看一轮，别等到第七天。还没买机器时用[买前测线](measure.md)。如果你只想看一次是否能连，测完第一轮就可以停。
+
+## Windows 直接用 FieldProbe
+
+从[在线首周观察](https://zhangshixing0.github.io/vps-field-guide/week.html)下载。若线上还没更新到 4.0，可在仓库的 `tools/windows` 目录查看构建说明。
+
+1. 解压 4.0 版 `field-windows.zip`，打开 `FieldProbe.exe`，点右上角「首周观察」。无需 Python，程序未签名。只使用可信来源，不要为运行它关闭系统保护。
+2. 分别填写获准测试的 IPv4 和已开放的 TCP 端口，也可以在地址框粘贴 `IPv4@端口`。需要对照时再展开「添加对照地址」。点「试一次」，确认 TCP 能连，纯 UDP 服务请用实际应用验证。
+3. 按退款期限选 1、3 或 7 天，选电脑时间或北京时间。查偶发卡顿选 1 分钟，只看趋势选 5 分钟。点「开始观察」，可最小化。休眠期间留空，到期自动停止。关闭程序或重启电脑后要另开一轮。
+4. 点「查看报告」打开 `week.html`，可切换语言或打印为 PDF。报告与逐轮记录 `samples.csv` 保存在 `%LOCALAPPDATA%\VPS Field Guide` 下的独立目录里。需要提前结束就点「停止观察」。[跳到结果解读](#read-week)。
+
+## macOS、Linux 或 Python 命令行
+
+1. 在平时上网的电脑装好 [Python 3.9 或更新版本](https://www.python.org/downloads/)。[下载工具包](https://zhangshixing0.github.io/vps-field-guide/field-tools.zip)并解压。也可以从仓库下载 `tools/week_watch.py` 和 `tools/field_probe.py` 放在一起。在该文件夹打开终端。
+2. 运行下方命令。Windows 可将 `python3` 换成 `py -3`。只在本机输入自己的 **IPv4@已开放的 TCP 端口**，例如用自己的值替换 `192.0.2.1@443`。不用密码。纯 UDP 服务无法用这项测试验收。
+3. 两项对照都可回车跳过。知道路由器网关与另一台获准测试、平时能回 Ping 的主机时，分别填它们的 IPv4。使用系统当前路由，先确认现有代理或 TUN 是否接管了测试。换网络或节点时另开一轮。
+
+```sh
+python3 week_watch.py --once
+```
+
+打开终端给出的 `my-report-week-…/week.html`。TCP 失败 0/1 表示这一次连上了。若失败，先核对目标服务和端口。只看到横线说明没有可用结果，先核对系统能否运行 ping。
+
+## 选一天还是七天
+
+先用同一台电脑、同一网络观察一个工作日晚间。怀疑偶发卡顿时，再把下面的 1 换成 7。每轮只向主机发一次 Ping 和一次 TCP 建连，另有可选的两次对照 Ping。不会登录服务器或下载测速文件。
+
+```sh
+python3 week_watch.py --days 1
+```
+
+- 电脑时区与实际使用地区不同？需要北京时间时加 `--beijing`。下午取 14–17 时，晚高峰取 19–23 时，均不含结束时刻。其余时段作为参照。观察期间别改电脑时区。
+- 默认每分钟一次，七天计划 10,080 轮。若每轮主机收发合计约 0.5–1.5 KB，约用 5–15 MB。重试和计费方式会影响用量。只看趋势可加 `--interval 5`，短时卡顿可能漏掉。
+- 可以关网页，**保留终端**。睡眠时无法采样，唤醒后跳过错过的时段。按 Ctrl+C 保存并停止。关机或关闭进程会中断，重启后另开一轮。没有安装后台服务。
+- 结果会写入本地 `week.html` 和 `samples.jsonl`。以更新时间和终端状态为准。报告不写目标地址，时间和结果仍应私下保留。它与验收页使用的 `measurements.json` 是两份不同的报告。
+
+<a id="read-week"></a>
+
+## 晚上卡了，先看这三行
+
+电脑还在运行但本机断网时，测试也可能记录失败。先标出这些时段，别把它们都算成 VPS 故障。
+
+| 同一时刻的现象 | 下一步 |
+| --- | --- |
+| 网关也不回包 | 先确认网关平时能回复，再靠近路由器或换网线复测。电脑休眠留空。 |
+| 两个对照正常，只有 VPS 的 Ping 没回 | 看 TCP 和实际网页。同一台手机换移动数据复测。暂时不能把问题定在某家运营商。 |
+| TCP 能连，但偶尔等很久 | 看超过 1 秒的次数、成功建连的 P95 和失败次数。对照那一分钟的网页体验，检查服务负载及上游出口。 |
+
+**我们的 QQG 排查**。最初连续观察的两小时里，同步对照有 119 组有效记录，另有 1 组缺测。12 次 Ping 没回，119 次 TCP 都连上，其中 8 次超过 1 秒。另做的主备网页检查各通过 8 次。用同一份记录模拟五分钟一次，按五种起始分钟分别取样，最多只看到 3 次慢连接，最少一次也看不到。这是短时记录，无法预判整周。
+
+卡顿时记下时间、应用、网络和是否恢复。检查[网页与终端差异](global-ip-leak.md#terminal)，再用[验收记录表](../templates/acceptance.md)补上手机、网页和备用恢复。退款到期前，综合真实失败、覆盖时段、续费价和下一步复测来决定去留。
+
+## 什么时候需要 Komari
+
+单台机器不必先装面板。想在电脑关机时也记录 CPU、内存和带宽，或管理多台机器，再参考 [Komari 长期监控与告警验收](komari.md)。服务端记录无法补出家中 Wi-Fi 的数据。面板与主机同机时，整机故障可能同时失去告警。
+
+先确认资源余量、历史保留期、监控授权和备份方式。只看状态时优先私有访问，关闭不需要的终端与远程执行功能。探针令牌留在本机。先试一次通知和恢复。七天后按需求决定是否保留，调低频率时同步修改连续失败与缺测告警的时间窗。
+
+=== docs/ip-check.md ===
+# 卖家说是家宽，怎么核对？
+
+[简体中文](ip-check.md) · [English](ip-check.en.md)
+
+## 先看清楚，买的到底是什么
+
+把商品页原话和退款时间保存在本机。“固定”说的是地址会不会变，“独享”说的是有没有别人用，“家宽”说的是最后一段网络怎么接入。这三件事要分别核实。商家只承诺静态 ISP 时，先让对方说明交付方式。
+
+**先确认比较的是同一个地址。** 在同一设备、同一应用、同一网络下核对实际访问的出口，IPv4 和 IPv6 分开记。遇到一个页面同时出现国内和海外地址，先[检查网页、终端和分流](global-ip-leak.md#terminal)。两次地址不同就先停在这里。入口服务器地址和最终出口也可能不同。
+
+## 不写代码，找两份独立证据
+
+1. 只查获准核对的公网地址。打开外部查询服务会向对方披露访问来源和你提交的地址。只填 IP，绝不填整行代理配置、端口、账号或密码。
+2. 在 [IPinfo](https://ipinfo.io/) 和 [MaxMind 演示](https://www.maxmind.com/en/geoip-demo) 分别查同一地址。记下日期、产品名、**字段名和原文**。只比较明确描述地址用途的字段。若页面要求账号或只有 ISP 名称、城市、风险分、代理检测，就选“没有可用字段”。两个查分站也可能用了同一份数据。
+3. 用 [RIPEstat](https://stat.ripe.net/) 查路由起源，用下方工具核对网段登记。登记名称表示地址资源的记录，起源 ASN 表示观察到谁在发布这段路由。这两项都无法证明最后一公里接到了家庭。城市信息也有[定位误差](https://support.maxmind.com/hc/en-us/articles/4407630607131-Geolocation-Accuracy)。
+
+**一个容易误判的例子**。某个页面给出 84 分，同时标了 Hosting。把 Hosting 记作一条用途分类。84 分和“未检测到代理”都不能当第二份住宅证据。另一处如果只列出了运营商，结论仍是用途未知。
+
+## 可选，用 Python 查登记和路由
+
+在源码仓库的 `tools` 目录或解压后的 4.0 工具包里打开终端。需要 Python 3.9 或更高版本，Windows 可用 `py -3` 替换 `python3`。
+
+```sh
+python3 ip_evidence.py
+```
+
+看到说明后，愿意向外部服务披露地址才输入 `YES`，再单独输入公网 IPv4 或 IPv6。工具从 IANA 的 [IPv4](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml) 或 [IPv6](https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml) 目录查找注册局，向对应注册局和 [RIPEstat](https://stat.ripe.net/docs/data-api/api-endpoints/network-info) 提交地址。只在终端显示时间、登记名称和路由起源，不自动读取出口或写报告。某一项未知时保留另一项，稍后再查。
+
+## 到底要不要换
+
+| 查到的结果 | 退款期内可以做什么 |
+| --- | --- |
+| 两处都写机房，订单明确承诺家庭宽带 | 保存截图，尽快让商家核实、换货或按条款退款。 |
+| 机房和住宅各一票，或只有 ISP 标签 | 请商家解释接入和独享条款，取得可复核的证据。 |
+| 两处都标住宅 | 再核实是否固定、是否独享，以及自己的应用能否持续使用。 |
+
+可以把这段发给售后，截图遮住地址和凭据。
+
+> 商品页写的是【原文】。我在【日期】查了同一出口，两份用途字段分别是【来源与结果】和【来源与结果】。请确认是否由家庭宽带线路接入、是否独享，以及不符时的更换或退款期限。
+
+换过出口后，再在同一个应用复测，并把结论记入[验收表](../templates/acceptance.md)。
+
+=== docs/komari.md ===
+# 测完七天，还需要天天盯着吗？
+
+[简体中文](komari.md) · [English](komari.en.md)
+
+## 先选一个值得提醒你的问题
+
+| 你想知道什么 | 在哪里测 | 电脑关机后 |
+| --- | --- | --- |
+| 家里晚上打开网页慢吗 | 在常用电脑跑[首周观察](week.md)，卡顿时用手机对照 | 家里的记录会留空 |
+| 服务器内存够吗，流量有异常吗 | 在服务器装采集程序 Agent，将结果送到私有 Komari 面板 | 两者还在运行就能记录 |
+| 机器整台掉线，谁来提醒我 | 把面板或外部检查放到另一台独立运行的设备 | 接收通知的渠道也要能独立工作 |
+
+网页可以关。只靠 Windows 本机提醒时，电脑关机就收不到提醒。面板和 Agent 都在同一台 VPS 上时，这台机器彻底离线可能一条告警也发不出。只想知道家里晚高峰卡不卡，先做第一行就够了。
+
+## 决定用 Komari，再按这个顺序做
+
+1. **留一份安装前记录。** 记下 CPU、可用内存、剩余磁盘、当前服务和端口。给原有业务做一次网页检查，留好控制台恢复方式。已有面板时先核对版本与备份，避免重复安装。
+2. **先限制访问，再启动面板。** 按环境选[官方二进制](https://komari-monitor.github.io/komari-document/install/binary.html)或 [Docker](https://komari-monitor.github.io/komari-document/install/docker.html)。初次只允许本机或受信私网访问，容器示例里的端口映射也要检查。私下取初始凭据并立刻更换。启用私有模式，退出账号后复查主机详情和[接口](https://komari-monitor.github.io/komari-document/dev/api.html)的可见范围。不能确认时先保持仅本机访问。
+3. **先接一台。** 每台机器单独创建 Agent 凭据，跨主机上报时验证 HTTPS 证书。只读监控参考[低权限运行说明](https://komari-monitor.github.io/komari-document/faq/agent-no-root.html)，给 Agent 启用 [`--disable-web-ssh`](https://komari-monitor.github.io/komari-document/dev/agent.html) 关闭网页终端和远程执行等控制功能。确认时间在更新，再加下一台。
+4. **给记录设期限。** 先看一天的内存和磁盘增长，再决定保留几天。备份配置、数据库及独立存储。Docker 版核对 `/app/data` 对应的宿主机目录。备份加密，在隔离环境试恢复。令牌、日志、完整截图都留在私有位置。
+
+## 每分钟都要测吗
+
+先把 Agent 上报资源、定时探测网络、检查网页这三件事分开。以下是起步建议，实际频率以自己的配置和预算为准。
+
+- **查偶发卡顿**。只对获准目标每分钟轻测一次，同一时刻看家中 TCP、实际网页和服务器负载。连续几天后复盘。机房发往运营商的结果只代表那条路径。
+- **只看长期趋势**。网络探测改成每 5 分钟一次，网页检查可从每 15 分钟一次开始。先用小页面，别反复跑下载测速。核对面板和商家实际计费流量，[首周观察](week.md)的估算只涵盖本机轻测。
+- **要收离线通知**。连续 3 次失败才报，间隔 1 分钟大约要等 2 到 3 分钟，改为 5 分钟大约等 10 到 15 分钟，另加超时和投递耗时。给“没收到数据”单设提醒，恢复也要通知。需要更快发现时，先缩短关键项目的间隔。
+
+## 用十分钟验收提醒
+
+1. 从面板发测试通知，确认你实际看到了，并标明是哪台主机。只用本机和面板时，记下需要哪些程序保持运行。
+2. 用单独的测试检查项和可控的测试服务，短暂制造一次失败再恢复。不要停真实节点。核对异常时间、收到提醒的时间和恢复时间。间隔长时多等几个周期。
+3. 没有独立观察点，就在[验收表](../templates/acceptance.md)明确写“整机离线提醒未验证”。一天后复查原有网页、资源、磁盘和流量。如果新增开销影响业务，先停新增检查，再停新增 Agent，撤销令牌，最后按备份恢复面板配置。不要删除原来的业务数据。
 
 === docs/field.md ===
 # 两条社区建议，怎样用在自己的 VPS 上
@@ -748,6 +926,12 @@ sudo bash ./wireguard-install.sh install -i
 
 如果 AI 读不到 GitHub，把[手册文本](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)和指令一起发过去。文件只有公开资料，可以先打开看看。
 
+## 什么时候换指令
+
+「刚买好 VPS」默认带你完成搭建。只想检查时选「先验机，不做改动」。内存或磁盘紧张、已运行 Docker 时选相应场景。[新机检查清单](unbox.md#inspect)解释每种选择会核对什么。
+
+网页正常但命令行工具报错时，选「排查故障 → 网页能打开，终端报 403」。已经能上网，想看晚高峰是否稳定，选「首周观察」，先看[测线方法](week.md)。复制指令不会启动监测。
+
 ## 遇到故障时
 
 打开[按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)，选一个和自己情况最接近的问题。跟着提示试一次，选择实际结果，再点「预览 AI 排障指令」。不清楚怎么操作就选「还没试过」。也可以直接读[八种排查方法](../knowledge/README.md)。
@@ -1063,6 +1247,13 @@ sudo timeout 120 tcpdump -nn -q -i ens3 'udp port 443'
 
 [Mihomo 用户报告](https://github.com/MetaCubeX/mihomo/issues/1594)提醒我们保留具体 DNS 配置和版本做对照。加密 DNS 仍要检查连接走哪条路。参阅 [DNS 配置](https://wiki.metacubex.one/config/dns/)、[TUN 路由](https://wiki.metacubex.one/config/inbound/tun/)和 [WebRTC 地址处理标准](https://www.rfc-editor.org/rfc/rfc8828.html)。启用严格路由可能影响局域网或其他 VPN，先保留恢复路径。
 
+<a id="terminal"></a>
+## 浏览器能打开，终端为什么报 403？
+
+1. 同一设备、同一网络，先确认网页和报错工具访问的是不是同一个服务、账号和权限范围。网页首页能打开，不能证明 API 有访问权限。[403 表示请求被拒绝](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403)，不能单凭它判定 IP 被封。
+2. 在浏览器和终端分别访问同一个获准的回显服务。私下比较 IPv4、IPv6 和代理连接记录，再查报错应用的代理设置及例外。[curl 会读取代理环境变量](https://everything.curl.dev/usingcurl/proxies/env.html)，具体应用可能有自己的设置。只分享“一致、不同、未测”，不要复制环境变量值、请求头或令牌。
+3. 先试临时浏览器会话或新终端，保留原会话。路径一致时核对认证、服务权限和服务状态。路径不同时，一次只改一个已确认的设置，用原请求复测。避免一上来清掉所有缓存、强开全局 TUN 或[关闭 Windows IPv6](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows)。
+
 ## 我们怎么判定这次修复有效
 
 核对 GLOBAL 的实际选择、让加密 DNS 经代理、调整 Windows TUN 严格路由后，Chrome 和 Edge 新会话的网页回显符合预期，DNS 本轮只观察到 Cloudflare 解析器，WebRTC 公网候选符合预期。修复前 WebRTC 已出现过两种结果，几项修改也同时发生，无法单独归因。
@@ -1197,6 +1388,19 @@ curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 8 -
 # 生成本次 VPS 验收报告
 
 失败优先，其次是冲突、缺项、待复核。全部满足才显示通过。可随时导出部分报告。未提供服务器快照会保留缺项。结果仅适用于本轮网络和时间。
+
+验收后想知道晚上会不会卡？[开始首周观察](week.md)，用同一台设备对照下午和晚高峰。七天报告在电脑上直接打开。
+
+## 打开报告，先看下一步
+
+1. Windows 版检测完成后点「查看报告」，或在结果文件夹打开 `report.html`。买前结果按填入顺序标为 A 到 F。首周观察的 `week.html` 单独记录长期趋势。
+2. 已经买好 VPS 时，选择「已购 VPS」重测。只把 `measurements.json` 导入验收页，再补充网页、出口和断线恢复等实际体验。含地址的 `private-session.json` 只用于本机续测。
+3. 选择「下载验收报告 · HTML」，双击打开。先看结论和下一步，需要时展开逐轮明细。右上角可切换中英文，电脑上可打印为 PDF。需要给 AI 阅读时可另存 Markdown。
+
+HTML 在浏览器内离线显示，需要启用 JavaScript。报告包含检测时间和端口，请私下保存。
+![离线验收报告示例，顶部显示结论和下一步，下方对比平峰、下午和晚高峰的连接情况。](figures/report.png)
+
+**图中为演示数据。** 晚高峰 30 次连接成功 24 次，成功率为 80%。建议在同一时段复测，同时打开常用网页。只凭这 6 次 TCP 连接失败，还无法判断是哪段网络出了问题。
 
 ## 分享线路体检图
 

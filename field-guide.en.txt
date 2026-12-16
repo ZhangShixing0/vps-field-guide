@@ -17,6 +17,11 @@ https://github.com/ZhangShixing0/vps-field-guide
 | 刚买好 | [首次登录](docs/unbox.md) · [选择路线](docs/plan.md) · [登录与恢复](docs/field.md) | 从商家控制台验证登录。保留恢复通道，区分整机 VPN、访问内网和部分应用代理。 |
 | 连接异常 | [按症状排查](knowledge/README.md) · [常见问题](docs/faq.md) · [RackNerd 和 QQG 实录](docs/cases.md) | 保留可用配置。固定设备换网络，或固定网络换设备，一次只改一个条件。 |
 | 已搭建 | [验收](docs/acceptance.md) · [记录表](templates/acceptance.md) | 在实际设备上检查网页出口和断线恢复。区分网页、DNS、WebRTC，按需测试备用和回切。 |
+| 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
+| 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
+| 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
+| 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
 给出一条推荐路线和理由。只问下一步所缺的一件事。每轮说明在哪操作、该看到什么、什么情况要停下，等待反馈。不能执行时提供手动步骤。改动前先确认范围、备份和恢复办法。不要索取密码、私钥或完整配置。把用户反馈和实测分开记录，列出失败、未测项和下一步，只分享脱敏结论。
 
@@ -31,6 +36,11 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | New VPS | [First login](docs/unbox.en.md) · [Route](docs/plan.en.md) · [Recovery](docs/field.en.md) | Verify provider console access. Preserve recovery and distinguish a whole-device VPN, private network access and selected apps. |
 | Connection issues | [Troubleshooting](knowledge/README.en.md) · [FAQ](docs/faq.en.md) · [RackNerd and QQG cases](docs/cases.en.md) | Preserve working settings. Hold the device or network constant and change one thing at a time. |
 | Already set up | [Checks](docs/acceptance.en.md) · [Worksheet](templates/acceptance.en.md) | Verify web exit and recovery on real devices. Separate web, DNS and WebRTC checks. Test failover and return if applicable. |
+| Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
+| Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
+| Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
+| Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 
 Recommend one route and explain why. Ask one missing question as needed. Give one action, its location, expected result and stop condition. Wait for feedback. Guide manually when execution is unavailable. Verify scope, backups and recovery before changes. Never request passwords, keys or full profiles. Separate user reports from measurements. List failures, untested items and the next step. Share only redacted conclusions.
 
@@ -40,7 +50,7 @@ name: deploy-personal-vps
 description: Guide an authorized personal VPS from provider comparison and scheduled peak-hour tests through SSH recovery, VPN or app proxy selection, deployment, failover drills and redacted acceptance. Use for 新机选购、定时测线、自建 VPN、代理排障与验收. Respond in the user's language.
 ---
 
-# Personal VPS field guide · 3.1
+# Personal VPS field guide · 4.0
 
 ## Coach one step at a time
 
@@ -65,6 +75,18 @@ In the downloadable archive use `references/docs/`, `references/templates/` and 
 3. For a new or existing host, inspect OS, interfaces, listeners, active services, firewall and effective SSH settings read-only. Follow field. Preserve existing sessions, test console recovery, verify host fingerprint independently, back up and test restore. Prove new login and privilege in a second session before tightening access. Respect MFA. Stop on identity mismatch, missing recovery or configuration errors. Protect working services and explain changes, rollback and blast radius before applying them within scope.
 4. For selected apps, start with the verified TCP example in beginner-walkthrough if compatible. For whole-device or private routes, follow first-vps and prove WireGuard UDP handshake, routes and return paths. Restrict private prefixes to authorized networks. If UDP fails, follow hysteria-timeout for observation principles, check the actual protocol and avoid claiming that an app proxy covers a private subnet. Resolve shared NAT mappings and IPv6 access before deployment. Adapt OS, client and version deliberately. Never blindly run remote scripts or overwrite live configuration. Use local secret generation, restrictive permissions and verified TLS.
 5. Verify one entry independently before adding another. For service failure use failover-test. For host failure require independent infrastructure and test shared upstream loss. Keep exit policy explicit. Never silently fall back to direct traffic when a fixed exit is required. Perform disruptive drills only on authorized isolated profiles or agreed maintenance windows. Restore and retest after the drill.
+
+## Inspection and follow-up
+
+Use unbox for read-only reviews. Stop after reporting evidence and unknowns. Check actual SSH listeners including socket activation, cloud rules and Docker port publishing. Inspect memory pressure, free disk and log growth before proposing changes. A high port, kernel tuning, swap or a dashboard is optional. Confirm recovery and a separate key login before retiring an old path.
+
+For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, account permissions, proxy exceptions and both IP families. Do not assume an IP ban, disable IPv6, force TUN or clear user data by default.
+
+For intermittent stalls read week. Ask about timezone and refund cutoff. Offer FieldProbe First week on Windows, or use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the selected tool open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
+
+For exit classification, read ip-check. Compare the same exit and address family privately. Get consent before disclosing any address externally. Offer ip_evidence.py for public registry and routing records. Never infer home broadband from ASN, risk score or ISP name.
+
+For long-term monitoring read komari. Start with the goal and current resources. Explain same-host blind spots, private access, retention, agent privileges, notification and recovery tests and rollback. Installing agents or changing alert channels needs separate authorization.
 
 ## Deliver evidence
 
@@ -284,6 +306,18 @@ ssh -p 22 USER@HOST
 
 Compare fingerprints for the same algorithm before accepting. Verify unexpected or missing keys with the provider. Run whoami again. Keep this window open and [test key login](beginner-walkthrough.en.md#access) in another. On failure preserve existing access and restore through the console.
 
+<a id="inspect"></a>
+## What should stay untouched?
+
+Unsure what is already running? In AI setup choose New VPS → Read-only inspection. Record **before, proposal, actual change, retest and recovery** for each item. Stop after proposals for inspection-only requests. Keep credentials, keys and complete profiles local.
+
+| Situation | First check |
+| --- | --- |
+| Retiring password access | Retest console login, keep the first SSH session, back up and verify recovery. After syntax validation, test key login and required privileges over an independent connection. Preserve the old path on failure. Changing ports is optional. |
+| Ubuntu 24.04 still uses the old port | Compare listeners, effective configuration, `ssh.socket` and both host and provider firewalls. Verify the new path before retiring the old one. [Ubuntu notes](https://discourse.ubuntu.com/t/sshd-now-uses-socket-based-activation-ubuntu-22-10-and-later/30189) |
+| Low memory or disk | Check available memory, OOM events, swap, free disk and log growth. Keep defaults without evidence. BBR, ZRAM and swap are optional. |
+| Docker already runs | Check published ports, bindings and cloud rules. UFW alone can miss published services. Preserve containers and volumes. [Docker guidance](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw) |
+
 <a id="tunnel"></a>
 ## 3 · Phone
 
@@ -347,6 +381,150 @@ If A completes 30/30 TCP attempts and B completes 24/30, confirm B's port first.
 Test the purchased host in the same windows before the refund deadline. Add handshakes, mobile browsing and a permitted peak-hour download. Each run creates a separate my-report folder containing report.md and measurements.json. Keep pre-purchase and actual-host results separately.
 
 Optional `--verify-exit 7890` uses the actual local HTTP or mixed port once at startup. ipify and Cloudflare see the proxy exit. Enter the expected address privately. Ping and TCP still follow OS routing. Check browser, DNS, WebRTC and UDP separately. Files omit host and exit addresses. Review timestamps, ports and results before sharing.
+
+=== docs/week.en.md ===
+# First-week checks after setup
+
+[简体中文](week.md) · [English](week.en.md)
+
+## What can you verify tonight?
+
+Check the **refund deadline** first. With a one-day trial, review tonight's evidence before the cutoff. Still shopping? Use the [pre-purchase test](measure.en.md). For a quick connection check, stop after one round.
+
+## FieldProbe on Windows
+
+Download from [first-week checks online](https://zhangshixing0.github.io/vps-field-guide/en/week.html). If the site still offers an older build, see `tools/windows` in the repository for build instructions.
+
+1. Extract the 4.0 `field-windows.zip`, open `FieldProbe.exe` and choose First week at the top right. No Python required. The app is unsigned. Use a trusted source and keep system protections enabled.
+2. Enter an authorized IPv4 and its open TCP port separately, or paste `IPv4@port` in the address field. Use Add comparison addresses only if needed. Click Test once and confirm a successful TCP connection. For UDP-only services, test your app directly.
+3. Choose 1, 3 or 7 days before the refund deadline and local or Beijing time. Pick one minute for occasional stalls or five for trends. Click Start monitoring. You can minimize. Sleep gaps stay blank and sampling ends automatically. After closing or restarting, begin a fresh run.
+4. Choose View report to open `week.html`, switch languages or print to PDF. The report and `samples.csv` are in a separate folder under `%LOCALAPPDATA%\VPS Field Guide`. Click Stop to finish early. [Jump to interpretation](#read-week).
+
+## macOS, Linux or Python terminal
+
+1. On your usual computer, install [Python 3.9 or later](https://www.python.org/downloads/). [Download the tools](https://zhangshixing0.github.io/vps-field-guide/field-tools.zip) and extract them. Alternatively, put the repository's `tools/week_watch.py` and `tools/field_probe.py` in the same folder. Open a terminal there.
+2. Run the command below. On Windows you can replace `python3` with `py -3`. Enter your own **IPv4@open TCP port** locally, replacing the example `192.0.2.1@443`. No passwords. This check cannot validate UDP-only services.
+3. Press Enter twice to skip controls, or supply your router's IPv4 and another authorized host that usually answers Ping. Check whether a proxy or TUN intercepts your operating system's route. Start a new run after changing networks or endpoints.
+
+```sh
+python3 week_watch.py --once
+```
+
+Open the printed `my-report-week-…/week.html` path. TCP failed 0/1 means that one connection succeeded. On failure, confirm the service and port. A dash means no usable result. Check that the system ping command works.
+
+## One day or seven?
+
+Try a weekday evening on the same device and network. For intermittent stalls, replace 1 below with 7. Each round sends one Ping and opens one TCP connection to your VPS, plus up to two control Pings. No server login or speed downloads.
+
+```sh
+python3 week_watch.py --days 1
+```
+
+- The computer's clock defines afternoon (14–17), evening (19–23) and all other hours. End times are exclusive. Add `--beijing` for UTC+8. Keep the same time zone throughout the run.
+- One round per minute gives 10,080 rounds in seven days. Assuming 0.5–1.5 KB per round on the VPS, expect roughly 5–15 MB. Retries and billing can vary. Use `--interval 5` for broader trends at the cost of missing short stalls.
+- Close the browser if you like. **Keep the terminal open.** Sleep gaps are skipped on wake. Ctrl+C saves and stops. Closing the process or shutting down interrupts the run. Start a new one after restarting. No background service is installed.
+- Keep `week.html` and `samples.jsonl` private. Check the update time and terminal status. The files omit target addresses, but times and results may still identify a session. This report is separate from the acceptance page's `measurements.json`.
+
+<a id="read-week"></a>
+
+## When the connection stalls
+
+An awake computer without network access can record failed checks. Mark those times before attributing failures to the VPS.
+
+| Same-time observation | Next step |
+| --- | --- |
+| Router also misses replies | Verify that it usually replies. Try Ethernet or move closer. Leave sleep gaps unmeasured. |
+| Both controls reply, the VPS misses Ping | Compare TCP and real browsing. Repeat on the same phone over cellular. This alone cannot identify a responsible carrier. |
+| TCP succeeds but feels slow | Check connects over one second, P95 for successes, and failures. Compare browsing at that time, server load and any upstream exit. |
+
+**Our QQG case.** In an initial two-hour window we had 119 complete comparisons and one gap. Ping missed 12 replies. All 119 TCP connections succeeded, eight taking over one second. Separate web checks passed eight times on each path. Keeping every fifth result with each possible starting offset caught between zero and three slow connects. This short window cannot predict the week.
+
+Record time, app, network and recovery. [Compare browser and terminal](global-ip-leak.en.md#terminal) and add mobile, browsing and failover evidence to the [worksheet](../templates/acceptance.en.md). Review real failures, coverage, renewal price and remaining checks before the refund deadline.
+
+## When to consider Komari
+
+A single host can start without a panel. For multiple servers or CPU, memory and bandwidth history while your computer is off, see the [Komari monitoring and alert checks](komari.en.md). Server observations cannot fill gaps on your home Wi-Fi. If the panel shares the host, a full outage can also stop alerts.
+
+Check headroom, retention, monitoring permissions and backups. Prefer private access for a status dashboard. Disable unnecessary remote commands and terminal features. Keep agent tokens private. Test alert delivery and recovery. Review ongoing needs after a week. Update failure and missing-data windows whenever the sampling interval changes.
+
+=== docs/ip-check.en.md ===
+# Does the exit match what you bought?
+
+[简体中文](ip-check.md) · [English](ip-check.en.md)
+
+## Check the promise first
+
+Save the exact listing and refund deadline privately. A static address stays fixed. Exclusive use means it is yours alone. Household broadband describes the last mile. Check each promise separately. If the listing only says static ISP, ask how the service is delivered.
+
+**Compare one address at a time.** Check the actual exit in the same app, on the same device and network. Keep IPv4 and IPv6 separate. If a page shows both local and overseas addresses, [compare the browser, terminal and routing](global-ip-leak.en.md#terminal) first. Pause if the addresses differ. The entry server can have a different IP from the final exit.
+
+## Find two independent records without code
+
+1. Check only public IPs you have permission to look up. External sites can see your connection and the address you submit. Enter just the IP. Never paste a proxy configuration, port, username or password.
+2. Look up the same address at [IPinfo](https://ipinfo.io/) and in the [MaxMind demo](https://www.maxmind.com/en/geoip-demo). Record date, product, **field name and exact value**. Compare only explicit usage classifications. Choose “No usable field” if access requires an account you lack or you only see an ISP name, city, risk score or proxy detection result. Two sites can share one data source.
+3. Look up the origin in [RIPEstat](https://stat.ripe.net/). Use the optional tool below for registration. A network label describes a registration record. The origin ASN shows who announces the route. Neither identifies a physical home connection. City estimates have [accuracy limits](https://support.maxmind.com/hc/en-us/articles/4407630607131-Geolocation-Accuracy).
+
+**Example**. A page shows 84 points and Hosting. Record Hosting as one usage label. The score and a negative proxy test add no residential evidence. If the other source only names a carrier, usage remains uncertain.
+
+## Optional Python lookup
+
+Open a terminal in the repository’s `tools` directory or the extracted 4.0 toolkit. Use Python 3.9 or newer. Windows users can replace `python3` with `py -3`.
+
+```sh
+python3 ip_evidence.py
+```
+
+Type `YES` only if you agree to disclose the IP to external services. Then enter the public IPv4 or IPv6 alone. The tool uses the IANA [IPv4](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml) or [IPv6](https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml) directory to find a registry. It sends the address to that registry and [RIPEstat](https://stat.ripe.net/docs/data-api/api-endpoints/network-info). The terminal shows the time, network label and origin. No automatic exit detection or report file. If one source is unavailable, keep the other result and retry later.
+
+## Should I ask for a replacement?
+
+| Evidence | Action before the refund deadline |
+| --- | --- |
+| Both say hosting, but the order promises home broadband | Keep screenshots and request verification, an exchange or a refund under the terms. |
+| Sources disagree, or you only see ISP labels | Ask for evidence of access type and exclusive use. |
+| Both say residential | Still check stability, exclusivity and your actual application. |
+
+Redact addresses and credentials in screenshots. Adapt this note for support.
+
+> My order promises [exact wording]. On [date] I checked one exit and found [source, field and value] and [source, field and value]. Please confirm household broadband access, exclusive use and the exchange or refund deadline if delivery differs.
+
+After any change, retest in the same app and update your [worksheet](../templates/acceptance.en.md).
+
+=== docs/komari.en.md ===
+# What should you keep monitoring?
+
+[简体中文](komari.md) · [English](komari.en.md)
+
+## Pick a question worth an alert
+
+| Question | Where to measure | While your PC is off |
+| --- | --- | --- |
+| Do pages stall at home in the evening? | Run [first-week checks](week.en.md) on your usual PC and compare on a phone | Home samples are missing |
+| Is memory tight or traffic unusual? | Run an agent on the server and send results to a private Komari panel | Records continue while both run |
+| Who tells me if the whole server fails? | Put the panel or an external check on an independent device | Notification delivery must also work independently |
+
+You can close the browser. A Windows-only alert needs your PC running. If both panel and agent share the VPS, a full outage can silence both. For home evening stalls alone, start with the first row.
+
+## If you need Komari
+
+1. **Record the starting point.** Note CPU, available memory, free disk, running services and ports. Check your usual web page and retain console recovery access. If you already have a panel, check its version and backups before installing anything.
+2. **Restrict access before starting the panel.** Choose the official [binary](https://komari-monitor.github.io/komari-document/install/binary.html) or [Docker](https://komari-monitor.github.io/komari-document/install/docker.html) instructions. Allow only local or trusted private access first. Review container port mappings too. Get the initial credentials privately and change them immediately. Enable private mode. Sign out and check what remains visible in host details and the [API](https://komari-monitor.github.io/komari-document/dev/api.html). Keep it local if unsure.
+3. **Connect one agent first.** Use a different credential per machine and verify HTTPS certificates across hosts. Review [non-root operation](https://komari-monitor.github.io/komari-document/faq/agent-no-root.html) for monitoring. Enable [`--disable-web-ssh`](https://komari-monitor.github.io/komari-document/dev/agent.html) on the agent to disable control features including the web terminal and remote commands. Look for a fresh timestamp before adding another host.
+4. **Set a retention limit.** Check one day of memory use and disk growth. Back up configuration, database and any external storage. For Docker identify the host directory behind `/app/data`. Encrypt backups and test a restore in isolation. Keep tokens, logs and full screenshots private.
+
+## Does everything need a one-minute interval?
+
+Separate agent resource reports, network probes and page checks. These are starting suggestions. Check actual settings and cost.
+
+- **Intermittent stalls**. Try one lightweight check per minute on an authorized target for a few days. Compare TCP from home, the page and host load at the same time. A probe from a data center to a carrier measures only that path.
+- **Long-term trends**. Try five minutes for network checks and fifteen for a small page. Avoid recurring speed downloads. Compare traffic with provider billing. The [first-week estimate](week.en.md) only covers the local lightweight test.
+- **Outage alerts**. Three consecutive failures take roughly two to three minutes at one-minute intervals or ten to fifteen minutes at five-minute intervals, plus timeout and delivery delays. Alert separately on missing samples and recovery. Shorten the interval for critical checks if needed.
+
+## Verify an alert and its recovery
+
+1. Send a test notification from the panel. Confirm delivery and the host name. For local alerts, record which programs must keep running.
+2. Use a dedicated test check with a disposable test service. Cause a brief failure and restore it. Keep live services running. Compare event, delivery and recovery times. Allow several cycles for slower schedules.
+3. Without an independent observer, mark whole-server outage delivery as unverified on the [worksheet](../templates/acceptance.en.md). Recheck the original page, load, disk and traffic after a day. If monitoring disrupts service, stop new checks first, then the new agent. Revoke its token and restore the panel configuration from backup. Preserve existing application data.
 
 === docs/field.en.md ===
 # Two practical drills for a new VPS
@@ -679,9 +857,11 @@ Hysteria 2 normally uses QUIC over UDP. A successful TCP probe on the same port 
 
 [Preview and copy the prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Repository entry point](../AI-START-HERE.md) · [简体中文](assistant.md)
 
-1. If you just bought a VPS, copy the default prompt. If you are shopping, troubleshooting or unsure, select that tab to update the preview.
+1. If you just bought a VPS, start with the setup prompt. Choose read-only inspection, limited resources or existing Docker services when appropriate. See the [first inspection](unbox.en.md#inspect).
 2. Paste into a new chat. Ask the assistant to name the chapter it read and give one verifiable action.
 3. Reply with what you observed. For example, “I see a VNC button but haven’t signed in yet.” Use your own results for verification. Keep untested checks open.
+
+For a working browser and a failing terminal, select Troubleshoot → Browser works, terminal gets 403. For occasional evening stalls choose First week and [review the sampling plan](week.en.md). Copying the prompt never starts monitoring.
 
 If your assistant cannot open GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt) with the prompt. The file contains only public material.
 
@@ -1000,6 +1180,13 @@ In the [QQG case](cases.en.md#browser) we thought Global was active. The running
 
 A [Mihomo user report](https://github.com/MetaCubeX/mihomo/issues/1594) illustrates why the exact DNS configuration and version matter. Check the route used by encrypted DNS too. See [DNS settings](https://wiki.metacubex.one/en/config/dns/), [TUN routing](https://wiki.metacubex.one/en/config/inbound/tun/) and [WebRTC address handling](https://www.rfc-editor.org/rfc/rfc8828.html). Keep a way back before trying strict routing, which can affect LAN access or another VPN.
 
+<a id="terminal"></a>
+## Why does my terminal return 403 when the browser works?
+
+1. On the same device and network, compare the actual service, identity and permissions. Loading a home page does not prove API access. [HTTP 403 means refusal](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403). It cannot establish an IP ban by itself.
+2. Try the same approved IP echo service in the browser and terminal. Privately compare IPv4, IPv6 and proxy connections, then check the failing app's settings and exclusions. [curl reads proxy environment variables](https://everything.curl.dev/usingcurl/proxies/env.html). Other apps may have their own settings. Share only “same”, “different” or “untested”. Never paste values, headers or tokens.
+3. Try an isolated browser session or a fresh terminal while keeping the original. For matching routes, check authentication, permissions and service status. For different routes, change one confirmed setting at a time and repeat the original request. Avoid clearing all caches, forcing TUN or [disabling Windows IPv6](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows) by default.
+
 ## What passed in our retest
 
 We checked the active GLOBAL selection, routed encrypted DNS through the proxy and adjusted strict routing on Windows TUN. Fresh Chrome and Edge sessions showed the intended web exits, only Cloudflare resolvers in this round and expected public WebRTC candidates. WebRTC had already varied before the changes. We changed multiple settings together and cannot isolate one cause.
@@ -1134,6 +1321,19 @@ Close the test client. Confirm the normal profile, selection and exit. Encrypt a
 # Generate your VPS acceptance report
 
 Failures take priority over conflicts, missing evidence and review flags. Clear all before a pass. Export partial reports anytime. Without a server snapshot the assessment stays incomplete. Results apply only to this network and time.
+
+Worried about evening stalls after setup? [Try first-week checks](week.en.md) on the same device. Open the separate weekly report on your computer.
+
+## Read the report and decide what to do
+
+1. On Windows choose View report after a test, or open `report.html` in the results folder. Shopping results use A to F in entry order. First-week history lives in a separate `week.html`.
+2. After purchase, choose My VPS and test again. Import only `measurements.json`, then check browsing, exit and recovery yourself. Keep `private-session.json` on your PC for resuming tests. It contains addresses.
+3. Choose Download report · HTML. Open it to see the verdict and next action. Expand the details for individual rounds. Switch languages or print to PDF on desktop. Save Markdown separately for an assistant.
+
+The HTML file works offline with JavaScript enabled. Keep it private because it includes test times and ports.
+![Sample offline report showing the verdict, suggested checks and connection rates by time of day.](figures/report.en.png)
+
+**Demo data.** The evening test succeeded 24 times out of 30 (80%). Repeat it at the same time while opening a familiar website. Six failed TCP connections alone cannot tell you where the problem is.
 
 ## Share a line check
 
