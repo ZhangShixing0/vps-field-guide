@@ -1,11 +1,36 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { assessExit, monitorPlan } from '../site/follow-up.mjs'
 import { route, fields, defaults } from '../site/route.mjs'
 import { clean, rows, evidenceText } from '../site/evidence.mjs'
 import { pages } from '../site/catalog.mjs'
 import { chapters, lesson } from '../site/reading.mjs'
 import { categories, glossary, searchWords } from '../site/glossary.mjs'
 import { termPieces } from '../site/inline-terms.mjs'
+
+test('exit labels require the same IP and comparable fields', () => {
+  const pair = { first: 'hosting', second: 'hosting' }
+  assert.match(assessExit(pair, true), /IPv4/)
+  assert.match(assessExit({ ...pair, same: 'no' }), /分流/)
+  assert.match(assessExit({ ...pair, same: 'yes' }), /退款期/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'unknown' }, true), /unknown/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'isp' }), /分歧/)
+  assert.match(assessExit({ ...pair, same: 'yes', second: 'other' }), /无法直接比较/)
+  for (const label of ['isp', 'residential']) {
+    assert.match(assessExit({ same: 'yes', first: label, second: label }, true), /Confirm/)
+  }
+})
+
+test('monitor prompts separate client, host and independent observer', () => {
+  assert.match(monitorPlan('home'), /不安装服务/)
+  assert.match(monitorPlan('host'), /告警盲区/)
+  assert.match(monitorPlan('fleet', true), /independent observer/)
+  assert.equal(monitorPlan('__proto__'), monitorPlan('home'))
+  for (const goal of ['home', 'host', 'fleet']) {
+    assert.match(monitorPlan(goal, true), /AI-START-HERE\.md/)
+    assert.match(monitorPlan(goal, true), /Wait for approval/)
+  }
+})
 
 test('term hints preserve prose, skip URLs and avoid ambiguous substrings', () => {
   const seen = new Set()
@@ -118,6 +143,30 @@ test('untrusted imports are reduced to a typed allowlist', () => {
 })
 
 import fx from './fixtures.cjs'
+import { reportModel, renderReport } from '../site/report.mjs'
+
+test('offline acceptance keeps verdict priority and excludes project metadata', () => {
+  const p = fresh('host', 'secret-name')
+  p.a.address = 'public'
+  p.a.udp = 'yes'
+  p.planned = true
+  p.server = fx.snapshot
+  p.data = structuredClone(fx.data('host'))
+  p.data.runs[2].rows[0].tcp.ok = 24
+  p.data.runs[2].rows[0].note = 'private note'
+  for (const c of journey(p, false).checks) p.status[c.id] = 'pass'
+  const data = reportModel(p, false)
+  assert.equal(data.audit.zh.first, 'tcp-failures')
+  assert.equal(data.audit.en.level, 'review')
+  assert.doesNotMatch(JSON.stringify(data), /secret-name|private note/)
+  p.status.app = 'fail'
+  assert.equal(reportModel(p, true).audit.en.level, 'fail')
+  p.hours = [4, 4, 6]
+  assert.equal(reportModel(p, true).hours, null)
+  const embedded = renderReport('__FIELD_DATA__', { text: '</script>$&' })
+  assert(!embedded.includes('<'))
+  assert.equal(JSON.parse(embedded).text, '</script>$&')
+})
 import {
   fresh,
   journey,
@@ -189,7 +238,25 @@ test('contradictions and missing periods override reported success', () => {
   assert.equal(audit(p, true).level, 'fail')
 })
 
-import { message, topics } from '../site/assistant.mjs'
+import { message, topics, profiles } from '../site/assistant.mjs'
+
+test('inspection, small servers, Docker, terminal errors and a monitoring plan stay separate', () => {
+  for (const en of [false, true]) {
+    const create = profile => message({topic: 'new', profile}, en)
+    const variants = profiles.map(create)
+    assert.equal(new Set(variants).size, 4)
+    assert.equal(create('untrusted'), create('setup'))
+    assert.match(create('audit'), /只读授权|Read-only authorization/)
+    assert.doesNotMatch(create('audit'), /带我搭好|Walk me through it/)
+    assert.match(create('small'), /内存不足|OOM/)
+    assert.match(create('docker'), /UFW/)
+    const cli = message({topic: 'fix', symptom: 'terminal'}, en)
+    assert.match(cli, /403/)
+    assert.match(cli, /IPv6/)
+    assert.match(message({topic:'week'}, en), /week_watch\.py/)
+    for (const prompt of [...variants, cli]) checkQuestions(prompt, en)
+  }
+})
 
 function checkQuestions(result, en) {
   assert.match(result, en ? /one question at a time/ : /每次只问一件事/)

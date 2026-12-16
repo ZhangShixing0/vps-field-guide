@@ -8,7 +8,7 @@
 
 **Let AI guide your VPN setup, then test it on your own phone and computer.**
 
-[![Read online](docs/badges/read.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
+[![Read online](docs/badges/read.en.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/) &nbsp; [![Set up with AI](docs/badges/ai.en.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html)
 
 </div>
 
@@ -25,6 +25,31 @@
 **[Get a prompt for your situation →](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new)**　If your assistant can’t open GitHub, attach the [English guide](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt).
 
 ## How do I test my VPN after setup?
+
+**1. Test from the computer you use every day**
+
+[Download FieldProbe for Windows](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip), extract the ZIP and open `FieldProbe.exe`. Choose **My VPS** for your own server or **Compare offers** for a provider's test address. Start with **Now**. To compare afternoons and evenings, [schedule a test](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host).
+
+[![FieldProbe opens on Compare offers. Select My VPS to test a server you own.](site/public/windows-guide.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host)
+
+**2. Check the results against a real website**
+
+After a **My VPS** test, import only `measurements.json` into the [report builder](https://zhangshixing0.github.io/vps-field-guide/en/report.html). Keep `private-session.json` on your PC. Try a website, verify the exit IP and check recovery after a disconnect. The site never logs into your server. [Server checks are optional.](docs/report.en.md#server)
+
+[![Example report with demo data. Six of 30 evening connections failed. Repeat the check on the same network while browsing.](docs/figures/report.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
+
+<details>
+<summary>Only slow at night? Try first-week checks</summary>
+
+Open **First week** in FieldProbe. [Start with one evening](docs/week.en.md) to distinguish missed pings, failed TCP connections and gaps while the PC slept. No Python required on Windows.
+
+[![First-week checks in English with server, interval and time zone settings.](site/public/windows-week.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/week.html)
+
+[Cross-check an exit IP](docs/ip-check.en.md) · [Set up ongoing Komari alerts](docs/komari.en.md)
+
+</details>
+
+**What happened on our QQG server**
 
 We set up two connections on a VPS from QQG. Both worked when selected manually on Android. On Windows the backup served a new request in about **1.5 seconds** when the primary dropped, but took **17 seconds** when the primary stayed connected and stopped responding.
 
@@ -46,10 +71,6 @@ In [three trials](docs/failover-test.en.md) on the same Windows computer and Wi-
 The client waited longer before trying the backup in the last trial. These times apply only to those runs. Both connections share one VPS, so losing that host affects both. An ongoing call and automatic switching on mobile each need a separate test.
 
 </details>
-
-Concerned about evening slowdowns? [Schedule tests on your computer](https://zhangshixing0.github.io/vps-field-guide/en/measure.html?scope=host), then import `measurements.json` to compare connection success rates during quiet hours, afternoons and evenings.
-
-**[Build your own report →](https://zhangshixing0.github.io/vps-field-guide/en/report.html)** The site never logs into your VPS. Test browsing and recovery yourself. You can also run [optional server checks](docs/report.en.md#server).
 
 ## Two field cases from RackNerd and QQG
 
@@ -73,7 +94,7 @@ Concerned about evening slowdowns? [Schedule tests on your computer](https://zha
 <details>
 <summary>Download tools, the AI setup skill and a test sheet</summary>
 
-- [AI instructions](AI-START-HERE.md) · [Download the skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v3.1 tools and release notes](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
+- [AI instructions](AI-START-HERE.md) · [Download the skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.0 tools and release notes](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.0.0)
 - [SSH handover and peak hours](https://zhangshixing0.github.io/vps-field-guide/en/field.html) · [Test sheet](templates/acceptance.en.md) · [Verification steps](docs/acceptance.en.md)
 - [Offline troubleshooting guide](knowledge/README.en.md) · [Tests and community reports](https://zhangshixing0.github.io/vps-field-guide/en/cases.html) · [45 posts from 34 authors](docs/x-reading-list.en.md)
 - [Why a fast benchmark can coexist with a timeout](docs/community-notes.en.md#qqg) · [Check effective SSH settings](docs/community-notes.en.md#ssh)

@@ -30,6 +30,18 @@ ssh -p 22 USER@HOST
 
 Compare fingerprints for the same algorithm before accepting. Verify unexpected or missing keys with the provider. Run whoami again. Keep this window open and [test key login](beginner-walkthrough.en.md#access) in another. On failure preserve existing access and restore through the console.
 
+<a id="inspect"></a>
+## What should stay untouched?
+
+Unsure what is already running? In AI setup choose New VPS → Read-only inspection. Record **before, proposal, actual change, retest and recovery** for each item. Stop after proposals for inspection-only requests. Keep credentials, keys and complete profiles local.
+
+| Situation | First check |
+| --- | --- |
+| Retiring password access | Retest console login, keep the first SSH session, back up and verify recovery. After syntax validation, test key login and required privileges over an independent connection. Preserve the old path on failure. Changing ports is optional. |
+| Ubuntu 24.04 still uses the old port | Compare listeners, effective configuration, `ssh.socket` and both host and provider firewalls. Verify the new path before retiring the old one. [Ubuntu notes](https://discourse.ubuntu.com/t/sshd-now-uses-socket-based-activation-ubuntu-22-10-and-later/30189) |
+| Low memory or disk | Check available memory, OOM events, swap, free disk and log growth. Keep defaults without evidence. BBR, ZRAM and swap are optional. |
+| Docker already runs | Check published ports, bindings and cloud rules. UFW alone can miss published services. Preserve containers and volumes. [Docker guidance](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw) |
+
 <a id="tunnel"></a>
 ## 3 · Phone
 

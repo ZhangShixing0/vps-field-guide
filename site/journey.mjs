@@ -395,19 +395,17 @@ export function audit(p, en) {
         '有时段不足 ' + sampleTarget + ' 次，先补测再评估。',
         'Collect ' + sampleTarget + ' trials per window before assessment.',
       )
-    if (
-      !m.consistent ||
-      m.outside ||
-      d.missed.length ||
-      d.runs.length !== d.plan.length ||
-      m.unknown ||
-      m.n !== m.ok
-    )
-      add(
-        'review',
-        'TCP 有失败、缺测或测量条件变化。请复测。',
-        'Review TCP failures, gaps or mixed conditions.',
-      )
+    if (m.n > m.ok) {
+      add('review', '有 ' + (m.n-m.ok) + ' 次 TCP 连接失败，请核对端口和实际网页。',
+        'Failed TCP connections · ' + (m.n-m.ok) + '. Check the port and an actual page.')
+      issues[issues.length - 1].code = 'tcp-failures'
+    }
+    if (!m.consistent || m.outside)
+      add('review', '核对地址族、时区和采样时段，再用同样的条件复测。',
+        'Check the IP family, time zone and sampling windows. Retest under consistent conditions.')
+    if (d.missed.length || d.runs.length !== d.plan.length || m.unknown)
+      add('review', '计划还没测完或有未知结果。请检查电脑和网络状态后补测。',
+        'Some results are unknown or missing. Check your computer and network, then repeat missing tests.')
     if (m.sent === 0 || m.echo < m.sent || m.runs.some((r) => r.ping.unknown))
       add(
         'review',

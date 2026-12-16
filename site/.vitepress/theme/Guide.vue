@@ -19,6 +19,8 @@ import {
 } from '../../journey.mjs'
 import { cleanServer, serverText, rows, headings, exitText, findings } from '../../evidence.mjs'
 import { detail, report, link } from '../../coach.mjs'
+import { reportModel, renderReport } from '../../report.mjs'
+import reportTemplate from '../../../tools/windows/report.html?raw'
 import Assistant from './Assistant.vue'
 import Shopping from './Shopping.vue'
 import Probe from './Probe.vue'
@@ -331,6 +333,9 @@ function calendar(day, what) {
     ].join('\r\n'),
     'text/calendar',
   )
+}
+function visualReport(x) {
+  download('vps-report-' + (idx.value + 1) + '.html', renderReport(reportTemplate, reportModel(x, en.value)), 'text/html;charset=utf-8')
 }
 function exportReport(x) {
   download('vps-report-' + (idx.value + 1) + '.md', report(x, en.value))
@@ -856,9 +861,11 @@ function reviewReport() {
             <strong>{{ v.title }}</strong>
           </p></template
         >
-        <button class="primary" @click="exportReport(p)">
-          {{ t('下载当前报告', 'Download current report') }} ↓
-        </button></template
+        <button class="primary offline-report" @click="visualReport(p)">
+          {{ buy ? t('下载对比图表', 'Download comparison') : t('下载验收报告', 'Download report') }} · HTML ↓
+        </button>
+        <button class="markdown-report" @click="exportReport(p)">{{ t('文字版', 'Text version') }} · Markdown ↓</button>
+        <p class="quiet">{{ t('双击 HTML 文件可离线阅读、切换语言或打印为 PDF。报告包含检测时间和端口，请私下保存。','Open the HTML file offline to change language or print to PDF. Keep it private. It includes test times and ports.') }}</p></template
       >
       <p v-if="mode === 'buy' && lastServer >= 0">
         <button @click="resumeServer">

@@ -4,11 +4,14 @@ import GlossaryPage from './GlossaryPage.vue'
 import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
 import { fixUrl } from '../../support.mjs'
+import { profiles } from '../../assistant.mjs'
 import { useData, withBase } from 'vitepress'
 import FieldReader from './FieldReader.vue'
 import Atlas from './Atlas.vue'
 import TroublePath from './TroublePath.vue'
 import CaseIndex from './CaseIndex.vue'
+import WeekPlan from './WeekPlan.vue'
+import FollowUp from './FollowUp.vue'
 import './trouble.css'
 import Diagnosis from './Diagnosis.vue'
 import Guide from './Guide.vue'
@@ -73,8 +76,13 @@ export default {
             const params = new URLSearchParams(location.search)
             if (stage === 'fix') {
               next.search = fixUrl(() => '', params.get('issue'), params.get('result'))
-            } else if (stage === 'buy' || stage === 'new') {
+              if (document.querySelector('.ac-terminal[aria-pressed="true"]'))
+                next.search = '?stage=fix&symptom=terminal'
+            } else if (['buy', 'new', 'week'].includes(stage)) {
               next.searchParams.set('stage', stage)
+              const profile = document.querySelector('[data-profile]')?.value
+              if (stage === 'new' && profile !== 'setup' && profiles.includes(profile))
+                next.searchParams.set('profile', profile)
             }
           }
           location.assign(next.href)
@@ -87,6 +95,8 @@ export default {
     app.component('Guide', Guide)
     app.component('Atlas', Atlas)
     app.component('CaseIndex', CaseIndex)
+    app.component('WeekPlan', WeekPlan)
+    app.component('FollowUp', FollowUp)
     app.component('TroublePath', TroublePath)
     app.component('Diagnosis', Diagnosis)
   },

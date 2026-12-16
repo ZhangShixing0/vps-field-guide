@@ -94,8 +94,8 @@ function download() {
 .share-report {
   margin: 1rem 0 2rem;
   padding: 18px 20px;
-  background: #192723;
-  border: 1px solid #385044;
+  background: #16262d;
+  border: 1px solid #31434b;
   border-radius: 10px;
   scroll-margin-top: 90px;
 }
@@ -107,7 +107,7 @@ function download() {
   gap: 0.65rem;
 }
 .guide .share-report .save-png {
-  background: #bdfe88;
+  background: #69e3c1;
   color: #102019;
   font-weight: 650;
   min-height: 44px;
@@ -115,7 +115,7 @@ function download() {
   border: 0;
 }
 .guide .share-report .save-png:hover {
-  background: #d4ffb4;
+  background: #90f1d6;
 }
 .guide .share-report p {
   margin: 10px 0 0;

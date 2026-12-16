@@ -51,10 +51,10 @@ export function shareSummary(p, en) {
 export function drawSummary(canvas, data, en) {
   const c = canvas.getContext('2d')
   const t = (zh, english) => (en ? english : zh)
-  const ink = '#101817',
+  const ink = '#101a20',
     white = '#f3faf6',
     dim = '#baccc4',
-    green = '#bdfe88',
+    green = '#69e3c1',
     amber = '#ffad73'
   function box(x, y, w, h, fill) {
     c.fillStyle = fill
@@ -69,7 +69,7 @@ export function drawSummary(canvas, data, en) {
   box(0, 0, 1200, 760, ink)
   for (let i = 0; i < 3; i++) box(60 + i * 13, 64 - i * 8, 8, 10 + i * 8, green)
   text('VPS FIELD GUIDE', 113, 75, 28, green, 700)
-  text(t('线路实测  /  3.1', 'LINE CHECK  /  3.1'), 1140, 75, 26, dim, 600, 420, 'right')
+  text(t('线路实测  /  4.0', 'LINE CHECK  /  4.0'), 1140, 75, 26, dim, 600, 420, 'right')
   const peak = data.windows[2]
   const rate = peak.n ? Math.floor((peak.ok * 1000) / peak.n) / 10 + '%' : '—'
   text(t('晚高峰 TCP 连接成功率', 'Evening TCP success'), 60, 146, 32, white, 600)
@@ -84,7 +84,7 @@ export function drawSummary(canvas, data, en) {
     const y = 392 + i * 68
     text(w.label, 60, y, 29, white, 600, 170)
     const total = w.n + w.unknown
-    box(248, y - 23, 320, 22, '#44534f')
+    box(248, y - 23, 320, 22, '#30444c')
     if (w.n) {
       box(248, y - 23, 320, 22, amber)
       box(248, y - 23, (320 * w.ok) / w.n, 22, green)
@@ -92,7 +92,7 @@ export function drawSummary(canvas, data, en) {
     text(w.n ? w.ok + ' / ' + w.n : '—', 776, y, 30, white, 600, 194, 'right')
     text(total ? w.unknown : '—', 1140, y, 29, dim, 500, 180, 'right')
   }
-  box(60, 568, 1080, 84, '#1e302a')
+  box(60, 568, 1080, 84, '#16262d')
   box(60, 568, 6, 84, green)
   text(t('下一步', 'Next'), 86, 621, 29, green, 700)
   text(data.next, 210, 621, 30, white, 500, 910)

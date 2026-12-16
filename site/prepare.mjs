@@ -186,6 +186,11 @@ for (const en of [false, true]) {
         return '](' + (dest === 'README' ? 'index' : dest) + '.md' + hash + ')'
       })
       .replaceAll('](figures/', en ? '](../figures/' : '](./figures/')
+    if (slug === 'week')
+      s = s.replace(/^.*\]\(https:\/\/zhangshixing0\.github\.io\/vps-field-guide\/(?:en\/)?week\.html\).*$/gm, '')
+        .replace('\n', '\n\n<WeekPlan />\n')
+    if (slug === 'ip-check' || slug === 'komari')
+      s = s.replace('\n', '\n\n<FollowUp mode="' + slug + '" />\n')
     if (slug === 'worksheet')
       s = s.replace(
         '\n',

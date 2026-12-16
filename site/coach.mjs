@@ -162,7 +162,7 @@ export function brief(p, en) {
 export function report(p, en) {
   const q = journey(p, en)
   return [
-    '# VPS Field Guide 3.1 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
+    '# VPS Field Guide 4.0 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
     new Date().toISOString(),
     p.savedAt ? (en ? 'Archived on ' : '历史记录日期 ') + p.savedAt : '',
     en

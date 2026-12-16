@@ -1,4 +1,4 @@
-"""VPS Field Guide 3.1. Local, bounded route sampling. Python 3.9+."""
+"""VPS Field Guide 4.0. Local, bounded route sampling. Python 3.9+."""
 import argparse
 import datetime as dt
 import getpass
@@ -124,7 +124,7 @@ def exit_check(port):
 
 
 def report(data):
-    lines=['# VPS Field Guide 3.1 · 线路实测 / Route observations','',
+    lines=['# VPS Field Guide 4.0 · 线路实测 / Route observations','',
            'HTTPS exit / 出口: '+data['exit'],'',
            'Completed / 已采样 %d · Missed / 错过 %d · Planned / 计划 %d' %
            (len(data['runs']),len(data['missed']),len(data['plan'])),'',
@@ -144,8 +144,26 @@ def report(data):
     return '\n'.join(lines)+'\n'
 
 
+def render_html(record, live=False):
+    # Source checkouts and extracted toolkits use the same self-contained template.
+    template = Path(__file__).with_name("report-template.txt")
+    if not template.is_file():
+        template = Path(__file__).with_name("windows") / "report.html"
+    if not template.is_file():
+        return None  # Preserve standalone use of the original scripts.
+    text = template.read_text(encoding="utf8")
+    payload = json.dumps(record, ensure_ascii=False, allow_nan=False)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    refresh = '<meta http-equiv="refresh" content="60">' if live else ""
+    return text.replace("<!--refresh-->", refresh).replace("__FIELD_DATA__", payload)
+
+
 def save(folder,data):
-    for name,text in [('measurements.json',json.dumps(data,indent=2)),('report.md',report(data))]:
+    outputs = [('measurements.json',json.dumps(data,indent=2)),('report.md',report(data))]
+    visual = render_html(dict(kind="line", updated=dt.datetime.now().astimezone().isoformat(), data=data))
+    if visual:
+        outputs.append(("report.html", visual))
+    for name,text in outputs:
         temp=folder/(name+'.tmp')
         temp.write_text(text,encoding='utf8')
         temp.replace(folder/name)

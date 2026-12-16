@@ -27,6 +27,13 @@
 
 [Mihomo 用户报告](https://github.com/MetaCubeX/mihomo/issues/1594)提醒我们保留具体 DNS 配置和版本做对照。加密 DNS 仍要检查连接走哪条路。参阅 [DNS 配置](https://wiki.metacubex.one/config/dns/)、[TUN 路由](https://wiki.metacubex.one/config/inbound/tun/)和 [WebRTC 地址处理标准](https://www.rfc-editor.org/rfc/rfc8828.html)。启用严格路由可能影响局域网或其他 VPN，先保留恢复路径。
 
+<a id="terminal"></a>
+## 浏览器能打开，终端为什么报 403？
+
+1. 同一设备、同一网络，先确认网页和报错工具访问的是不是同一个服务、账号和权限范围。网页首页能打开，不能证明 API 有访问权限。[403 表示请求被拒绝](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403)，不能单凭它判定 IP 被封。
+2. 在浏览器和终端分别访问同一个获准的回显服务。私下比较 IPv4、IPv6 和代理连接记录，再查报错应用的代理设置及例外。[curl 会读取代理环境变量](https://everything.curl.dev/usingcurl/proxies/env.html)，具体应用可能有自己的设置。只分享“一致、不同、未测”，不要复制环境变量值、请求头或令牌。
+3. 先试临时浏览器会话或新终端，保留原会话。路径一致时核对认证、服务权限和服务状态。路径不同时，一次只改一个已确认的设置，用原请求复测。避免一上来清掉所有缓存、强开全局 TUN 或[关闭 Windows IPv6](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows)。
+
 ## 我们怎么判定这次修复有效
 
 核对 GLOBAL 的实际选择、让加密 DNS 经代理、调整 Windows TUN 严格路由后，Chrome 和 Edge 新会话的网页回显符合预期，DNS 本轮只观察到 Cloudflare 解析器，WebRTC 公网候选符合预期。修复前 WebRTC 已出现过两种结果，几项修改也同时发生，无法单独归因。

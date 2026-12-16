@@ -6,7 +6,7 @@ const dir = 'site/.vitepress/dist/',
 fs.writeFileSync(
   dir + 'llms.txt',
   [
-    '# VPS Field Guide 3.1',
+    '# VPS Field Guide 4.0',
     '',
     '> Personal VPS selection, peak-hour observations, deployment and acceptance. Ask for missing facts, preserve access and label unknowns.',
     '',

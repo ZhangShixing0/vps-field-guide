@@ -2,10 +2,11 @@ import { resolveIssue } from '../knowledge/routes.mjs'
 import { helpPrompt } from './support.mjs'
 import { readGuide, handoff, askAsNeeded } from './coach.mjs'
 
-export const topics = ['buy', 'new', 'fix']
+export const topics = ['buy', 'new', 'fix', 'week']
+export const profiles = ['setup', 'audit', 'small', 'docker']
 
 // Keep the page and clipboard on the same plain-text prompt. Only resume reads a record.
-export function message({ topic, project, task, symptom, issueId, resultKey }, en = false) {
+export function message({ topic, project, task, symptom, issueId, resultKey, profile }, en = false) {
   const t = (a, b) => (en ? b : a)
   if (topic === 'resume') {
     return handoff({ ...project, cursor: task, help: project.help && task === project.cursor }, en)
@@ -38,23 +39,53 @@ export function message({ topic, project, task, symptom, issueId, resultKey }, e
       ]
       break
     case 'new':
+      if (profile === 'audit') {
+        goal = t('我只想验机，暂时不部署。', 'I want a read-only VPS inspection. Stop before setup.')
+        steps = [
+          t('参考 RackNerd 和 QQG 实录，先确认救援控制台可重新登录。只在获准范围内查看系统、资源、已有服务和实际监听。', 'Use the RackNerd and QQG notes. Verify a fresh recovery console login. Within authorized scope inspect OS, resource use, running services and actual listeners.'),
+          t('核对 SSH 生效配置、是否由套接字监听、云防火墙和容器发布端口。保留原连接。无法验证的公网可达性填未测。', 'Check effective SSH settings, socket activation, cloud firewall and published container ports. Keep the current session. Mark unverified public reachability untested.'),
+          t('给出脱敏表，列出观察、证据、风险和建议复测项，到此停止。不要安装、改配置、重启、联网跑分或创建计划任务。', 'Return redacted observations, evidence, risks and suggested retests, then stop. No installs, changes, restarts, external benchmarks or scheduled jobs.'),
+        ]
+        break
+      }
       goal = t('我刚买了 VPS，想自建 VPN。', 'I just bought a VPS and want to set up my own VPN.')
       steps = [
         t(
-          '先帮我检查新机。带我验证商家控制台登录，核对系统、已用资源和现有服务。不能直接检查就一步步教我在本机操作。',
-          'Help me verify console access and check the operating system, resource usage and existing services. Guide me manually if you cannot inspect them.',
+          '先只读检查新机，验证控制台能重新登录，核对系统、资源和现有服务。保留原 SSH 窗口，独立新连接用密钥登录成功前，保留原入口。不能直接检查就教我操作。',
+          'Start read-only. Verify a fresh console login, OS, resources and services. Keep the SSH session and old access until an independent key login succeeds. Guide me manually if needed.',
         ),
         t(
           '参考 RackNerd 和 QQG 的实测记录，按我的设备、用途和网络推荐一种方案。带我搭好，实际打开网页验证。',
           'Use the RackNerd and QQG cases to recommend one setup for my needs, devices and network. Walk me through it and test a real web page.',
         ),
         t(
-          '检查出口 IP、晚高峰稳定性和断线恢复。给我一份验收表，列出通过、失败和未测项。',
-          'Check exit IP, evening performance and recovery after a disconnect. Give me a checklist of passes, failures and untested items.',
+          '验证网页和终端出口、晚高峰与断线恢复。按改动前后列证据、通过、失败和未测项。需要长期观察时先给首周计划，等我同意再启动。',
+          'Compare browser and terminal exits, peak hours and recovery. Report before/after evidence, passes, failures and untested items. Propose a first-week plan if helpful. Wait for approval to start it.',
         ),
+      ]
+      if (profile === 'small')
+        steps.splice(1, 0, t('机器内存或磁盘紧张。先看可用内存、内存不足记录、交换空间、剩余磁盘和日志增长。优先轻量方案，别默认装面板或改内核参数。', 'Resources are tight. Check available memory, OOM events, swap, free disk and log growth. Prefer a light setup. Avoid installing a dashboard or tuning the kernel by default.'))
+      if (profile === 'docker')
+        steps.splice(1, 0, t('已运行 Docker。核对端口映射、绑定地址、云防火墙与 UFW，保留现有容器和数据卷。先记录业务基线与恢复方法，再单独确认变更。', 'Docker is in use. Check published ports, bind addresses, cloud firewall and UFW. Preserve containers and volumes. Document a service baseline and rollback before asking separately about changes.'))
+      break
+    case 'week':
+      goal = t('我已能连接，想看看晚高峰会不会卡。', 'My connection works. I want to check evening slowdowns.')
+      steps = [
+        t('读首周观察章节和 RackNerd、QQG 实录。先确认时区、常用网络、退款截止时间、可测的自有目标与端口。先试一次，说明数据保存位置、流量估算和停止办法。', 'Read First-week checks and the RackNerd and QQG cases. Confirm time zone, network, refund deadline and my authorized endpoint. Try one check. Explain storage, traffic and how to stop.'),
+        t('我同意后再测最多七天。Windows 优先用 FieldProbe 的首周观察，也可用 week_watch.py。每分钟取样，分开下午、晚高峰和其他时段。休眠记缺测，另记本机断网时段。不改路由或安装服务。', 'With approval use FieldProbe First week on Windows or week_watch.py for up to seven days. Sample every minute. Split afternoon, evening and other hours. Separate sleep gaps from local connectivity failures. No route changes or service installs.'),
+        t('分开报告 Ping 未回复、TCP 失败和慢连接、对照点及覆盖率。另带我实测真实网页、终端和手机。到退款前先给阶段结论，到期停测，证据不足就写未测。', 'Separate Ping silence, TCP failures, slow connects, controls and coverage. Guide real browser, terminal and phone checks separately. Review before refund, stop on time and label missing evidence untested.'),
       ]
       break
     case 'fix':
+      if (symptom === 'terminal') {
+        goal = t('浏览器能打开网页，终端工具却返回 403。', 'The browser works but a terminal tool returns 403.')
+        steps = [
+          t('参考 RackNerd 和 QQG 排查思路。先在同设备、同网络、同一时间对照浏览器与该工具，明确失败的服务、请求和账号权限。只记录脱敏状态。', 'Use the RackNerd and QQG method. Compare browser and tool on the same device, network and time. Identify the service, request and account permissions. Record only redacted status.'),
+          t('核对应用实际代理设置、代理环境变量和例外、IPv4 与 IPv6 路径。只反馈是否一致，不贴变量值、请求头或令牌。普通终端测试不能证明目标工具的路径。', 'Compare app proxy settings, environment overrides, exclusions and IPv4/IPv6 paths. Report matches only. No values, headers or tokens. A shell check alone cannot confirm the app route.'),
+          t('403 不能证明 IP 被封。逐项排查认证、权限和服务政策。先做临时会话对照，不默认关 IPv6、开全局 TUN 或清空缓存。按原请求复测。', '403 alone cannot prove an IP block. Check authentication, permissions and service policy. Try an isolated session first. Avoid disabling IPv6, forcing TUN or clearing caches by default. Retest the original request.'),
+        ]
+        break
+      }
       goal =
         t('我自建的 VPN 遇到了问题。', 'My self-hosted VPN is having trouble.') +
         (issue ? (en ? ' ' : '') + issue : '')
@@ -102,7 +133,10 @@ export function message({ topic, project, task, symptom, issueId, resultKey }, e
     ) +
       (en ? ' ' : '') +
       askAsNeeded(en),
-    t(
+    topic === 'new' && profile === 'audit' ? t(
+      '不要索取密码、私钥或订阅。只读授权不包含任何改动。',
+      'Never ask for passwords, private keys or subscriptions. Read-only authorization excludes all changes.',
+    ) : t(
       '不要索取密码、私钥或订阅。改动前说明风险和恢复方法，等我授权。',
       'Never ask for passwords, private keys or subscriptions. Explain risks and recovery and wait for my authorization before changes.',
     ),

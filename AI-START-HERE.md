@@ -13,6 +13,11 @@
 | 刚买好 | [首次登录](docs/unbox.md) · [选择路线](docs/plan.md) · [登录与恢复](docs/field.md) | 从商家控制台验证登录。保留恢复通道，区分整机 VPN、访问内网和部分应用代理。 |
 | 连接异常 | [按症状排查](knowledge/README.md) · [常见问题](docs/faq.md) · [RackNerd 和 QQG 实录](docs/cases.md) | 保留可用配置。固定设备换网络，或固定网络换设备，一次只改一个条件。 |
 | 已搭建 | [验收](docs/acceptance.md) · [记录表](templates/acceptance.md) | 在实际设备上检查网页出口和断线恢复。区分网页、DNS、WebRTC，按需测试备用和回切。 |
+| 只验机或已有业务 | [新机检查](docs/unbox.md#inspect) | 保留救援入口，先只读记录资源、有效监听和容器发布端口。只验机时交表后停止。 |
+| 网页正常，终端报错 | [路径对照](docs/global-ip-leak.md#terminal) | 对照应用、账号权限和两种网络路径，不猜测封禁原因。 |
+| 怀疑出口与购买承诺不符 | [IP 多源核对](docs/ip-check.md) | 核对地址是否一致。向第三方查询前取得同意。 |
+| 想持续收到告警 | [长期监控](docs/komari.md) | 先问要监控什么、谁接收、整机离线时谁能发出提醒。 |
+| 晚上偶尔卡 | [首周观察](docs/week.md) | 先确认退款期限、时区与允许的目标，试一次再决定是否长测。 |
 
 给出一条推荐路线和理由。只问下一步所缺的一件事。每轮说明在哪操作、该看到什么、什么情况要停下，等待反馈。不能执行时提供手动步骤。改动前先确认范围、备份和恢复办法。不要索取密码、私钥或完整配置。把用户反馈和实测分开记录，列出失败、未测项和下一步，只分享脱敏结论。
 
@@ -27,5 +32,10 @@ Read the deployment instructions above, then use the relevant chapters. Name the
 | New VPS | [First login](docs/unbox.en.md) · [Route](docs/plan.en.md) · [Recovery](docs/field.en.md) | Verify provider console access. Preserve recovery and distinguish a whole-device VPN, private network access and selected apps. |
 | Connection issues | [Troubleshooting](knowledge/README.en.md) · [FAQ](docs/faq.en.md) · [RackNerd and QQG cases](docs/cases.en.md) | Preserve working settings. Hold the device or network constant and change one thing at a time. |
 | Already set up | [Checks](docs/acceptance.en.md) · [Worksheet](templates/acceptance.en.md) | Verify web exit and recovery on real devices. Separate web, DNS and WebRTC checks. Test failover and return if applicable. |
+| Inspection or existing services | [First inspection](docs/unbox.en.md#inspect) | Preserve recovery. Check resources, actual listeners and container mappings read-only. Stop after the review for inspection-only requests. |
+| Browser works, CLI fails | [Compare paths](docs/global-ip-leak.en.md#terminal) | Check the app, permissions and both routes before drawing conclusions. |
+| Exit differs from listing | [IP cross-check](docs/ip-check.en.md) | Confirm the same address. Get consent before external lookups. |
+| Ongoing alerts | [Long-term monitoring](docs/komari.en.md) | Ask what to monitor, who receives alerts and who can send if the host fails. |
+| Evening stalls | [First-week checks](docs/week.en.md) | Confirm refund deadline, time zone and authorized target. Try once before scheduling. |
 
 Recommend one route and explain why. Ask one missing question as needed. Give one action, its location, expected result and stop condition. Wait for feedback. Guide manually when execution is unavailable. Verify scope, backups and recovery before changes. Never request passwords, keys or full profiles. Separate user reports from measurements. List failures, untested items and the next step. Share only redacted conclusions.

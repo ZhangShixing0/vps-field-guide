@@ -1,13 +1,30 @@
 """Package only explicitly public inputs. Never include user measurements."""
 from pathlib import Path
+import re
+import posixpath
 from zipfile import ZipFile, ZIP_DEFLATED
 
 out = Path("site/.vitepress/dist")
 skill = Path("skills/deploy-personal-vps")
+toolkit_docs = tuple(
+    name + suffix + ".md"
+    for name in ("measure", "report", "week", "ip-check", "komari")
+    for suffix in ("", ".en")
+)
+
+
+def toolkit_link(match):
+    """Keep local chapters offline and resolve other Markdown links in the repository."""
+    path, anchor = match.groups()
+    if path in toolkit_docs:
+        return match.group()
+    target = posixpath.normpath("docs/" + path)
+    return "](https://github.com/ZhangShixing0/vps-field-guide/blob/main/" + target + (anchor or "") + ")"
+
 
 # An attachment for assistants that cannot fetch URLs. Only include these public sources.
 chapters = (
-    "buy", "unbox", "plan", "measure", "field", "beginner-walkthrough", "first-vps",
+    "buy", "unbox", "plan", "measure", "week", "ip-check", "komari", "field", "beginner-walkthrough", "first-vps",
     "assistant", "cases", "faq", "hysteria-timeout", "global-ip-leak", "failover-test", "acceptance", "report",
 )
 for lang, suffix in (("zh", ""), ("en", ".en")):
@@ -22,18 +39,23 @@ for lang, suffix in (("zh", ""), ("en", ".en")):
     (out / f"field-guide.{lang}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
 
 with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy-personal-vps.zip","w",ZIP_DEFLATED) as bundle:
-    for name in ("field_probe.py","check_exit.py","server_check.py"):
+    kit.write(Path("tools/windows/report.html"),"report-template.txt")
+    bundle.write(Path("tools/windows/report.html"),skill.name+"/scripts/report-template.txt")
+    for name in ("field_probe.py","check_exit.py","server_check.py","week_watch.py","ip_evidence.py"):
         kit.write(Path("tools")/name,name)
         bundle.write(Path("tools")/name,skill.name+"/scripts/"+name)
     for name in ("SKILL.md","agents/openai.yaml"):
         bundle.write(skill/name,skill.name+"/"+name)
+    report_images = [Path("docs/figures") / name for name in ("report.png", "report.en.png")]
+    for image in report_images:
+        kit.write(image, image.relative_to("docs"))
     references = [
         Path("knowledge/README.md"), Path("knowledge/README.en.md"),
         *Path("docs").glob("*.md"),
         *Path("docs/figures").glob("*.svg"),
         *Path("docs/badges").glob("*.svg"),
-        Path("docs/figures/report.png"),
-        Path("docs/figures/report.en.png"),
+        *report_images,
+        *[Path("site/public") / name for name in ("windows-guide.png", "windows-guide.en.png", "windows-week.png", "windows-week.en.png")],
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
     ]
@@ -47,8 +69,9 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
             bundle.writestr(destination, readme)
         else:
             bundle.write(path, destination)
-    for name in ("measure.md","measure.en.md","report.md","report.en.md"):
-        kit.write(Path("docs")/name,name)
+    for name in toolkit_docs:
+        doc = (Path("docs") / name).read_text(encoding="utf-8")
+        kit.writestr(name, re.sub(r"\]\(([^():\s]+\.md)(#[^)]*)?\)", toolkit_link, doc))
 for name in ("field-tools.zip","deploy-personal-vps.zip"):
     with ZipFile(out/name) as z:
         if z.testzip(): raise ValueError(name)
@@ -60,5 +83,6 @@ if os.name=="nt":
 if (win/"out/FieldProbe.exe").exists():
     with ZipFile(out/"field-windows.zip","w",ZIP_DEFLATED) as z:
         z.write(win/"out/FieldProbe.exe","FieldProbe.exe")
-        for name in ("FieldProbe.cs","Verify.cs","build.ps1","README.md"):
-            z.write(win/name,name)
+        z.writestr("Start here - 使用说明.txt", (win/"README.md").read_text(encoding="utf8").replace("\n","\r\n").encode("utf-8-sig"))
+        for name in ("FieldProbe.cs","Week.cs","WeekWindow.cs","FieldWindow.cs","LocalReport.cs","report.html","Verify.cs","build.ps1","README.md"):
+            z.write(win/name,"source/"+name)

@@ -8,7 +8,7 @@
 
 **买好 VPS，让 AI 一步步带你搭 VPN，再用自己的手机和电脑验收。**
 
-[![在线阅读](docs/badges/read.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=3.1.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
+[![在线阅读](docs/badges/read.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/) &nbsp; [![AI 部署](docs/badges/ai.svg?v=4.0.0)](https://zhangshixing0.github.io/vps-field-guide/assistant.html)
 
 </div>
 
@@ -25,6 +25,31 @@
 **[按我的情况生成完整指令 →](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new)**　如果 AI 打不开仓库，把[中文手册](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)作为附件发给它。
 
 ## 搭好后，怎么验证 VPN 真的能用？
+
+**第一步，用自己的电脑测线路**
+
+[下载 Windows 工具](https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip)，解压后打开 `FieldProbe.exe`。有自己的服务器就选「已购 VPS」，只有商家测试地址就选「买前对比」。先点「现在测」，想对比下午和晚高峰再[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)。
+
+[![线路实测主窗口。默认显示买前对比，已有服务器可切换到右侧的已购 VPS。](site/public/windows-guide.png)](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)
+
+**第二步，对着报告试一次真实上网**
+
+测完「已购 VPS」，只把 `measurements.json` 导入[验收页](https://zhangshixing0.github.io/vps-field-guide/report.html)，把 `private-session.json` 留在本机。亲自打开常用网页，核对出口 IP，再试一次断线恢复。网站不会登录你的 VPS，[服务器检查](docs/report.md#server)可按需运行。
+
+[![验收报告示例，使用演示数据。晚高峰 30 次连接失败 6 次，建议在同一网络复测并打开常用网页。](docs/figures/report.png)](https://zhangshixing0.github.io/vps-field-guide/report.html)
+
+<details>
+<summary>只有晚上偶尔卡？试试首周观察</summary>
+
+点击工具右上角的「首周观察」，[先测一个晚上](docs/week.md)，分清 Ping 未回复、TCP 建连失败和电脑休眠造成的空档。Windows 版无需 Python。
+
+[![首周观察窗口，可设置服务器、天数、采样间隔和时区。](site/public/windows-week.png)](https://zhangshixing0.github.io/vps-field-guide/week.html)
+
+[多方核对出口 IP](docs/ip-check.md) · [用 Komari 做长期监控](docs/komari.md)
+
+</details>
+
+**我们在 QQG 上的实测结果**
 
 我们在 QQG 租了一台 VPS，搭了两条线路。用手机手动切换，两条都能用。电脑上，主线路直接断开时，约 **1.5 秒**就能通过备用线路打开网页。主线路连着却没回应的那次，等了 **17 秒**。
 
@@ -46,10 +71,6 @@
 最后一次客户端多等了一段时间才尝试备用。这三次只代表当时的网络。两个节点共用同一台 VPS，整机离线时都会受影响。通话能否持续、手机能否自动切换都要另测。
 
 </details>
-
-想知道自己的线路晚上会不会卡？在常用电脑上[安排定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html?scope=host)，把 `measurements.json` 导入验收页，就能比较平峰、下午和晚高峰的连接成功率。
-
-**[生成自己的验收报告 →](https://zhangshixing0.github.io/vps-field-guide/report.html)**　网站不会登录你的 VPS。网页和断线恢复需要亲自试，[服务器检查](docs/report.md#server)可按需运行。
 
 ## RackNerd 和 QQG 的两次排查
 
@@ -73,7 +94,7 @@
 <details>
 <summary>下载工具、AI 部署 Skill 和验收表</summary>
 
-- [让 AI 阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v3.1 工具与发布说明](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v3.1.0)
+- [让 AI 阅读本项目](AI-START-HERE.md) · [下载独立 Skill](https://zhangshixing0.github.io/vps-field-guide/deploy-personal-vps.zip) · [v4.0 工具与发布说明](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.0.0)
 - [SSH 交接与晚高峰测试](https://zhangshixing0.github.io/vps-field-guide/field.html) · [一页验收表](templates/acceptance.md) · [逐项验收方法](docs/acceptance.md)
 - [离线排障手册](knowledge/README.md) · [实测与社区反馈](https://zhangshixing0.github.io/vps-field-guide/cases.html) · [34 位作者的 45 条 X 帖子](docs/x-reading-list.md)
 - [为什么网上测速快，手机却超时](docs/community-notes.md#qqg) · [怎样确认 SSH 设置生效](docs/community-notes.md#ssh)

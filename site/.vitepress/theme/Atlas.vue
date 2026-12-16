@@ -330,6 +330,7 @@ const trials = computed(() => [
           ['assistant', 'AI 部署', 'AI setup'],
           ['measure', '定时测线', 'Schedule tests'],
           ['report', '验收报告', 'Report'],
+          ['week', '首周观察', 'First week'],
           ['diagnose', '故障排查', 'Troubleshooting'],
           ['faq', '常见问题', 'FAQ'],
           ['glossary', 'VPS 小词典', 'VPS Glossary'],
