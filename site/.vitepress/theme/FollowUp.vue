@@ -1,9 +1,11 @@
 <script setup>
 import { useData, withBase } from 'vitepress'
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { assessExit, monitorPlan } from '../../follow-up.mjs'
 const props = defineProps({mode: String})
 const {lang}=useData()
+const ready = ref(false)
+onMounted(() => (ready.value = true))
 const en=computed(()=>lang.value==='en')
 const t=(zh,english)=>en.value?english:zh
 const ip=reactive({same:'unknown',first:'unknown',second:'unknown'})
@@ -30,7 +32,7 @@ async function copy(){
   <section v-if="props.mode === 'ip-check'" class="follow up-ip">
     <label>
       {{ t('两次核对的是同一个 IP 吗？','Did you check the exact same IP?') }}
-      <select v-model="ip.same" data-exit>
+      <select :disabled="!ready" v-model="ip.same" data-exit>
         <option value="unknown">{{ t('还没核对','Not checked yet') }}</option>
         <option value="yes">{{ t('地址完全一致','Same address') }}</option>
         <option value="no">{{ t('地址不同','Different addresses') }}</option>
@@ -39,7 +41,7 @@ async function copy(){
     <div v-if="ip.same==='yes'" class="two-labels">
       <label v-for="k in ['first','second']" :key="k">
         {{ k==='first'? t('数据库 A 的用途标签','Database A usage label') : t('数据库 B 的用途标签','Database B usage label') }}
-        <select v-model="ip[k]" :data-source="k">
+        <select :disabled="!ready" v-model="ip[k]" :data-source="k">
           <option value="unknown">{{ t('没有可用字段','No usable field') }}</option>
           <option value="isp">{{ t('运营商 / ISP','ISP') }}</option>
           <option value="hosting">{{ t('机房 / Hosting','Hosting') }}</option>
@@ -54,7 +56,7 @@ async function copy(){
   </section>
   <section v-else class="follow up-monitor">
     <label>{{ t('你最想知道什么？','What do you want to know?') }}
-      <select v-model="goal" data-monitor @change="copied='';manual=false">
+      <select :disabled="!ready" v-model="goal" data-monitor @change="copied='';manual=false">
         <option value="home">{{ t('家里晚上会不会卡','Evening stalls at home') }}</option>
         <option value="host">{{ t('电脑关机后服务器忙不忙','Server load while my PC is off') }}</option>
         <option value="fleet">{{ t('多台机器或整机离线提醒','Fleet or outage alerts') }}</option>
@@ -65,7 +67,7 @@ async function copy(){
     <details>
       <summary>{{ t('查看给 AI 的完整指令','Preview the AI prompt') }}</summary>
       <div class="instruction">{{ prompt }}</div>
-      <button type="button" @click="copy">{{ copied===prompt?t('已复制','Copied'):t('复制指令','Copy prompt') }}</button>
+      <button type="button" :disabled="!ready" @click="copy">{{ copied===prompt?t('已复制','Copied'):t('复制指令','Copy prompt') }}</button>
       <small v-if="manual">{{ t('请选中上面的全文手动复制。','Select the text above and copy manually.') }}</small>
     </details>
   </section>

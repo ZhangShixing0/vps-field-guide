@@ -13,7 +13,8 @@ try{
  const env={...process.env,GIT_INDEX_FILE:join(tmp,'index'),GIT_DIR:git(['rev-parse','--absolute-git-dir']),GIT_WORK_TREE:root}
  const stage=(...args)=>git(args,{cwd:root,env})
  stage('read-tree','--empty')
- stage('add','-f','--','.')
+ // Preserve checksummed release downloads, including Windows line endings in the text guides.
+ stage('-c','core.autocrlf=false','add','-f','--','.')
  const tree=stage('write-tree')
  const commit=git(['commit-tree',tree,...(prior?['-p',prior]:[]),'-m','Publish guide from '+git(['rev-parse','--short','HEAD'])])
  git(['push','origin',commit+':refs/heads/gh-pages'])

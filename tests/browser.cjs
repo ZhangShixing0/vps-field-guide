@@ -53,11 +53,14 @@ async function main() {
           ['', '.board button'],
           ['assistant.html', '.guide button'],
           ['diagnose.html', '.choice'],
+          ['ip-check.html', '[data-exit]'],
+          ['komari.html', '.up-monitor select, .up-monitor button'],
+          ['week.html', '.week-python select, .week-python button'],
         ]) {
           await pending.goto(root + l + path)
           const buttons = pending.locator(controls)
           assert((await buttons.count()) > 0)
-          assert.equal(await pending.locator(controls + ':enabled').count(), 0)
+          assert.equal(await buttons.evaluateAll(nodes => nodes.filter(n => n.matches(':enabled')).length), 0)
           if (!path)
             assert.match(
               await pending.locator('.b-copy a.primary').getAttribute('href'),

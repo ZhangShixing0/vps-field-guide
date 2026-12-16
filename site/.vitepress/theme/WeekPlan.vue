@@ -1,7 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { withBase, useData } from 'vitepress'
 const { lang } = useData()
+const ready = ref(false)
+onMounted(() => (ready.value = true))
 const t = (a,b) => lang.value === 'en' ? b : a
 const python = ref('py -3')
 const days = ref(0)
@@ -43,20 +45,20 @@ async function copy() {
     <a :href="withBase('/field-tools.zip')" download>{{ t('下载 Python 工具包', 'Get Python tools') }} ↓</a>
     <div class="week-options">
       <label>{{ t('电脑', 'Computer') }}
-        <select v-model="python">
+        <select :disabled="!ready" v-model="python">
           <option value="py -3">Windows</option>
           <option value="python3">macOS / Linux</option>
           <option value="python">python</option>
         </select>
       </label>
       <label>{{ t('测多久', 'Duration') }}
-        <select v-model="days">
+        <select :disabled="!ready" v-model="days">
           <option :value="0">{{ t('先试一次', 'One check') }}</option>
           <option v-for="n in [1, 3, 7]" :value="n" :key="n">{{ n }} {{ t('天', n === 1 ? 'day' : 'days') }}</option>
         </select>
       </label>
       <label>{{ t('看哪个时区', 'Time zone') }}
-        <select v-model="zone">
+        <select :disabled="!ready" v-model="zone">
           <option value="local">{{ t('电脑时间', 'Local time') }}</option>
           <option value="cn">{{ t('北京时间', 'Beijing time') }}</option>
         </select>
@@ -64,7 +66,7 @@ async function copy() {
     </div>
     <div class="week-copy">
       <code><template v-for="(arg,i) in cmd.split(' ')" :key="i">{{ i ? ' ' : '' }}<span>{{ arg }}</span></template></code>
-      <button type="button" @click="copy">{{ status === cmd ? t('已复制','Copied') : t('复制命令','Copy command') }}</button>
+      <button type="button" :disabled="!ready" @click="copy">{{ status === cmd ? t('已复制','Copied') : t('复制命令','Copy command') }}</button>
     </div>
     <div aria-live="polite" class="week-hint">
       {{ status === 'manual' ? t('请手动选中并复制上面的命令。', 'Select and copy the command above manually.') :
