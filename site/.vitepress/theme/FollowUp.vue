@@ -94,8 +94,9 @@ async function copy(source = 'plan'){
 <style scoped>
 .monitor-kit.follow{background:linear-gradient(120deg,#102c30,#101b2c);color:#d9e6f4;margin:0 0 18px;border-color:#32455a}
 .monitor-kit strong{color:#65e4bd;font-size:20px}
-.monitor-kit small,.monitor-kit summary{color:#bce6dc}
-.monitor-kit button{background:#60dfbc;color:#0b2927}
+.monitor-kit.follow small,.monitor-kit.follow summary{color:#bce6dc}
+.monitor-kit.follow summary:hover{color:#fff}
+.monitor-kit.follow button{background:#60dfbc;color:#0b2927}
 .monitor-links{display:flex;gap:10px;flex-wrap:wrap}
 .monitor-links a{padding:8px 12px;color:#c2f6e7;border:1px solid #3c5962;border-radius:8px;text-decoration:none;font-size:14px}
 .monitor-links a:first-child{background:#60dfbc;color:#082926;font-weight:650}
