@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import time
 
-from field_probe import ping, tcp, summarize
+from field_probe import ping, tcp, summarize, render_html
 
 BEIJING = dt.timezone(dt.timedelta(hours=8))
 BANDS = ("下午 / Afternoon", "晚高峰 / Evening", "其他 / Other")
@@ -77,6 +77,21 @@ def misses(d):
 
 def report(start, slots, step, zone, rows, elapsed, state):
     buckets = groups(start, elapsed, step, zone, rows)
+    def group(key):
+        original = buckets[key]
+        name = "all" if key == "全部 / All" else str(BANDS.index(key.split(" · ")[-1]))
+        if " · " in key:
+            name = key.split(" · ")[0] + "/" + name
+        return dict(original, name=name, coverage=ratio(original["recorded"], original["planned"]))
+    visual = render_html(dict(
+        kind="week", state=state, slots=slots, step=step//60,
+        start=dt.datetime.fromtimestamp(start, zone).astimezone(zone).isoformat(),
+        updated=dt.datetime.now(zone).astimezone(zone).isoformat(),
+        all=group("全部 / All") if buckets else dict(name="all", planned=0, recorded=0, **stats([])),
+        groups=[group(k) for k in sorted(buckets) if k != "全部 / All"],
+    ), state=="running")
+    if visual:
+        return visual
     def fmt(ts):
         return dt.datetime.fromtimestamp(ts, zone).astimezone(zone).strftime("%m-%d %H:%M %z")
     def line(k):

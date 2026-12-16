@@ -37,6 +37,8 @@ class Verify {
  Console.WriteLine("PASS week schedule, controls, privacy, stop, gaps, hourly groups and loopback.");
  var future=t.AddHours(1);s.data.plan.Add(Session.Stamp(future));s.Save(dir);
  Check(!File.ReadAllText(Path.Combine(dir,"measurements.json")).Contains("127.0.0.1"));
+ var line=File.ReadAllText(Path.Combine(dir,"report.html"));
+ Check(!line.Contains("127.0.0.1") && !line.Contains("__FIELD_DATA__") && line.Contains("\"kind\":\"line\""));
  var copy=Session.Resume(Path.Combine(dir,"private-session.json"));
  Check(copy.Next()==Session.Stamp(future));copy.Tick(future.AddMinutes(6),CancellationToken.None);
  Check(copy.data.missed.Count==1&&copy.data.runs.Count==1);

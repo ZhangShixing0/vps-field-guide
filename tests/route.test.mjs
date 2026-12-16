@@ -143,6 +143,30 @@ test('untrusted imports are reduced to a typed allowlist', () => {
 })
 
 import fx from './fixtures.cjs'
+import { reportModel, renderReport } from '../site/report.mjs'
+
+test('offline acceptance keeps verdict priority and excludes project metadata', () => {
+  const p = fresh('host', 'secret-name')
+  p.a.address = 'public'
+  p.a.udp = 'yes'
+  p.planned = true
+  p.server = fx.snapshot
+  p.data = structuredClone(fx.data('host'))
+  p.data.runs[2].rows[0].tcp.ok = 24
+  p.data.runs[2].rows[0].note = 'private note'
+  for (const c of journey(p, false).checks) p.status[c.id] = 'pass'
+  const data = reportModel(p, false)
+  assert.equal(data.audit.zh.first, 'tcp-failures')
+  assert.equal(data.audit.en.level, 'review')
+  assert.doesNotMatch(JSON.stringify(data), /secret-name|private note/)
+  p.status.app = 'fail'
+  assert.equal(reportModel(p, true).audit.en.level, 'fail')
+  p.hours = [4, 4, 6]
+  assert.equal(reportModel(p, true).hours, null)
+  const embedded = renderReport('__FIELD_DATA__', { text: '</script>$&' })
+  assert(!embedded.includes('<'))
+  assert.equal(JSON.parse(embedded).text, '</script>$&')
+})
 import {
   fresh,
   journey,

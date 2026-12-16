@@ -5,7 +5,7 @@ const localBuild = import.meta.env.VITE_WINDOWS_LOCAL === '1'
 const windowsZip =
   localBuild
     ? withBase('/field-windows.zip')
-    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v3.1.0/field-windows.zip'
+    : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip'
 const props = defineProps(['kind', 'copy', 'url']),
   { lang } = useData(),
   t = (a, b) => (lang.value === 'en' ? b : a)
@@ -52,7 +52,6 @@ const later = computed(() =>
     }}
   </p>
   <a :href="windowsZip" download>{{ t('下载 Windows 测线工具', 'Download Windows helper') }} ↓</a>
-  <small v-if="!localBuild">{{ t('此版本仅支持定时测线，不含首周观察。','This build supports scheduled checks only. First week requires 4.0.') }}</small>
   <p>
     {{
       t(
@@ -66,17 +65,17 @@ const later = computed(() =>
       {{
         kind === 'buy'
           ? t(
-              '选购模式。按套餐顺序每行填一个地址。',
-              'Choose shopping and enter one endpoint per line in offer order.',
+              '选「买前对比」，按套餐顺序每行填一个地址。',
+              'Choose Compare offers. Enter one address per line in offer order.',
             )
-          : t('实机模式。只填新机器的地址。', 'Choose server and enter just your new endpoint.')
+          : t('选「已购 VPS」，只填新机器的地址。', 'Choose My VPS and enter only your own server.')
       }}
     </li>
     <li>
       {{
         t(
-          '先立即测，确认 TCP 有回应。再按本地时间定时，建议平峰、下午和晚高峰各测一次，连续两天。',
-          'Run now and check TCP responses. Schedule quiet, afternoon and evening slots on two days in local time.',
+          '选「现在测」，完成后点「查看报告」。再选「定时测」，按本地时间在平峰、下午和晚高峰各测一次，连续两天。',
+          'Choose Now, then View report. Use Schedule to check quiet hours, afternoons and evenings on two days.',
         )
       }}
     </li>
@@ -99,7 +98,7 @@ const later = computed(() =>
   </ol>
   <details>
     <summary>{{ t('查看 Windows 操作界面', 'Preview Windows controls') }}</summary>
-    <img :src="withBase('/windows-guide.png')" alt="FieldProbe" />
+    <img :src="withBase(t('/windows-guide.png','/windows-guide.en.png'))" width="858" height="587" :alt="t('线路实测，可选择买前对比或已购 VPS，立即测试或定时测线','FieldProbe with Compare offers, My VPS, Now and Schedule options')" />
   </details>
   <details>
     <summary>{{ t('macOS、Linux 或 Windows 命令行', 'macOS, Linux or Windows terminal') }}</summary>

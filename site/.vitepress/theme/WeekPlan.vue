@@ -24,19 +24,19 @@ async function copy() {
 <template>
   <section class="week-plan" @change="status = ''">
     <div class="week-links">
-      <a v-if="windowsBuild" class="win-week" :href="withBase('/field-windows.zip')" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
-      <a v-else href="https://github.com/ZhangShixing0/vps-field-guide/tree/main/tools/windows">{{ t('Windows 源码与构建', 'Windows source and build') }} ↗</a>
+      <a class="win-week" :href="windowsBuild ? withBase('/field-windows.zip') : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.0.0/field-windows.zip'" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
+      <a v-if="!windowsBuild" href="https://github.com/ZhangShixing0/vps-field-guide/tree/main/tools/windows">{{ t('Windows 源码与构建', 'Windows source and build') }} ↗</a>
       <a :href="withBase(t('/assistant.html?stage=week','/en/assistant.html?stage=week'))">{{ t('让 AI 带我测', 'Check with AI') }} →</a>
     </div>
     <ol class="week-start">
       <li>{{ t('解压，打开 FieldProbe.exe，点右上角「首周观察」。','Extract the zip, run FieldProbe.exe and open First week.') }}</li>
-      <li>{{ t('按 IPv4@端口 填自己的 VPS，点「试一次」。网关、参照可留空。','Enter your VPS as IPv4@port. Click Test. Both controls are optional.') }}</li>
-      <li>{{ t('TCP 连上后再选天数和时区，点「开始」。点「结果」打开 week.html。','After a TCP success, choose days and time zone, then Start. Open week.html via Results.') }}</li>
+      <li>{{ t('填入 VPS 的 IPv4 和已开放的 TCP 端口，点「试一次」。','Enter your VPS IPv4 and open TCP port. Click Test once.') }}</li>
+      <li>{{ t('连上后选天数和时区，点「开始观察」。有数据后点「查看报告」。','Once connected, choose a duration and time zone. Click Start monitoring. Choose View report after the first sample.') }}</li>
     </ol>
     <div class="week-hint">{{ t('无需 Python。程序未签名。可最小化，关闭会结束本轮。','No Python needed. The app is unsigned. Minimize to keep running. Closing ends the run.') }}</div>
     <details class="week-preview">
       <summary>{{ t('看看 Windows 版长什么样','Preview the Windows app') }}</summary>
-      <img :src="withBase('/windows-week.png')" loading="lazy" width="752" height="617" :alt="t('首周观察的目标、天数、采样间隔和时区选项','First-week target, duration, sampling interval and time zone')" />
+      <img :src="withBase(t('/windows-week.png','/windows-week.en.png'))" loading="lazy" width="858" height="587" :alt="t('首周观察的目标、天数、采样间隔和时区选项','First-week target, duration, sampling interval and time zone')" />
     </details>
     <details class="week-python">
     <summary>{{ t('macOS、Linux 或 Python 命令行', 'macOS, Linux or Python terminal') }}</summary>

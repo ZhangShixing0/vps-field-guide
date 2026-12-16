@@ -39,18 +39,23 @@ for lang, suffix in (("zh", ""), ("en", ".en")):
     (out / f"field-guide.{lang}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
 
 with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy-personal-vps.zip","w",ZIP_DEFLATED) as bundle:
+    kit.write(Path("tools/windows/report.html"),"report-template.txt")
+    bundle.write(Path("tools/windows/report.html"),skill.name+"/scripts/report-template.txt")
     for name in ("field_probe.py","check_exit.py","server_check.py","week_watch.py","ip_evidence.py"):
         kit.write(Path("tools")/name,name)
         bundle.write(Path("tools")/name,skill.name+"/scripts/"+name)
     for name in ("SKILL.md","agents/openai.yaml"):
         bundle.write(skill/name,skill.name+"/"+name)
+    report_images = [Path("docs/figures") / name for name in ("report.png", "report.en.png")]
+    for image in report_images:
+        kit.write(image, image.relative_to("docs"))
     references = [
         Path("knowledge/README.md"), Path("knowledge/README.en.md"),
         *Path("docs").glob("*.md"),
         *Path("docs/figures").glob("*.svg"),
         *Path("docs/badges").glob("*.svg"),
-        Path("docs/figures/report.png"),
-        Path("docs/figures/report.en.png"),
+        *report_images,
+        *[Path("site/public") / name for name in ("windows-guide.png", "windows-guide.en.png", "windows-week.png", "windows-week.en.png")],
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
     ]
@@ -78,5 +83,6 @@ if os.name=="nt":
 if (win/"out/FieldProbe.exe").exists():
     with ZipFile(out/"field-windows.zip","w",ZIP_DEFLATED) as z:
         z.write(win/"out/FieldProbe.exe","FieldProbe.exe")
-        for name in ("FieldProbe.cs","Week.cs","Verify.cs","build.ps1","README.md"):
-            z.write(win/name,name)
+        z.writestr("Start here - 使用说明.txt", (win/"README.md").read_text(encoding="utf8").replace("\n","\r\n").encode("utf-8-sig"))
+        for name in ("FieldProbe.cs","Week.cs","WeekWindow.cs","FieldWindow.cs","LocalReport.cs","report.html","Verify.cs","build.ps1","README.md"):
+            z.write(win/name,"source/"+name)

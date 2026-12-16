@@ -51,10 +51,10 @@ export function shareSummary(p, en) {
 export function drawSummary(canvas, data, en) {
   const c = canvas.getContext('2d')
   const t = (zh, english) => (en ? english : zh)
-  const ink = '#101817',
+  const ink = '#101a20',
     white = '#f3faf6',
     dim = '#baccc4',
-    green = '#bdfe88',
+    green = '#69e3c1',
     amber = '#ffad73'
   function box(x, y, w, h, fill) {
     c.fillStyle = fill
@@ -84,7 +84,7 @@ export function drawSummary(canvas, data, en) {
     const y = 392 + i * 68
     text(w.label, 60, y, 29, white, 600, 170)
     const total = w.n + w.unknown
-    box(248, y - 23, 320, 22, '#44534f')
+    box(248, y - 23, 320, 22, '#30444c')
     if (w.n) {
       box(248, y - 23, 320, 22, amber)
       box(248, y - 23, (320 * w.ok) / w.n, 22, green)
@@ -92,7 +92,7 @@ export function drawSummary(canvas, data, en) {
     text(w.n ? w.ok + ' / ' + w.n : '—', 776, y, 30, white, 600, 194, 'right')
     text(total ? w.unknown : '—', 1140, y, 29, dim, 500, 180, 'right')
   }
-  box(60, 568, 1080, 84, '#1e302a')
+  box(60, 568, 1080, 84, '#16262d')
   box(60, 568, 6, 84, green)
   text(t('下一步', 'Next'), 86, 621, 29, green, 700)
   text(data.next, 210, 621, 30, white, 500, 910)

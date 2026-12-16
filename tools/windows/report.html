@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--refresh-->
+<title>VPS Field Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#101a20;--panel:#16262d;--line:#31434b;--ink:#eff7f6;--dim:#adc1c8;--jade:#69e3c1;--amber:#ffb478;--track:#30444c;--faint:#112027}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.6 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(100% - 56px,1000px);margin:auto}
+header,.brand,.actions,.lang,.head,.key,.value,.line{display:flex;align-items:center}
+header,.head,.key,.line{justify-content:space-between;gap:14px}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:18px;font-weight:700;letter-spacing:-.4px}
+.actions{gap:18px}
+.lang{background:var(--faint);border:1px solid var(--line);border-radius:10px;padding:3px}
+button{font:inherit;font-weight:600;border:0;cursor:pointer;color:var(--dim);background:none;border-radius:7px;padding:5px 14px;font-size:14px}
+button[aria-pressed=true]{color:var(--jade);background:#204640}
+button:hover,summary:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+p,h1,h2,h3,ul{margin:0}
+p,small,.meta,footer,th,li{color:var(--dim)}
+small,.meta,footer{font-size:13px}
+.hero{padding:32px 0 27px;display:grid;align-items:center;gap:32px;grid-template-columns:1fr 265px}
+.eyebrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:650;color:var(--jade);font-size:14px}
+.tag{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 9px}
+.warn{color:var(--amber)}
+h1{font-size:clamp(27px,3.3vw,38px);line-height:1.28;letter-spacing:-.025em;margin:12px 0}
+.hero p{max-width:670px;font-size:16px;line-height:1.75}
+.hero svg{width:100%}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:21px 0}
+.stat{padding:0 25px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(24px,3vw,33px);line-height:1.25;letter-spacing:-.03em;margin:6px 0}
+.stat span{font-size:14px;color:var(--dim)}
+section{margin:32px 0}
+h2{font-size:20px;letter-spacing:-.02em}
+.head,.key{flex-wrap:wrap;row-gap:4px}
+.head{margin-bottom:12px}
+.key{font-size:13px;color:var(--dim);justify-content:flex-start;gap:13px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--jade)}
+.key .loss{background:var(--amber)}
+.line{display:grid;grid-template-columns:170px minmax(60px,1fr) 110px 90px;padding:16px 0;border-bottom:1px solid var(--line)}
+.line b{font-size:16px}
+.line small{display:block}
+.line>strong,.line>span{text-align:right}
+.bar{height:11px;background:var(--track);border-radius:5px;overflow:hidden;display:flex}
+.bar span{background:var(--jade)}
+.bar .bad{background:var(--amber)}
+.hint,.note{font-size:14px;line-height:1.75}
+.hint{margin-top:13px}
+.note{background:var(--panel);padding:17px 22px;border-radius:0 12px 12px 0;border-left:3px solid var(--jade);margin-top:24px}
+.note b{color:var(--jade);display:block;font-size:15px;margin-bottom:2px}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{color:var(--jade);cursor:pointer;font-weight:600}
+details p,details ul,.scroll{margin-top:14px}
+ul{padding-left:20px}
+li{margin:8px 0}
+.scroll{overflow:auto}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap;width:100%}
+th,td{text-align:right;padding:10px 13px;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+footer{border-top:1px solid var(--line);margin-top:12px;padding:20px 0 34px}
+main{overflow-wrap:anywhere}
+@media(max-width:730px){
+header,main,footer{width:calc(100% - 36px)}
+.brand{font-size:15px;gap:7px}.brand svg{width:31px}
+header{padding:13px 0}.actions{gap:4px}.print{display:none}
+button{font-size:13px;padding:7px 10px}
+.hero{display:block;padding:24px 0 20px}.hero svg{display:none}.hero p{font-size:15px}
+.metrics{display:block;padding:0 15px}.stat{padding:13px 0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
+.stat+.stat{border-left:0;border-top:1px solid var(--line)}.stat strong{font-size:22px;margin:0;grid-column:2;grid-row:1/3}.stat small{font-size:12px}
+section{margin:23px 0}.head{gap:5px}
+.line{grid-template-columns:1fr auto auto;gap:10px;padding:13px 0}
+.line b{font-size:15px}.line small{font-size:12px}.line .bar{grid-column:1/-1;grid-row:2;height:9px}
+.note{padding:14px 16px}.scroll{font-size:13px}.key{gap:10px}
+}
+@media print{
+:root{color-scheme:light;--bg:white;--ink:#13232b;--line:#c8d2d6;--panel:#eff5f4;--dim:#405460;--jade:#097864;--amber:#a84906;--track:#e6efef}
+*{print-color-adjust:exact}button,.actions,.hero svg{display:none}.hero{display:block;padding:14px 0}
+header,main,footer{width:100%}section,.metrics,.note,tr{break-inside:avoid}.scroll{overflow:visible}table{white-space:normal;font-size:10px}td,th{padding:4px}
+body{font-size:13px;line-height:1.45}.hero p,.stat span,.note,.hint{font-size:13px}.hero h1{font-size:26px;margin:6px 0}
+header,footer,.metrics{padding:12px 0}.stat{padding:0 12px}.stat strong{font-size:22px}.line{padding:9px 0}.line b{font-size:14px}
+section, .note{margin:16px 0}.note{padding:10px 14px}.head{margin-bottom:7px}details{padding:10px 0}details:not([open]){display:none}h2{font-size:17px}
+}
+</style></head>
+<body>
+<header>
+<div class="brand">
+<svg width="40" height="39" viewBox="0 0 54 52" aria-hidden="true">
+<path d="M8 40 Q-9 7 29 7" stroke="#6fcbb4" stroke-width="4" fill="none"/>
+<path d="M25 3l12-3 2 8-12 3" fill="#9ddace"/><path d="M34 1l2 7" stroke="#ffac5b" stroke-width="2"/>
+<rect x="9" y="16" width="42" height="31" rx="5" fill="#ff944c" stroke="#ffba73"/>
+<path d="M11 19l19 14 19-14" fill="none" stroke="#763620" stroke-width="2"/>
+<circle cx="30" cy="31" r="6" fill="#fff1d9" stroke="#112c2e" stroke-width="2"/>
+<path d="M30 26l1 4 4 1-4 1-1 4-1-4-4-1 4-1" fill="#165256"/>
+<rect x="4" y="31" width="9" height="16" rx="2" fill="#135253" stroke="#83dbbd"/>
+</svg>VPS Field Guide</div>
+<div class="actions"><button type="button" class="print" id="print"></button>
+<div class="lang"><button type="button" id="zh" lang="zh-CN">中文</button><button type="button" id="en" lang="en">EN</button></div></div>
+</header>
+<main id="report"><noscript>请在支持 JavaScript 的浏览器打开。 Open in a browser with JavaScript enabled.</noscript></main>
+<footer id="foot"></footer>
+<template id="route"><svg viewBox="0 0 300 154" aria-hidden="true" fill="none" stroke-linejoin="round">
+<defs><pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#304b52"/></pattern>
+<g id="server"><path d="M174 48l48-22 48 22-48 22z" fill="#9cdecc"/><path d="M174 48l48 22v14l-48-22z" fill="#397977"/><path d="M222 70l48-22v14l-48 22z" fill="#214a4e"/><path stroke="#193a43" stroke-width="2.2" d="M181 55v4m5-2v4m5-2v4m5-1v4m5-2v4m5-2v4"/><path stroke="#68b59f" d="M230 71l34-16m-34 20l34-16"/><circle fill="#8cfcbe" cx="214" cy="73" r="2"/></g></defs>
+<rect width="300" height="154" fill="url(#dots)"/><path d="M83 116l38-19 26 12 43-21" stroke="#69e3c1" stroke-width="2"/><circle cx="121" cy="97" r="4" fill="#69e3c1"/><circle cx="147" cy="109" r="3.5" fill="#69e3c1"/>
+<path d="M17 97l56 26 28-13-56-26Z" fill="#6da6a7"/><path d="M17 97v-44l56 26v44Z" fill="#16323a" stroke="#a4d5cb" stroke-width="2"/>
+<path stroke="#69e3c1" stroke-width="2" d="M24 84l10 5 6-11 6 23 7-13 5 9 8 4"/>
+<path stroke="#ffb478" stroke-width="2" d="M65 55l50-23 30 14 21-10"/><circle cx="65" cy="55" r="3" fill="#ffb478"/><circle cx="166" cy="36" r="3" fill="#ffb478"/>
+<use href="#server" y="38"/><use href="#server" y="19"/><use href="#server"/><path d="M204 48l18-8 18 8-18 8Z" fill="#d9f3df"/>
+</svg></template>
+<script id="record" type="application/json">__FIELD_DATA__</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const record = JSON.parse(el('record').textContent)
+const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const ratio = (a,b) => b ? a+'/'+b : '—'
+const pct = (a,b) => b ? Math.floor(a/b*1000)/10+'%' : '—'
+const ms = x => x==null ? '—' : x<1 ? '< 1 ms' : Math.round(x)+' ms'
+const date = s => s ? s.slice(0,16).replace('T',' ')+' '+(s.endsWith('Z')?'UTC':s.slice(-6)) : '—'
+const sum = (list,key) => list.reduce((n,item)=>n+item[key],0)
+const aggregate = rows => ({ok:sum(rows,'ok'),n:sum(rows,'n'),unknown:sum(rows,'unknown')})
+function render(en){
+ const t=(a,b)=>en?b:a
+ document.documentElement.lang=t('zh-CN','en')
+ el('zh').setAttribute('aria-pressed',!en)
+ el('en').setAttribute('aria-pressed',en)
+ el('print').textContent=t('打印 / 存为 PDF','Print / PDF')
+ const parts=[]
+ const warn = v => v?' class="warn"':''
+ function hero(type,title,description,badge,check){
+   document.title=type+' · VPS Field Guide'
+   parts.push('<div class="hero"><div><div class="eyebrow">'+esc(type)+'<span class="tag">'+esc(badge)+'</span>'+
+    (record.example?'<span class="tag warn">'+t('演示数据','Example data')+'</span>':'')+'</div><h1'+warn(check)+'>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+el('route').innerHTML+'</div>')
+ }
+ function metrics(stats){
+   parts.push('<div class="metrics">'+stats.map(([name,value,desc,bad])=>'<div class="stat"><span>'+esc(name)+'</span><strong'+warn(bad)+'>'+esc(value)+'</strong><small>'+esc(desc)+'</small></div>').join('')+'</div>')
+ }
+ function bars(title,list,hint){
+   parts.push('<section><div class="head"><h2>'+esc(title)+'</h2><div class="key"><span><i></i>'+t('连接成功','Connected')+'</span><span><i class="loss"></i>'+t('失败','Failed')+'</span></div></div>')
+   for(const [name,caption,m] of list){
+     const width=m.n?100*m.ok/m.n:0
+     parts.push('<div class="line"><div><b>'+esc(name)+'</b><small>'+esc(caption)+'</small></div><div class="bar" aria-hidden="true"><span style="width:'+width+'%"></span><span class="bad" style="width:'+(m.n?100-width:0)+'%"></span></div><span>'+ratio(m.ok,m.n)+'</span><strong'+warn(m.ok<m.n)+'>'+pct(m.ok,m.n)+'</strong></div>')
+   }
+   parts.push('<p class="hint">'+esc(hint)+'</p></section>')
+ }
+ function action(text){
+    parts.push('<section class="note"><b>'+t('接下来怎么做','What to do next')+'</b><p>'+esc(text)+'</p></section>')
+ }
+ function table(title,heads,rows,tip){
+   if(!rows.length)return
+   const cells=(row,key)=>'<tr>'+row.map(v=>'<'+key+'>'+esc(v)+'</'+key+'>').join('')+'</tr>'
+   parts.push('<details><summary>'+esc(title)+'</summary><div tabindex="0" class="scroll"><table><thead>'+cells(heads,'th')+'</thead><tbody>'+rows.map(r=>cells(r,'td')).join('')+'</tbody></table></div>'+(tip?'<p class="hint">'+esc(tip)+'</p>':'')+'</details>')
+ }
+ const baseHint=t('数字为 TCP 成功次数 / 结果已知次数。未知和缺测不计入成功率，横线表示没有可用数据。','TCP successes / known outcomes. Unknowns and gaps are excluded. A dash means no usable sample.')
+ const loss=m=>ratio(m.n-m.ok,m.n)
+ const unknown=t('未知','Unknown')
+ const coverage=t('已测 / 应测','Recorded / due')
+ const miss=t('Ping 未回','Ping misses')
+ const failed=t('TCP 失败','TCP failures')
+ const notes=t('Ping 没有回复时，先核对 TCP 和实际网页。延迟只统计连上的样本。P95 表示约 95% 的成功连接不超过这个耗时。','Check TCP and a real page when Ping goes unanswered. Latencies cover successful connections only. About 95% finish within the P95 time.')
+ if(record.kind==='week'){
+   const a=record.all, g=record.groups, tcp=a.tcp
+   const gaps=a.planned-a.recorded
+   const names=[t('下午','Afternoon'),t('晚高峰','Evening'),t('其他时段','Other hours')]
+   const periods=['14:00 – 17:00','19:00 – 23:00',t('其余时间','Remaining hours')]
+   const title=!tcp.n?t('还没有有效的连接结果','No usable TCP results yet'):
+     tcp.n>tcp.ok?t('有 '+(tcp.n-tcp.ok)+' 次连接失败', (tcp.n-tcp.ok)+' failed TCP connection'+(tcp.n-tcp.ok===1?'':'s')):
+     a.slow?t('连上了，但有 '+a.slow+' 次超过 1 秒',a.slow+' connections took over a second'):
+     t('已测的 TCP 连接都成功了','All measured TCP connections succeeded')
+   const state=record.state==='running'?t('观察中','Running'):record.state==='stopped'?t('已提前停止','Stopped'):t('已结束','Finished')
+   const warning=!tcp.n||tcp.ok<tcp.n||a.slow
+   hero(t('首周观察报告','First-week report'),title,t('每 '+record.step+' 分钟一次。已到 '+a.planned+' 轮，计划 '+record.slots+' 轮。缺测 '+gaps+' 轮，TCP 未知 '+tcp.unknown+' 次。','Every '+record.step+' min. '+a.planned+' of '+record.slots+' rounds due. '+gaps+' missing, '+tcp.unknown+' TCP outcomes unknown.'),state,warning)
+   metrics([[t('TCP 成功率','TCP success'),pct(tcp.ok,tcp.n),ratio(tcp.ok,tcp.n)+t(' 次成功',' successful'),tcp.n>tcp.ok],
+      [t('典型连接耗时','Median TCP time'),ms(tcp.median),'P95 · '+ms(tcp.p95)],
+      [coverage,ratio(a.recorded,a.planned),t('超过 1 秒 ','Over 1 second ')+ratio(a.slow,tcp.ok),gaps||a.slow]])
+   const group=i=>g.find(r=>r.name===String(i))
+   bars(t('不同时段的连接表现','TCP by time of day'),names.map((v,i)=>[v,periods[i],group(i)?.tcp||{}]),baseHint)
+   action(!tcp.n?t('检查目标和端口，先试一次。确认电脑联网且工具仍在运行。','Check the address, port and network, then try one sample.'):
+     tcp.ok<tcp.n||a.slow?t('在出现问题的时段打开常用网页，再用另一种网络复测。结合下方对照判断，别凭一次失败认定是 VPS 故障。','Try a familiar page during the affected period, then compare another network and the control results.'):
+     !group(1)?.tcp.n?t('还缺晚高峰的有效结果。请在 19 至 23 点保持电脑唤醒，再对照网页体验。','No evening evidence yet. Keep the computer awake between 19:00 and 23:00 and try a real page.'):
+     gaps||tcp.unknown?t('缺测和未知仍需核对。检查电脑唤醒状态和本地网络，再补测。','Check local connectivity and sleep settings before repeating the missing checks.'):
+     t('再用常用设备打开网页，核对实际出口和中断后的恢复。','Verify browsing, the actual exit and recovery on your usual device.'))
+   function name(r){
+     if(r.name==='all')return t('全部','All')
+     const labels=r.name.split('/')
+     return (labels.length>1?labels[0]+' · ':'')+names[Number(labels.at(-1))]
+   }
+   const heads=[t('时段','Period'),coverage,failed,unknown,miss,t('超过 1 秒','Over 1 s'),t('中位耗时','Median'),'P95']
+   const row=r=>[name(r),ratio(r.recorded,r.planned),loss(r.tcp),r.tcp.unknown,loss(r.ping),ratio(r.slow,r.tcp.ok),ms(r.tcp.median),ms(r.tcp.p95)]
+   const totals=[a,...g.filter(r=>r.name.length===1)]
+   table(t('查看失败次数和延迟','Failures and latency'),heads,totals.map(row),notes)
+   table(t('逐日明细','Daily breakdown'),heads,g.filter(r=>r.name.length>1).map(row))
+   table(t('网关和参照地址','Router and control checks'),[heads[0],t('网关未回','Router misses'),t('参照未回','Control misses'),t('仅主机未回','Host only')],[a,...g].map(r=>[name(r),loss(r.router),loss(r.control),ratio(r.alone,r.paired)]),t('最后一列统计主机 Ping 未回且两项对照都有效时，两项都能回复的次数。未填对照时显示横线。','The last column counts both controls responding when host Ping failed and both controls were measured. Unset controls show a dash.'))
+   parts.push('<p class="hint">'+t('开始 ','Started ')+esc(date(record.start))+' · '+t('更新 ','Updated ')+esc(date(record.updated))+'</p>')
+ }else{
+   const d=record.data||{runs:[],plan:[],missed:[]}
+   const web=record.kind==='acceptance',buy=d.scope==='buy'
+   const rows=d.runs.flatMap(run=>run.rows.map(r=>({...r,at:run.at})))
+   const tcp=aggregate(rows.map(r=>r.tcp)),ping=aggregate(rows.map(r=>r.ping))
+   const fail=tcp.n-tcp.ok
+   const labels=[t('平峰','Quiet'),t('下午','Afternoon'),t('晚高峰','Evening')]
+   const times=record.hours||[9,15,19]
+   const hh=h=>String(h).padStart(2,'0')+':00'
+   const interval=i=>hh(times[i])+' – '+hh(times[i+1]??24)
+   const audit=web?record.audit[en?'en':'zh']:null
+   const ids=Array.from(new Set(rows.map(r=>r.target)))
+   const next=audit?.issues?.[0]||(!tcp.n?t('确认目标地址和端口，先试一轮。','Verify the target and port, then try one round.'):
+     fail?t('核对失败时段的实际网页和本地网络，在相同条件下再测一次。','Check the app and local network in the affected period and repeat the test.'):
+     buy?t('按填入的顺序对应 A 到 F。对照价格、流量和退款期限，再决定买哪台。','Match A to F to your input order. Compare price, quota and refund terms before buying.'):
+     web?t('保留本次报告。更换网络或更新配置后再验收。','Keep this report and repeat verification after configuration or network changes.'):
+     t('把 measurements.json 导入手册的验收页，再用实际设备检查网页、出口和断线恢复。','Import measurements.json on the verification page. Test browsing, exit and recovery from your own device.'))
+   const windows=[[],[],[],[]]
+   for(const r of rows){
+     const h=Number(r.at.slice(11,13))
+     windows[record.hours===null||h<times[0]?3:h<times[1]?0:h<times[2]?1:2].push(r.tcp)
+   }
+   const byTime=windows.map(aggregate)
+   const failures=byTime.map((w,i)=>w.ok<w.n?i:-1).filter(i=>i>=0)
+   const period=failures.length===1?failures[0]:-1
+   const localized=!buy && period>=0 && period<3 && (!web||audit.first==='tcp-failures')
+   const title=localized?t(labels[period]+'有 '+fail+' 次连接失败',fail+' failed '+['off-peak','afternoon','evening'][period]+' TCP connection'+(fail===1?'':'s')):web?audit.title:!tcp.n?t('还没有有效的连接结果','No usable TCP results yet'):
+     fail?t('有 '+fail+' 次连接失败',fail+' failed TCP connection'+(fail===1?'':'s')):
+     t('已测的 TCP 连接都成功了','All measured TCP connections succeeded')
+   const recommendation=!localized?'':t('在 '+interval(period)+' 用同一台电脑和网络复测，同时打开常用网页，看看是否也会卡顿。','Repeat the check from '+interval(period)+' on the same device and network. Try a familiar page at the same time.')
+   const description=localized?recommendation:web?next:buy?t('这些结果来自商家的测试地址。收到服务器后，请用新机器的地址复测。','These are provider test addresses. Test the actual server again after purchase.'):
+     t('这份报告只检查网络连接。网页能否打开、出口位置和备用切换还需要单独验证。','These checks cover network connectivity. Verify browsing, exit and failover separately.')
+   const type=web?t('VPS 验收报告','VPS verification report'):buy?t('买前对比报告','Pre-purchase comparison'):t('线路检测报告','Connection report')
+   const stamp=web?(localized?audit.title:t('本次验收','This assessment')):d.missed.length?t('有缺测','Missed rounds'):d.plan.length>d.runs.length?t('部分记录','Partial results'):t('本轮记录','Recorded results')
+   hero(type,title,description,stamp,web?audit.level!=='pass':!tcp.n||fail)
+   metrics([[t('TCP 成功率','TCP success'),pct(tcp.ok,tcp.n),ratio(tcp.ok,tcp.n)+t(' 次成功',' successful'),fail],
+    [failed,tcp.n?String(fail):'—',unknown+' · '+tcp.unknown,fail],
+    [t('已测 / 计划','Done / planned'),ratio(d.runs.length,d.plan.length),t('错过轮次 ','Missed rounds ')+d.missed.length,d.missed.length]])
+   if(buy&&ids.length){
+    bars(t('按填入顺序对比','Targets in entry order'),ids.map(id=>{
+     const list=rows.filter(r=>r.target===id)
+     return [t('目标 ','Target ')+id,'TCP '+list[0].port,aggregate(list.map(r=>r.tcp))]
+    }),baseHint)
+   }else{
+    const entries=record.hours===null?[[t('时段设置无效','Invalid time windows'),t('请核对时段起点','Check starting hours'),tcp]]:labels.map((label,i)=>[label,interval(i),byTime[i]])
+    if(windows[3].length && record.hours!==null)entries.push([t('其他时段','Other hours'),'00:00 – '+hh(times[0]),byTime[3]])
+    bars(t('不同时段的连接表现','TCP by time of day'),entries,baseHint)
+   }
+   if(web){
+     action(localized?t('如果网页也慢，在同一时段换手机流量再试。记录两次结果，再判断是否需要联系服务商。','If the page is slow too, compare on cellular data at the same time. Save both results before contacting support.'):audit.level==='pass'?t('保留本次报告。更换网络或更新配置后再验收。','Keep this report. Repeat verification after changes.'):t('先处理上方的首要问题，在验收页补齐记录，再导出新报告。','Resolve the first item above, update the checklist and export a fresh report.'))
+     if(audit.issues.length>1)parts.push('<details><summary>'+t('还有哪些要核对','Other items to review')+' · '+(audit.issues.length-1)+'</summary><ul>'+audit.issues.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></details>')
+     table(t('手动验收记录','Self-reported checks'),[t('检查项','Check'),t('状态','Status')],audit.checks,t('由使用者填写，换设备或网络后请重新确认。','Reported by the user. Check again on a different device or network.'))
+     if(audit.server)parts.push('<details><summary>'+t('服务器检查','Server checks')+'</summary><p>'+esc(audit.server).replaceAll('\n','<br>')+'</p></details>')
+   }else action(localized?t('如果同一时段反复失败，请检查服务是否在运行，并用另一种网络做对照。','If failures repeat, check service availability and compare on another network.'):next)
+   const detail=rows.map(r=>[date(r.at),r.target,r.family,r.port,ratio(r.tcp.ok,r.tcp.n),r.tcp.unknown,loss(r.ping),ms(r.tcp.median),ms(r.tcp.p95)])
+   table(t('逐轮记录与延迟','Per-round results and latency'),[t('本地时间','Local time'),t('目标','Target'),'IP',t('端口','Port'),'TCP',unknown,miss,t('中位耗时','Median'),'P95'],detail,notes)
+   if(d.missed.length)table(t('错过的轮次','Missed rounds'),[t('原定时间','Scheduled time')],d.missed.map(s=>[date(s)]))
+   const exit={match:t('符合预期','Matched'),mismatch:t('不符','Mismatch'),unknown,untested:t('未测','Untested')}
+   parts.push('<p class="hint">'+t('生成于 ','Generated ')+esc(date(record.updated))+' · '+miss+' '+loss(ping)+' · '+t('HTTPS 出口 ','HTTPS exit ')+esc(exit[d.exit]||unknown)+'</p>')
+ }
+ el('report').innerHTML=parts.join('')
+ el('foot').textContent=t('仅供本次记录使用。报告包含时间和检测结果，请私下保存。','This record covers the measured period only. Keep times and results private.')
+}
+el('print').onclick=()=>window.print()
+function changeLanguage(en){
+  if(record.state==='running')location.hash=en?'en':'zh'
+  render(en)
+}
+el('zh').onclick=()=>changeLanguage(false)
+el('en').onclick=()=>changeLanguage(true)
+render(location.hash==='#en'||(location.hash!=='#zh'&&(record.en??!navigator.language.startsWith('zh'))))
+</script>
+</body></html>

@@ -4,6 +4,17 @@ Failures take priority over conflicts, missing evidence and review flags. Clear 
 
 Worried about evening stalls after setup? [Try first-week checks](week.en.md) on the same device. Open the separate weekly report on your computer.
 
+## Read the report and decide what to do
+
+1. On Windows choose View report after a test, or open `report.html` in the results folder. Shopping results use A to F in entry order. First-week history lives in a separate `week.html`.
+2. After purchase, choose My VPS and test again. Import only `measurements.json`, then check browsing, exit and recovery yourself. Keep `private-session.json` on your PC for resuming tests. It contains addresses.
+3. Choose Download report · HTML. Open it to see the verdict and next action. Expand the details for individual rounds. Switch languages or print to PDF on desktop. Save Markdown separately for an assistant.
+
+The HTML file works offline with JavaScript enabled. Keep it private because it includes test times and ports.
+![Sample offline report showing the verdict, suggested checks and connection rates by time of day.](figures/report.en.png)
+
+**Demo data.** The evening test succeeded 24 times out of 30 (80%). Repeat it at the same time while opening a familiar website. Six failed TCP connections alone cannot tell you where the problem is.
+
 ## Share a line check
 
 Import the server’s `measurements.json`, open “Preview image” and choose “Save redacted PNG”. Compare successful TCP connections with known outcomes in each period. Unknown results appear separately. A dash means no samples. One perfect period cannot verify the whole setup.

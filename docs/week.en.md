@@ -11,9 +11,9 @@ Check the **refund deadline** first. With a one-day trial, review tonight's evid
 Download from [first-week checks online](https://zhangshixing0.github.io/vps-field-guide/en/week.html). If the site still offers an older build, see `tools/windows` in the repository for build instructions.
 
 1. Extract the 4.0 `field-windows.zip`, open `FieldProbe.exe` and choose First week at the top right. No Python required. The app is unsigned. Use a trusted source and keep system protections enabled.
-2. Enter one authorized IPv4 and its existing TCP port as `IPv4@port`. Leave both controls blank for now. Click Test and confirm a successful TCP connection. For UDP-only services, test your app directly.
-3. Choose 1, 3 or 7 days before the refund deadline and local or Beijing time. Pick one minute for occasional stalls or five for trends. Click Start. You can minimize. Sleep gaps stay blank and sampling ends automatically. After closing or restarting, begin a fresh run.
-4. Click Results and open `week.html`. The report and `samples.csv` are in a separate folder under `%LOCALAPPDATA%\VPS Field Guide`. Click Stop to finish early. [Jump to interpretation](#read-week).
+2. Enter an authorized IPv4 and its open TCP port separately, or paste `IPv4@port` in the address field. Use Add comparison addresses only if needed. Click Test once and confirm a successful TCP connection. For UDP-only services, test your app directly.
+3. Choose 1, 3 or 7 days before the refund deadline and local or Beijing time. Pick one minute for occasional stalls or five for trends. Click Start monitoring. You can minimize. Sleep gaps stay blank and sampling ends automatically. After closing or restarting, begin a fresh run.
+4. Choose View report to open `week.html`, switch languages or print to PDF. The report and `samples.csv` are in a separate folder under `%LOCALAPPDATA%\VPS Field Guide`. Click Stop to finish early. [Jump to interpretation](#read-week).
 
 ## macOS, Linux or Python terminal
 
