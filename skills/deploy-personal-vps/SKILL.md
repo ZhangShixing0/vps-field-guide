@@ -29,6 +29,14 @@ In the downloadable archive use `references/docs/`, `references/templates/` and 
 4. For selected apps, start with the verified TCP example in beginner-walkthrough if compatible. For whole-device or private routes, follow first-vps and prove WireGuard UDP handshake, routes and return paths. Restrict private prefixes to authorized networks. If UDP fails, follow hysteria-timeout for observation principles, check the actual protocol and avoid claiming that an app proxy covers a private subnet. Resolve shared NAT mappings and IPv6 access before deployment. Adapt OS, client and version deliberately. Never blindly run remote scripts or overwrite live configuration. Use local secret generation, restrictive permissions and verified TLS.
 5. Verify one entry independently before adding another. For service failure use failover-test. For host failure require independent infrastructure and test shared upstream loss. Keep exit policy explicit. Never silently fall back to direct traffic when a fixed exit is required. Perform disruptive drills only on authorized isolated profiles or agreed maintenance windows. Restore and retest after the drill.
 
+## Inspection and follow-up
+
+Use unbox for read-only reviews. Stop after reporting evidence and unknowns. Check actual SSH listeners including socket activation, cloud rules and Docker port publishing. Inspect memory pressure, free disk and log growth before proposing changes. A high port, kernel tuning, swap or a dashboard is optional. Confirm recovery and a separate key login before retiring an old path.
+
+For a terminal-only HTTP 403 read global-ip-leak. Compare the actual client, account permissions, proxy exceptions and both IP families. Do not assume an IP ban, disable IPv6, force TUN or clear user data by default.
+
+For intermittent stalls read week. Ask about timezone and refund cutoff. Use week_watch.py with field_probe.py for one authorized IPv4 endpoint. Try --once first and get consent for a bounded run. Keep the terminal open. Report coverage and unknowns, successful TCP latency and failures separately. Verify the real application independently. Export the private week.html locally. Do not install a service or expose a dashboard as part of the probe.
+
 ## Deliver evidence
 
 Use acceptance, global-ip-leak and the worksheet. Record actual device, network, observation window, version, outcome, unknowns and rollback. Test fresh requests, existing sessions, failover and return separately. Browser DNS, WebRTC, IPv6 and mobile checks require client-side evidence. Mark unobserved items untested. Distinguish user reports, machine measurements and suggestions. Give the next action for each failure.

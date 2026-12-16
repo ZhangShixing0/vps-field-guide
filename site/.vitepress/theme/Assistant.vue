@@ -3,15 +3,18 @@ import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { resolveIssue } from '../../../knowledge/routes.mjs'
 import { repo } from '../../catalog.mjs'
-import { message, topics } from '../../assistant.mjs'
+import { message, topics, profiles } from '../../assistant.mjs'
 import { journey } from '../../journey.mjs'
 const emit = defineEmits(['topic'])
 const props = defineProps(['p', 'en', 'url', 'name', 'hasRecord', 'loaded'])
 const t = (a, b) => (props.en ? b : a)
 const topic = ref('new'),
+  profile = ref('setup'),
   task = ref(props.p.cursor),
   symptom = ref('')
-watch(topic, (value) => emit('topic', value), { immediate: true })
+watch([topic, profile], ([value, preset]) => {
+  emit('topic', value === 'new' && preset !== 'setup' ? preset : value)
+}, { immediate: true })
 const issueId = ref(''),
   resultKey = ref('')
 const problem = computed(() =>
@@ -29,6 +32,7 @@ const prompt = computed(() =>
   message(
     {
       topic: topic.value,
+      profile: profile.value,
       project: props.p,
       task: task.value,
       symptom: symptom.value,
@@ -40,12 +44,15 @@ const prompt = computed(() =>
 )
 
 const choices = computed(() => [
-  ['new', t('刚买好 VPS', 'New VPS')],
-  ['buy', t('还没买', 'Shopping')],
-  ['fix', t('排查故障', 'Troubleshoot')],
+  ['new', t('刚买好 VPS', 'New VPS'), t('新机', 'New VPS')],
+  ['buy', t('还没买', 'Shopping'), t('选购', 'Buy')],
+  ['fix', t('排查故障', 'Troubleshoot'), t('排障', 'Fix')],
+  ['week', t('首周观察', 'First week'), t('首周观察', 'Week 1')],
 ])
 const sources = computed(() => {
   const list = {
+    week: ['week', t('首周观察', 'First-week checks'), t('晚高峰卡顿时，先看哪几个数字？', 'Which numbers help explain evening stalls?')],
+    terminal: ['global-ip-leak#terminal', t('终端返回 403', 'Terminal returns 403'), t('分开核对应用路径与权限。', 'Check app routing and permissions separately.')],
     buy: [
       'buy',
       t('选购 VPS', 'Choosing a VPS'),
@@ -98,6 +105,7 @@ const sources = computed(() => {
     buy: ['buy', 'measure', 'guide'],
     fix: ['diagnose', 'faq', 'report'],
     new: ['unbox', 'plan', 'report'],
+    week: ['week', 'measure', 'report'],
     quick: ['guide', 'buy', 'plan'],
   }[key]
   if (problem.value)
@@ -106,9 +114,15 @@ const sources = computed(() => {
       list.diagnose,
       list.report,
     ]
+  if (key === 'new' && profile.value === 'audit') return [list.unbox, list.report, list.measure]
+  if (key === 'fix' && symptom.value === 'terminal') return [list.terminal, list.diagnose, list.report]
   return ids.map((id) => list[id])
 })
 const lesson = computed(() => {
+  if (topic.value === 'week')
+    return ['week', t('测多久？', 'How long?'), t('退款期不足七天，先看今晚。电脑休眠留下的空档单独算。', 'Review tonight if the refund window is short. Sleep gaps count separately.')]
+  if (topic.value === 'new' && profile.value === 'audit')
+    return ['unbox', t('只检查，不修改', 'Inspect only'), t('先确认有办法重新登录。指令到风险清单为止。', 'Check recovery first. Stop after the risk review.')]
   if (problem.value)
     return [problem.value.read, t('参考手册', 'Read the guide'), problem.value.limit]
   if (topic.value === 'buy' || (resume.value && props.p.kind === 'buy'))
@@ -142,12 +156,12 @@ const lesson = computed(() => {
 const parts = computed(() =>
   prompt.value
     .split(
-      /(https:\/\/github\.com\/ZhangShixing0\/vps-field-guide|AI-START-HERE\.md|\n\n|^[1-3]\. )/gm,
+      /(https:\/\/github\.com\/ZhangShixing0\/vps-field-guide|AI-START-HERE\.md|\n\n|^[1-4]\. )/gm,
     )
     .map((text) => ({
       text,
       href: text === repo ? repo : text === 'AI-START-HERE.md' ? repo + '/blob/main/' + text : null,
-      number: /^[1-3]\. $/.test(text),
+      number: /^[1-4]\. $/.test(text),
     })),
 )
 watch(prompt, () => {
@@ -191,6 +205,13 @@ onMounted(async () => {
     if (props.hasRecord) resumeNow()
     else topic.value = 'quick'
   } else if (topics.includes(stage)) topic.value = stage
+  if (stage === 'new' && profiles.includes(query.get('profile'))) profile.value = query.get('profile')
+  if (location.hash === '#week') topic.value = 'week'
+  if (location.hash === '#audit') profile.value = 'audit'
+  if (location.hash === '#terminal') {
+    topic.value = 'fix'
+    symptom.value = 'terminal'
+  }
   if (stage === 'fix') {
     symptom.value = query.get('symptom')
     issueId.value = query.get('issue')
@@ -208,14 +229,14 @@ onMounted(async () => {
   <section class="coach">
     <div class="ac-topics" role="group" :aria-label="t('从哪一步开始', 'Starting point')">
       <button
-        v-for="[k, label] in choices"
+        v-for="[k, label, short] in choices"
         :key="k"
         :data-choice="k"
         :disabled="!loaded"
         :aria-pressed="topic === k"
         @click="topic = k"
       >
-        {{ label }}
+        <span class="ac-wide">{{ label }}</span><span class="ac-short">{{ short }}</span>
       </button>
       <button
         class="ac-quick"
@@ -238,11 +259,24 @@ onMounted(async () => {
     </div>
     <div class="ac-layout">
       <div class="ac-main">
+        <label v-if="topic === 'new'" class="ac-profile">
+          {{ t('这台机器', 'Setup') }}
+          <select v-model="profile" :disabled="!loaded" data-profile>
+            <option value="setup">{{ t('新机，想从头搭好', 'New server · full setup') }}</option>
+            <option value="audit">{{ t('先验机，不做改动', 'Read-only inspection') }}</option>
+            <option value="small">{{ t('内存小或硬盘小', 'Limited memory or disk') }}</option>
+            <option value="docker">{{ t('已有 Docker 服务', 'Already running Docker') }}</option>
+          </select>
+        </label>
         <div v-if="problem" class="ac-record">
           <strong>{{ problem.title }} · {{ problem.answer }}</strong
           ><a :href="url(problem.id)">{{ t('重新选择结果', 'Change result') }} →</a>
         </div>
         <div v-else-if="topic === 'fix'" class="ac-record">
+          <button class="ac-terminal" :aria-pressed="symptom === 'terminal'"
+            @click="symptom = symptom === 'terminal' ? '' : 'terminal'">
+            {{ t('网页能打开，终端报 403', 'Browser works, terminal gets 403') }}
+          </button>
           <a :href="url('diagnose')"
             >{{
               t('选一个症状，把排查结果带进指令', 'Include a symptom and your observations')

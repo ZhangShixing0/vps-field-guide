@@ -51,6 +51,8 @@ Concerned about evening slowdowns? [Schedule tests on your computer](https://zha
 
 **[Build your own report →](https://zhangshixing0.github.io/vps-field-guide/en/report.html)** The site never logs into your VPS. Test browsing and recovery yourself. You can also run [optional server checks](docs/report.en.md#server).
 
+**Still getting evening stalls?** [First-week checks](docs/week.en.md) separate Ping misses, failed connections and gaps while your computer sleeps. Try one check before choosing a duration.
+
 ## Two field cases from RackNerd and QQG
 
 **RackNerd worked on a phone but failed on a laptop.** The phone used mobile data and the laptop used Wi-Fi. Two things changed at once. Put the phone on the laptop’s Wi-Fi and try again to narrow down the cause. [Read the field notes](docs/cases.en.md#racknerd)

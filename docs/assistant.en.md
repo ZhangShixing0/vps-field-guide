@@ -2,9 +2,11 @@
 
 [Preview and copy the prompt](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html) · [Repository entry point](../AI-START-HERE.md) · [简体中文](assistant.md)
 
-1. If you just bought a VPS, copy the default prompt. If you are shopping, troubleshooting or unsure, select that tab to update the preview.
+1. If you just bought a VPS, start with the setup prompt. Choose read-only inspection, limited resources or existing Docker services when appropriate. See the [first inspection](unbox.en.md#inspect).
 2. Paste into a new chat. Ask the assistant to name the chapter it read and give one verifiable action.
 3. Reply with what you observed. For example, “I see a VNC button but haven’t signed in yet.” Use your own results for verification. Keep untested checks open.
+
+For a working browser and a failing terminal, select Troubleshoot → Browser works, terminal gets 403. For occasional evening stalls choose First week and [review the sampling plan](week.en.md). Copying the prompt never starts monitoring.
 
 If your assistant cannot open GitHub, attach the [guide text](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt) with the prompt. The file contains only public material.
 

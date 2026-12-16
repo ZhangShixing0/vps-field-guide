@@ -7,7 +7,7 @@ export const chapters = [
     'Start here',
     ['beginner-walkthrough', 'buy', 'unbox', 'measure', 'plan', 'assistant', 'first-vps'],
   ],
-  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'worksheet', 'field']],
+  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'week', 'worksheet', 'field']],
   [
     '遇到问题',
     'Troubleshooting',
@@ -102,8 +102,16 @@ const entries = {
     'Review and save your results',
     '先记下实际试过的项目。有测试文件可以导入，没测过的留空，稍后再补。',
     'Import measurements if you have them. You can also start by recording what you checked yourself. Leave anything untested open for later.',
-    'worksheet',
+    'week',
     ['测线', 'TCP', 'P95', '快照', '出口'],
+  ],
+  week: [
+    '白天能用，晚上也稳吗？',
+    'Will it work through the evening?',
+    '先试一次。确认测对了机器，再让电脑记录下午和晚高峰的差别。退款快到期时，先看今晚的结果。',
+    'Try one check, then compare afternoons and evenings from your computer. Review tonight’s results if the refund deadline is close.',
+    'worksheet',
+    ['测线', 'TCP', 'P95', '流量', '备用'],
   ],
   worksheet: [
     '把每次测试记下来',

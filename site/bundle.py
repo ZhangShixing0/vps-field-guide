@@ -7,7 +7,7 @@ skill = Path("skills/deploy-personal-vps")
 
 # An attachment for assistants that cannot fetch URLs. Only include these public sources.
 chapters = (
-    "buy", "unbox", "plan", "measure", "field", "beginner-walkthrough", "first-vps",
+    "buy", "unbox", "plan", "measure", "week", "field", "beginner-walkthrough", "first-vps",
     "assistant", "cases", "faq", "hysteria-timeout", "global-ip-leak", "failover-test", "acceptance", "report",
 )
 for lang, suffix in (("zh", ""), ("en", ".en")):
@@ -22,7 +22,7 @@ for lang, suffix in (("zh", ""), ("en", ".en")):
     (out / f"field-guide.{lang}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
 
 with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy-personal-vps.zip","w",ZIP_DEFLATED) as bundle:
-    for name in ("field_probe.py","check_exit.py","server_check.py"):
+    for name in ("field_probe.py","check_exit.py","server_check.py","week_watch.py"):
         kit.write(Path("tools")/name,name)
         bundle.write(Path("tools")/name,skill.name+"/scripts/"+name)
     for name in ("SKILL.md","agents/openai.yaml"):
@@ -47,7 +47,7 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
             bundle.writestr(destination, readme)
         else:
             bundle.write(path, destination)
-    for name in ("measure.md","measure.en.md","report.md","report.en.md"):
+    for name in ("measure.md","measure.en.md","report.md","report.en.md","week.md","week.en.md"):
         kit.write(Path("docs")/name,name)
 for name in ("field-tools.zip","deploy-personal-vps.zip"):
     with ZipFile(out/name) as z:

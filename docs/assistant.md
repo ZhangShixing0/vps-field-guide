@@ -8,6 +8,12 @@
 
 如果 AI 读不到 GitHub，把[手册文本](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)和指令一起发过去。文件只有公开资料，可以先打开看看。
 
+## 什么时候换指令
+
+「刚买好 VPS」默认带你完成搭建。只想检查时选「先验机，不做改动」。内存或磁盘紧张、已运行 Docker 时选相应场景。[新机检查清单](unbox.md#inspect)解释每种选择会核对什么。
+
+网页正常但命令行工具报错时，选「排查故障 → 网页能打开，终端报 403」。已经能上网，想看晚高峰是否稳定，选「首周观察」，先看[测线方法](week.md)。复制指令不会启动监测。
+
 ## 遇到故障时
 
 打开[按症状排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)，选一个和自己情况最接近的问题。跟着提示试一次，选择实际结果，再点「预览 AI 排障指令」。不清楚怎么操作就选「还没试过」。也可以直接读[八种排查方法](../knowledge/README.md)。

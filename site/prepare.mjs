@@ -186,6 +186,8 @@ for (const en of [false, true]) {
         return '](' + (dest === 'README' ? 'index' : dest) + '.md' + hash + ')'
       })
       .replaceAll('](figures/', en ? '](../figures/' : '](./figures/')
+    if (slug === 'week')
+      s = s.replace('\n', '\n\n<WeekPlan />\n')
     if (slug === 'worksheet')
       s = s.replace(
         '\n',

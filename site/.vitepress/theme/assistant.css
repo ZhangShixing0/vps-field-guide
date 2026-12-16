@@ -85,6 +85,31 @@
 .ac-main {
   min-width: 0;
 }
+.ai-reader .ac-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.ai-reader .ac-profile select, .ai-reader .coach .ac-terminal {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  font: inherit;
+  padding: 7px 12px;
+  border: 1px solid var(--vp-c-border);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 8px;
+}
+.ai-reader .ac-profile select { flex: 1; cursor: pointer; appearance: auto; }
+.ai-reader .coach .ac-terminal[aria-pressed='true'] {
+  background: var(--mist);
+  color: var(--pine);
+  border-color: currentColor;
+}
 .ai-reader .ac-paper {
   border: 1px solid var(--vp-c-border);
   border-radius: 15px;
@@ -358,7 +383,11 @@
     width: 22%;
   }
 }
+.ai-reader .ac-short {display:none}
 @media (max-width: 620px) {
+  .ai-reader .ac-topics button {flex: none; white-space: nowrap}
+  .ai-reader .ac-wide {display:none}
+  .ai-reader .ac-short {display:inline}
   .ai-reader .read-head {
     padding: 19px 0 13px;
   }
@@ -373,7 +402,8 @@
     max-width: 94px;
   }
   .ai-reader .ac-topics {
-    gap: 0 12px;
+    gap: 0 16px;
+    flex-wrap: wrap;
     justify-content: space-between;
     margin-bottom: 16px;
   }
@@ -418,7 +448,7 @@
 }
 @media (max-width: 380px) {
   .ai-reader .ac-topics {
-    gap: 0 8px;
+    gap: 0 12px;
   }
   .ai-reader .coach .ac-topics button {
     font-size: 14px;

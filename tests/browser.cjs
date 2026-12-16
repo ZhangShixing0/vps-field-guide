@@ -135,6 +135,16 @@ async function main() {
           })
       }
       await snap('start')
+      for (const [profile, pattern] of [
+        ['audit', /只读授权|Read-only authorization/],
+        ['small', /内存不足|OOM/],
+        ['docker', /UFW/],
+        ['setup', /QQG/],
+      ]) {
+        await el('[data-profile]').selectOption(profile)
+        assert.match(await el('.ac-text').innerText(), pattern)
+        await fit()
+      }
       await p.setViewportSize({ width: 320, height: 740 })
       await fit()
       await p.setViewportSize({ width, height: 844 })
@@ -212,9 +222,23 @@ async function main() {
       const guide = (await download(p, el('.ac-down a[download]'))).toString('utf8')
       assert.match(guide, /=== AI-START-HERE.md ===/)
       assert(guide.includes('=== knowledge/README' + (l ? '.en' : '') + '.md ==='))
-      for (const chapter of ['unbox', 'plan', 'cases', 'measure', 'faq', 'acceptance']) {
+      for (const chapter of ['unbox', 'plan', 'cases', 'measure', 'week', 'faq', 'acceptance']) {
         assert(guide.includes('=== docs/' + chapter + (l ? '.en' : '') + '.md ==='))
       }
+      await click('.ac-terminal')
+      assert.match(await el('.ac-text').textContent(), /403/)
+      assert.match(await el('.ac-source').getAttribute('href'), /global-ip-leak.html#terminal$/)
+      await click('[data-choice=week]')
+      assert.match(await el('.ac-text').textContent(), /week_watch\.py/)
+      await click('.ac-source')
+      await p.locator('.week-plan').waitFor()
+      await fit()
+      await p.locator('.week-plan select').nth(1).selectOption('7')
+      await p.locator('.week-plan select').nth(2).selectOption('cn')
+      assert.match(await p.locator('.week-plan code').innerText(), /--days 7 --beijing/)
+      await fit()
+      const archive = await download(p, p.locator('.week-plan a[download]'))
+      assert(archive.includes(Buffer.from('week_watch.py')))
       await p.goto(root + l + 'assistant.html?stage=fix&symptom=0')
       await el('[data-choice=fix][aria-pressed=true]').waitFor()
       assert.match(await el('.ac-text').innerText(), /一个网站|One site/)

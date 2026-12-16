@@ -2,6 +2,8 @@
 
 Failures take priority over conflicts, missing evidence and review flags. Clear all before a pass. Export partial reports anytime. Without a server snapshot the assessment stays incomplete. Results apply only to this network and time.
 
+Worried about evening stalls after setup? [Try first-week checks](week.en.md) on the same device. Open the separate weekly report on your computer.
+
 ## Share a line check
 
 Import the server’s `measurements.json`, open “Preview image” and choose “Save redacted PNG”. Compare successful TCP connections with known outcomes in each period. Unknown results appear separately. A dash means no samples. One perfect period cannot verify the whole setup.

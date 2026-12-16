@@ -27,6 +27,13 @@ In the [QQG case](cases.en.md#browser) we thought Global was active. The running
 
 A [Mihomo user report](https://github.com/MetaCubeX/mihomo/issues/1594) illustrates why the exact DNS configuration and version matter. Check the route used by encrypted DNS too. See [DNS settings](https://wiki.metacubex.one/en/config/dns/), [TUN routing](https://wiki.metacubex.one/en/config/inbound/tun/) and [WebRTC address handling](https://www.rfc-editor.org/rfc/rfc8828.html). Keep a way back before trying strict routing, which can affect LAN access or another VPN.
 
+<a id="terminal"></a>
+## Why does my terminal return 403 when the browser works?
+
+1. On the same device and network, compare the actual service, identity and permissions. Loading a home page does not prove API access. [HTTP 403 means refusal](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403). It cannot establish an IP ban by itself.
+2. Try the same approved IP echo service in the browser and terminal. Privately compare IPv4, IPv6 and proxy connections, then check the failing app's settings and exclusions. [curl reads proxy environment variables](https://everything.curl.dev/usingcurl/proxies/env.html). Other apps may have their own settings. Share only “same”, “different” or “untested”. Never paste values, headers or tokens.
+3. Try an isolated browser session or a fresh terminal while keeping the original. For matching routes, check authentication, permissions and service status. For different routes, change one confirmed setting at a time and repeat the original request. Avoid clearing all caches, forcing TUN or [disabling Windows IPv6](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows) by default.
+
 ## What passed in our retest
 
 We checked the active GLOBAL selection, routed encrypted DNS through the proxy and adjusted strict routing on Windows TUN. Fresh Chrome and Edge sessions showed the intended web exits, only Cloudflare resolvers in this round and expected public WebRTC candidates. WebRTC had already varied before the changes. We changed multiple settings together and cannot isolate one cause.

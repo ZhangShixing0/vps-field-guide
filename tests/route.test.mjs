@@ -189,7 +189,25 @@ test('contradictions and missing periods override reported success', () => {
   assert.equal(audit(p, true).level, 'fail')
 })
 
-import { message, topics } from '../site/assistant.mjs'
+import { message, topics, profiles } from '../site/assistant.mjs'
+
+test('inspection, small servers, Docker, terminal errors and a monitoring plan stay separate', () => {
+  for (const en of [false, true]) {
+    const create = profile => message({topic: 'new', profile}, en)
+    const variants = profiles.map(create)
+    assert.equal(new Set(variants).size, 4)
+    assert.equal(create('untrusted'), create('setup'))
+    assert.match(create('audit'), /只读授权|Read-only authorization/)
+    assert.doesNotMatch(create('audit'), /带我搭好|Walk me through it/)
+    assert.match(create('small'), /内存不足|OOM/)
+    assert.match(create('docker'), /UFW/)
+    const cli = message({topic: 'fix', symptom: 'terminal'}, en)
+    assert.match(cli, /403/)
+    assert.match(cli, /IPv6/)
+    assert.match(message({topic:'week'}, en), /week_watch\.py/)
+    for (const prompt of [...variants, cli]) checkQuestions(prompt, en)
+  }
+})
 
 function checkQuestions(result, en) {
   assert.match(result, en ? /one question at a time/ : /每次只问一件事/)

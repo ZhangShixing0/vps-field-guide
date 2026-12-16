@@ -30,6 +30,18 @@ ssh -p 22 USER@HOST
 
 核对同一算法的指纹再接受。不同或找不到公钥时先向商家核实。登录后再执行 whoami。保留原窗口，按[登录交接](beginner-walkthrough.md#access)验证第二个窗口能用密钥登录。失败时保留原认证方式，通过救援窗口恢复备份。
 
+<a id="inspect"></a>
+## 动手前，先看哪些地方不能改
+
+还不确定机器上有什么？在 AI 部署页选「刚买好 VPS → 先验机，不做改动」。给自己留一张表，逐项填**改动前、建议、实际改动、复测结果、恢复办法**。只验机时在建议处停止。密码、私钥和完整配置留在本机。
+
+| 看到什么 | 先做什么 |
+| --- | --- |
+| 想关闭密码登录 | 确认控制台能重新登录，保留原 SSH 窗口，备份并确认能恢复。配置语法检查通过后，从另一条独立连接验证密钥和所需管理权限。失败就保留原入口。无需为了验机换端口。 |
+| Ubuntu 24.04 改了端口仍没变 | 查看实际监听、有效配置和 `ssh.socket`，核对主机及云防火墙。只有新路径实测通过才考虑停旧入口。[Ubuntu 说明](https://discourse.ubuntu.com/t/sshd-now-uses-socket-based-activation-ubuntu-22-10-and-later/30189) |
+| 内存小或磁盘快满 | 看可用内存、内存不足记录、交换空间、日志增长和剩余磁盘。没有证据时先保留现状。不要把 BBR、ZRAM、Swap 都当成必选项。 |
+| 已有 Docker 服务 | 逐项核对容器发布端口、绑定地址和云防火墙。只看 UFW 可能漏掉已发布的服务。保留当前容器与数据卷。[Docker 说明](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw) |
+
 <a id="tunnel"></a>
 ## 3 · 搭好后再用手机检查
 

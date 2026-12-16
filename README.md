@@ -51,6 +51,8 @@
 
 **[生成自己的验收报告 →](https://zhangshixing0.github.io/vps-field-guide/report.html)**　网站不会登录你的 VPS。网页和断线恢复需要亲自试，[服务器检查](docs/report.md#server)可按需运行。
 
+**验收后，晚上还是偶尔卡？** [首周观察](docs/week.md)会把 Ping 未回复、建连失败和电脑休眠分开统计。先测一次，确认目标正确再决定测几天。
+
 ## RackNerd 和 QQG 的两次排查
 
 **手机能连，电脑却连不上。** 测 RackNerd 时，手机用移动数据，电脑用 Wi-Fi。想分清是设备还是网络的问题，先让手机连上电脑的 Wi-Fi 再试。[看当时的排查记录](docs/cases.md#racknerd)
