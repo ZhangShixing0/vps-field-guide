@@ -6,7 +6,7 @@
 
 [![When you browse through your VPS, traffic goes from your phone or computer to the server and then to the website.](docs/figures/guide/route.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html)
 
-**Set up a VPN on your first VPS and monitor it from your computer.**<br>
+**Run a self-hosted VPN on your first VPS and monitor it from your computer.**<br>
 New to Linux? Follow the guide with your AI assistant, test your evening connection and save a report.
 
 [![Guide](docs/figures/guide/guide.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html) [![AI setup](docs/figures/guide/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new) [![Get help](docs/figures/guide/help.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
@@ -46,6 +46,8 @@ Open a familiar site, then [check your public IP](https://zhangshixing0.github.i
   <img src="docs/figures/guide/panel.en.gif" alt="Field Monitor sample. Two of 40 checks from the PC failed. Both exits matched. Carrier checks start at the VPS.">
 </picture></a>
 </p>
+
+Where does **5%** come from? Two of the 40 connection attempts from the computer to the VPS failed. This tells you the connection failure rate. Measuring packet loss takes a separate test.
 
 The dashboard draws inspiration from [Komari](https://github.com/komari-monitor/komari). Field Monitor runs locally and works without a Komari server.
 
