@@ -93,7 +93,8 @@ onMounted(() => {
       files.value = old.files.map((project) => restore({ schema: 'vfg-project-21', project }))
       idx.value = files.value[old.idx] ? old.idx : 0
     }
-    if (props.mode === 'buy' && !buy.value) {
+    const query = new URLSearchParams(location.search)
+    if ((props.mode === 'buy' || (props.mode === 'measure' && query.get('scope') === 'buy')) && !buy.value) {
       let i = files.value.findLastIndex((x) => x.kind === 'buy')
       if (i < 0) {
         files.value.push(fresh())
@@ -101,7 +102,6 @@ onMounted(() => {
       }
       idx.value = i
     }
-    const query = new URLSearchParams(location.search)
     // Setup and verification need a server record. Keep the shopping file intact.
     if (
       buy.value &&
@@ -136,7 +136,7 @@ watch(idx, () => {
 })
 function visit(id) {
   save()
-  location.href = url(id)
+  location.href = url(id === 'buy' ? 'buy#compare' : id)
 }
 const lastServer = computed(() => files.value.findLastIndex((file) => file.kind === 'host'))
 function selectServer() {
@@ -353,7 +353,7 @@ function reviewReport() {
 <template>
   <div class="guide" :class="{ 'ai-page': mode === 'assistant' }">
     <template v-if="ready || mode === 'assistant'">
-      <p v-if="legacy" class="quiet">
+      <p v-if="legacy && mode !== 'buy'" class="quiet">
         {{
           t(
             '检测到 2.0 记录。旧版来源不明，保留在原浏览器，不自动并入。',
@@ -546,7 +546,7 @@ function reviewReport() {
         </p>
         <button v-if="buy" class="switch-server" @click="selectServer">
           {{ t('改测已买的服务器', 'Test my server instead') }}</button
-        ><a v-else :href="url('buy')">{{
+        ><a v-else :href="url('buy#compare')">{{
           t('还没买？先比较套餐', 'Still shopping? Compare plans')
         }}</a>
         <Probe :key="idx" :kind="p.kind" :copy="copy" :url="url" />

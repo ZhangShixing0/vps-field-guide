@@ -15,6 +15,7 @@ import FollowUp from './FollowUp.vue'
 import './trouble.css'
 import Diagnosis from './Diagnosis.vue'
 import Guide from './Guide.vue'
+import BuyIntro from './BuyIntro.vue'
 import './style.css'
 import './guide.css'
 import './instrument.css'
@@ -105,6 +106,7 @@ export default {
     app.component('GlossaryPage', GlossaryPage)
     app.component('AssistantPage', AssistantPage)
     app.component('Guide', Guide)
+    app.component('BuyIntro', BuyIntro)
     app.component('Atlas', Atlas)
     app.component('CaseIndex', CaseIndex)
     app.component('WeekPlan', WeekPlan)

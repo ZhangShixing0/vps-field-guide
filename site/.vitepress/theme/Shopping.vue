@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import TermText from './TermText.vue'
 import { compare, publicLink } from '../../journey.mjs'
 const props = defineProps(['p', 'en', 'url', 'copy'])
 const emit = defineEmits(['purchase'])
@@ -12,11 +11,6 @@ const shortlist = computed(() =>
     .filter((x) => !x.notes.length)
     .sort((a, b) => a.m.worst - b.m.worst || a.o.renew - b.o.renew),
 )
-const uses = [
-  ['web', '网页与 AI', 'Web and AI', 'M3 5h18v13H3z M8 21h8 M3 9h18 M6 7h.2 M9 7h.2'],
-  ['video', '视频与下载', 'Video and files', 'M4 4h16v16H4z M10 8l6 4-6 4z'],
-  ['private', '访问家中设备', 'Home devices', 'M2 11L12 3l10 8 M5 10v11h14V10 M10 21v-7h4v7'],
-]
 const more = ref(false)
 const shown = computed(() =>
   offers.value.filter(
@@ -82,104 +76,6 @@ const costs = computed(() => {
 </script>
 <template>
   <div class="buy-flow">
-    <h2 id="needs">{{ t('按用途挑两款套餐', 'Find two plans for your needs') }}</h2>
-    <div class="uses" role="group" :aria-label="t('主要用途', 'Main use')">
-      <button
-        v-for="[id, name, label, icon] in uses"
-        :key="id"
-        :aria-pressed="b.usage === id"
-        @click="b.usage = id"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icon" /></svg>{{ t(name, label) }}
-      </button>
-    </div>
-    <section class="market">
-      <div class="market-heading">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="m5 8 11-5 11 5-11 5zM5 14l11 5 11-5M5 20l11 5 11-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.3"
-            stroke-linejoin="round"
-            stroke-linecap="round"
-          />
-        </svg>
-        <strong>XBuding VPS</strong><span>{{ t('第三方比价工具', 'Price finder') }}</span>
-      </div>
-      <div class="pick-note" aria-live="polite">
-        <p v-if="b.usage === 'private'">
-          <TermText
-            :omit="['vps']"
-            :text="
-              t(
-                '只想看家里硬盘的文件？先检查设备自带的远程访问功能，可能不用买 VPS。确实需要再查支持月付和独立 IP 的套餐。',
-                'Check built-in remote access first. If you still need a VPS, look for monthly billing and a dedicated IP.',
-              )
-            "
-          />
-        </p>
-        <p v-else-if="b.usage === 'video'">
-          <TermText
-            :omit="['vps']"
-            :text="
-              t(
-                '先按地区和预算筛选，再看月流量。每天用 10 GB，每月约 300 GB。如果上传和下载都计费，转发同一份流量可能要算 600 GB。',
-                'Check the data cap. At 10 GB a day, allow 300 GB a month or 600 GB if both directions count.',
-              )
-            "
-          />
-        </p>
-        <p v-else>
-          <TermText
-            :omit="['vps']"
-            :text="
-              t(
-                '先选地区和预算，勾选「有货」和「续费同价」。日常浏览或用在线 AI，可以从 1 核、1–2 GB 内存的月付套餐看起。',
-                'Set a budget and region. Look for stock and same-price renewals. Try 1 core and 1–2 GB RAM, billed monthly.',
-              )
-            "
-          />
-        </p>
-      </div>
-      <div class="market-actions">
-        <a
-          class="visit-market"
-          href="https://vps.xbuding.com/"
-          rel="noopener noreferrer"
-          target="_blank"
-          >{{ t('去 XBuding 挑套餐', 'Browse XBuding') }}
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M4 16 16 4M5 4h11v11"
-              stroke="currentColor"
-              stroke-width="2"
-              fill="none"
-            /></svg
-        ></a>
-        <a href="#compare">{{ t('已有套餐，直接比价', 'Compare my plans') }} ↓</a>
-      </div>
-    </section>
-    <div class="market-note">
-      <div>
-        {{ t('手册实测过的商家', 'Providers in our case studies') }} ·
-        <a
-          href="https://vps.xbuding.com/?provider=racknerd"
-          rel="noopener noreferrer"
-          target="_blank"
-          >RackNerd ↗</a
-        >
-        <a href="https://vps.xbuding.com/?provider=qqgnet" rel="noopener noreferrer" target="_blank"
-          >QQG ↗</a
-        >
-      </div>
-      {{
-        t(
-          'XBuding 部分链接有推广返佣。价格和退款条款请到商家官网核对。',
-          'Some XBuding links earn commissions. Verify prices and refund terms with the provider.',
-        )
-      }}
-    </div>
     <details class="personalize">
       <summary>
         {{ t('补充预算、地区和用量', 'Add your budget, location and usage') }}

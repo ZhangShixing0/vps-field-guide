@@ -209,7 +209,8 @@ for (const en of [false, true]) {
           (en ? 'Walk through the packet observations' : '按收包结果一步步排查') +
           '](diagnose.md#udp)\n',
       )
-    if (['buy', 'plan', 'measure', 'report'].includes(slug))
+    if (slug === 'buy') s = '# ' + (en ? 'Buying your first VPS' : '第一次买 VPS') + '\n\n<BuyIntro />'
+    if (['plan', 'measure', 'report'].includes(slug))
       s = s.replace('\n', '\n\n<Guide mode="' + slug + '" />\n')
     if (slug === 'assistant') {
       const title = en ? 'AI setup' : 'AI 部署'

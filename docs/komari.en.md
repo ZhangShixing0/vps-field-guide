@@ -6,6 +6,8 @@
 
 ![Field Monitor demo. The bottom left shows PC connections. The top right shows connections from the VPS to carrier targets.](figures/monitor.en.png)
 
+Thanks to [Komari](https://github.com/komari-monitor/komari) and its [web interface](https://github.com/komari-monitor/komari-web) for inspiring the dashboard layout. Field Monitor runs on your own computer. You can use it without installing Komari or its agent.
+
 **Read the example.** Two of 40 PC connections failed, hence the 5% reading. Both exits matched. If this happens to you, open a familiar page on the same PC. Note the time of any stall and compare it with **Afternoon and evening**. The example uses fixed sample data.
 
 Try changing regions in the [interactive demo](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en). Then pick `field-monitor-windows.zip` or `field-monitor.zip` (Python) from the [v4.1 downloads](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0). Field Monitor runs independently of any existing Komari installation.
