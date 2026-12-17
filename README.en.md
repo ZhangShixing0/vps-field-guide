@@ -6,20 +6,19 @@
 
 [![VPS Field Guide 5.0. Set up a VPN on your own VPS.](docs/figures/guide/cover.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-**A beginner’s guide to a self-hosted VPN, from choosing a VPS to checking your public IP.**<br>
-Follow the illustrated steps or ask AI to guide you. Add monitoring when you need it.
+**Set up and test your first VPN.**
 
-[![Guide](docs/figures/guide/guide.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html) [![AI setup](docs/figures/guide/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick) [![Get help](docs/figures/guide/help.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
+**[Guide](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html)** · **[AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick)** · **[Get help](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)**
+
+[![Release v5.0.0](docs/badges/release.svg)](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v5.0.0) [![Windows and Android clients](docs/badges/clients.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html#build)
 
 </div>
 
-**For AI assistants**　Read [AI-START-HERE.md](AI-START-HERE.md) first. Ask where the reader is in the process and wait for one observation at a time.
-
 ## Quick start
 
-**Prefer an AI walkthrough?** Open [AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick), choose where you are, select **Copy prompt** and paste it into your assistant. The prompt asks it to read the guide, give you one step and explain what success looks like. If it can’t open links, attach the [English text guide](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt).
+**With AI** · Open [AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick), choose your starting point and select **Copy prompt**. Paste it into your AI chat. Your assistant will follow the [guide](AI-START-HERE.md) one step at a time and explain how to check each result. If it can’t open links, attach the [text guide](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt).
 
-**Setting it up yourself?** The examples use an Ubuntu server you control. If you already have one, start at step 2.
+**On your own** · The examples use an Ubuntu server you control. Already have one? Start at step 2.
 
 1. **[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html)**. Check renewal prices and the refund deadline. If the provider offers a test endpoint, compare daytime and evening performance from home.
 2. **[Sign in and check the server](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html)**. Try the provider’s web console, then verify SSH key access in a second window. [Test your own server](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) before the refund window closes.
@@ -101,6 +100,8 @@ The Windows apps are unsigned. If your system blocks one, keep protection on and
 ### Privacy and local tests
 
 Test only your own servers or authorized targets. Enter addresses locally. Import only `measurements.json` into the report builder. Keep `private-session.json` on your machine. External IP checks reveal the exit address to the services you contact.
+
+[![Exit check requires Python 3.9 or later](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 On Windows with Python 3.9+, run the following from the repository root. Replace `7890` with your app’s local HTTP or mixed port. Enter the expected exit address when prompted. The script asks ipify and Cloudflare to verify it. The terminal messages are in Chinese.
 

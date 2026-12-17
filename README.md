@@ -6,20 +6,19 @@
 
 [![VPS Field Guide 5.0 · 用自己的 VPS 搭建 VPN](docs/figures/guide/cover.png)](https://zhangshixing0.github.io/vps-field-guide/)
 
-**第一次自建 VPN？从选购 VPS 到用手机和电脑上网，跟着图文教程做，或让 AI 一步步带你搭。**<br>
-先测晚高峰，再用自己的设备验证出口。需要长期观察时，再开监控。
+**从选机到上网，五步搭好 VPN。**
 
-[![在线阅读](docs/figures/guide/guide.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html) [![AI 部署](docs/figures/guide/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick) [![故障排查](docs/figures/guide/help.svg)](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
+**[在线阅读](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html)**&ensp;·&ensp;**[AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick)**&ensp;·&ensp;**[故障排查](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)**
+
+[![下载 v5.0.0](docs/badges/release.svg)](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v5.0.0) [![Windows 和安卓客户端](docs/badges/clients.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html#build)
 
 </div>
 
-**给 AI 的入口**　先读 [AI-START-HERE.md](AI-START-HERE.md)，确认读者到了哪一步，每次只带他做一件事。
-
 ## 快速开始
 
-**想让 AI 带你做？** 打开 [AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick)，选择你现在的情况，点「复制指令」，再粘贴到常用的 AI 对话里。它会先读这份手册，再告诉你第一步做什么、看到什么算成功。如果 AI 打不开链接，可以把[中文纯文本手册](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)作为附件发给它。
+**跟着 AI 做**　打开 [AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick)，选好当前进度，点「复制指令」，再粘贴到 AI 对话里。AI 会按[操作指南](AI-START-HERE.md)一步步带你做，告诉你怎么检查结果。打不开链接时，把[纯文本手册](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)发给 AI。
 
-**想自己搭？** 教程以你能管理的 Ubuntu 服务器为例。已经买好 VPS，可以从第 2 步开始。
+**自己动手**　教程以你能管理的 Ubuntu 服务器为例。已经买好 VPS？直接从第 2 步开始。
 
 1. **[挑选 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)**。核对续费价和退款期限。商家允许测试时，用家里的网络对比白天和晚高峰。
 2. **[登录并检查新机](https://zhangshixing0.github.io/vps-field-guide/unbox.html)**。先试商家的网页控制台，再开第二个窗口验证 SSH 密钥登录。安排[实机复测](https://zhangshixing0.github.io/vps-field-guide/measure.html)，在退款期内看结果。
@@ -101,6 +100,8 @@ Windows 工具未签名。如果系统拦截，请保留安全防护，改用 Py
 ### 隐私与本机测试
 
 只测自有或获准的服务器。在本机填写地址，只将 `measurements.json` 导入报告页。`private-session.json` 留在本机。向第三方网站检查出口时，对方能看到该次访问的 IP。
+
+[![出口检查工具需要 Python 3.9 或更高版本](docs/badges/exit-tool.svg)](tools/check_exit.py)
 
 在 Windows 上使用 Python 3.9+，从仓库根目录运行下面的命令。将 `7890` 换成客户端的本机 HTTP 或 mixed 端口。按提示输入预期地址，脚本会通过 ipify 和 Cloudflare 分别核对。
 
