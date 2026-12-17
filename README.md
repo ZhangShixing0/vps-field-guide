@@ -38,12 +38,14 @@
 
 **[搭建自己的监控面板](https://zhangshixing0.github.io/vps-field-guide/komari.html)** · [在线演示（示例数据）](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)
 
+<p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh"><picture>
   <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/figures/guide/panel-static.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/figures/monitor.png">
   <source media="(max-width: 680px)" srcset="docs/figures/guide/panel-mobile.gif">
   <img src="docs/figures/guide/panel.gif" alt="Field Monitor 示例。电脑到 VPS 的 40 次连接中有 2 次失败，主备出口都符合预期。三网延迟从 VPS 测起。">
 </picture></a>
+</p>
 
 面板设计参考了 [Komari](https://github.com/komari-monitor/komari)。Field Monitor 在你的电脑上运行，无需另外安装 Komari。
 
@@ -53,10 +55,12 @@
 
 **[设置定时测线](https://zhangshixing0.github.io/vps-field-guide/measure.html)** · [用我的结果生成报告](https://zhangshixing0.github.io/vps-field-guide/report.html)
 
+<p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/report.html"><picture>
   <source media="(max-width: 680px)" srcset="docs/figures/guide/report-mobile.png">
   <img src="docs/figures/report.png" alt="示例报告。下午 30 次连接全部成功，晚高峰 30 次连接中有 6 次失败。">
 </picture></a>
+</p>
 
 ## 解决常见问题
 

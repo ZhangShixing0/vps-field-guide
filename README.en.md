@@ -38,12 +38,14 @@ Open a familiar site, then [check your public IP](https://zhangshixing0.github.i
 
 **[Set up my dashboard](https://zhangshixing0.github.io/vps-field-guide/en/komari.html)** · [Try the demo with sample data](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en)
 
+<p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en"><picture>
   <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/figures/guide/panel-static.en.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/figures/monitor.en.png">
   <source media="(max-width: 680px)" srcset="docs/figures/guide/panel-mobile.en.gif">
   <img src="docs/figures/guide/panel.en.gif" alt="Field Monitor sample. Two of 40 checks from the PC failed. Both exits matched. Carrier checks start at the VPS.">
 </picture></a>
+</p>
 
 The dashboard draws inspiration from [Komari](https://github.com/komari-monitor/komari). Field Monitor runs locally and works without a Komari server.
 
@@ -53,10 +55,12 @@ Schedule checks with **FieldProbe** on the same computer at different times of d
 
 **[Schedule checks](https://zhangshixing0.github.io/vps-field-guide/en/measure.html)** · [Build a report from my results](https://zhangshixing0.github.io/vps-field-guide/en/report.html)
 
+<p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/en/report.html"><picture>
   <source media="(max-width: 680px)" srcset="docs/figures/guide/report-mobile.en.png">
   <img src="docs/figures/report.en.png" alt="Sample report. All 30 afternoon connections succeeded. Only 24 of the 30 evening connections succeeded.">
 </picture></a>
+</p>
 
 ## Common problems
 
