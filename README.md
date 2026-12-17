@@ -6,7 +6,7 @@
 
 [![用自己的 VPS 访问网站时，手机或电脑先连到 VPS，再由 VPS 访问网站。](docs/figures/guide/route.png)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html)
 
-**从第一台 VPS 开始，搭建自己的 VPN 和监控面板。**<br>
+**用第一台 VPS 自建 VPN，在电脑上装好监控面板。**<br>
 没用过 Linux？让 AI 带你一步步搭建，测晚高峰稳不稳，再生成验收报告。
 
 [![在线阅读](docs/figures/guide/guide.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html) [![AI 部署](docs/figures/guide/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new) [![故障排查](docs/figures/guide/help.svg)](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
@@ -46,6 +46,8 @@
   <img src="docs/figures/guide/panel.gif" alt="Field Monitor 示例。电脑到 VPS 的 40 次连接中有 2 次失败，主备出口都符合预期。三网延迟从 VPS 测起。">
 </picture></a>
 </p>
+
+图里的 **5%** 是怎么算的？电脑尝试连接 VPS 共 40 次，有 2 次没连上。这是连接失败率，单凭它还无法判断网络丢包率。
 
 面板设计参考了 [Komari](https://github.com/komari-monitor/komari)。Field Monitor 在你的电脑上运行，无需另外安装 Komari。
 
