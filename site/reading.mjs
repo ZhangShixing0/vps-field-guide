@@ -44,9 +44,9 @@ const entries = {
   buy: [
     '第一次买 VPS，怎么选？',
     'Choose your first VPS',
-    '先挑两款 VPS，算算两年要花多少钱，再用家里的网络测一测晚高峰。',
-    'Compare two-year costs and test both plans at peak hours.',
-    'measure',
+    '个人上网、使用在线 AI，可以先看 1 核、1–2 GB 内存、带独立公网 IPv4 的月付套餐。',
+    'For personal browsing and online AI tools, start with a monthly plan with 1 CPU core, 1–2 GB of RAM and a dedicated public IPv4 address.',
+    'unbox',
     ['VPS', '流量', '带宽', 'IP', '测线'],
   ],
   unbox: [

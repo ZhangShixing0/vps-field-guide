@@ -97,6 +97,7 @@ async function main() {
             await click('.filebar > summary')
           await click('.trail a[href$="/' + id + '.html"]')
           await p.waitForURL('**/' + id + '.html')
+          if (id === 'buy') await p.locator('.buy-more > summary').click()
           await el(id === 'assistant' ? '.coach' : '.filebar').waitFor()
         }
       const file = (x) => ({
@@ -398,22 +399,20 @@ async function main() {
       await p.setViewportSize({ width, height: 844 })
       await p.locator('.tabs button').first().click()
       await p.locator('.b-copy a.primary').click()
-      await el('#compare').waitFor()
+      const market = p.locator('.visit-market')
+      await market.waitFor()
       await fit()
       assert.deepEqual(
-        await p
-          .locator('.guide a[href^="https://vps.xbuding.com/"]')
-          .evaluateAll((links) => links.map((a) => [a.href, a.target, a.rel])),
-        ['', '?provider=racknerd', '?provider=qqgnet'].map((q) => [
-          'https://vps.xbuding.com/' + q,
-          '_blank',
-          'noopener noreferrer',
-        ]),
+        await market.evaluate((a) => [a.href, a.target, a.rel]),
+        ['https://vps.xbuding.com/', '_blank', 'noopener noreferrer'],
       )
-      assert((await el('.visit-market').boundingBox()).y < 800)
-      await click('.uses button:nth-child(2)')
-      assert.match(await el('.pick-note').innerText(), /300 GB/)
-      await click('.uses button:first-child')
+      assert((await market.boundingBox()).y < 800)
+      assert.match(await p.locator('.buy-pick').innerText(), /@lengs4189/)
+      assert.match(await p.locator('#market-note').innerText(), /返佣|commissions/)
+      assert.equal(await p.locator('.buy-more .guide').count(), 0)
+      await p.locator('.buy-more > summary').click()
+      await el('#compare').waitFor()
+      await fit()
       await click('.personalize > summary')
       await el('.inputs input').fill('Example')
       const plans = p.locator('.guide .cost-plan')
@@ -564,6 +563,7 @@ async function main() {
         .waitFor()
       await q.close()
       await p.goto(root + l + 'buy.html')
+      await p.locator('.buy-more > summary').click()
       await el('#compare').waitFor()
       assert.equal((await state()).buy.city, 'Example')
       await p.goto(root + l + 'plan.html?stage=new')
@@ -571,6 +571,7 @@ async function main() {
       assert.equal((await state()).kind, 'host')
       assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
       await p.goto(root + l + 'buy.html')
+      await p.locator('.buy-more > summary').click()
       await el('#compare').waitFor()
       assert.equal((await state()).buy.city, 'Example')
       await p.goto(root + l + 'measure.html')

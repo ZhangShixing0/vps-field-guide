@@ -6,6 +6,8 @@
 
 ![Field Monitor 示例面板。左下是电脑到服务器的连接，右上是服务器到三网测点的连接。](figures/monitor.png)
 
+感谢 [Komari](https://github.com/komari-monitor/komari) 和它的 [网页面板](https://github.com/komari-monitor/komari-web) 为卡片布局提供灵感。Field Monitor 在你的电脑上独立运行，无需安装 Komari 服务端或采集程序。
+
 **这张图怎么读？** 示例里电脑连接 40 次，失败 2 次，所以显示 5%。右侧的两条出口都符合预期。如果你也遇到这种情况，先在同一台电脑上打开常用网页，记下卡顿时间，再对照下方「下午与晚高峰」。示例数据不会随你的网络变化。
 
 想跟着做，可以从[在线示例](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)试切地区，再从 [v4.1 下载页](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0)选 `field-monitor-windows.zip` 或 `field-monitor.zip`（Python）。已有 Komari 也可以单独运行这个工具。

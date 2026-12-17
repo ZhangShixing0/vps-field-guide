@@ -65,6 +65,7 @@ with ZipFile(out/"field-tools.zip","w",ZIP_DEFLATED) as kit, ZipFile(out/"deploy
         *Path("docs/figures").glob("*.svg"),
         *Path("docs/badges").glob("*.svg"),
         *guide_images,
+        *sorted(p for p in Path("docs/figures/guide").iterdir() if p.suffix in (".png", ".svg", ".gif")),
         *[Path("site/public") / name for name in ("windows-guide.png", "windows-guide.en.png", "windows-week.png", "windows-week.en.png")],
         *Path("templates").glob("*.md"),
         Path("README.md"), Path("README.en.md"), Path("AI-START-HERE.md"), Path("package.json"),
