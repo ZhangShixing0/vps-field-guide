@@ -7,6 +7,51 @@ import { pages } from '../site/catalog.mjs'
 import { chapters, lesson } from '../site/reading.mjs'
 import { categories, glossary, searchWords } from '../site/glossary.mjs'
 import { termPieces } from '../site/inline-terms.mjs'
+import { readerHelp } from '../site/reader-help.mjs'
+
+test('readers get a local answer and an AI question for this chapter in their language', () => {
+  for (const [id] of pages) {
+    for (const en of [true, false]) {
+      const choices = readerHelp(id, en)
+      assert(choices.length >= 2)
+      assert.equal(new Set(choices.map(c => c.prompt)).size, choices.length)
+      for (const { question, hint, prompt, issue } of choices) {
+        const page = 'https://zhangshixing0.github.io/vps-field-guide/' + (en ? 'en/' : '') + id + '.html'
+        assert(question && hint && prompt.includes(question) && prompt.includes(page))
+        assert(prompt.includes('AI-START-HERE.md') && prompt.includes(hint))
+        assert.match(prompt, en ? /read.only/i : /只读/)
+        assert.equal(/[\u4e00-\u9fff]/.test(prompt), !en)
+        const url = new URL(issue)
+        assert.equal(url.origin + url.pathname, 'https://github.com/ZhangShixing0/vps-field-guide/issues/new')
+        assert.deepEqual([...url.searchParams.keys()], ['title', 'body'])
+        assert(url.searchParams.get('title').includes(question))
+        assert(url.searchParams.get('body').includes(page))
+        assert(!url.searchParams.get('body').includes('AI-START-HERE.md'))
+      }
+    }
+  }
+  assert(readerHelp('unbox').some(c => c.question.includes('粘贴') && c.hint.includes('电脑')))
+  assert(readerHelp('report', true).some(c => c.hint.includes('measurements.json')))
+})
+
+test('help drafts reject non-catalog pages and only use the source language flag', () => {
+  for (const key of ['__proto__', 'constructor', '../report', 'unbox?profile=secret', 'buy#hidden', null]) {
+    assert.deepEqual(readerHelp(key), [])
+  }
+  const before = readerHelp('unbox')
+  assert.deepEqual(readerHelp('unbox', false, 'private-session.json'), before)
+})
+
+test('help for each symptom keeps its own first check and verification instructions', () => {
+  for (const r of routes) {
+    for (const en of [false, true]) {
+      const problem = resolveIssue(r.id, 'unknown', en)
+      const questions = readerHelp(r.id, en)
+      assert(questions.some(x => x.hint === problem.next), r.id)
+      assert(questions.some(x => x.hint === problem.verify), r.id)
+    }
+  }
+})
 
 test('exit labels require the same IP and comparable fields', () => {
   const pair = { first: 'hosting', second: 'hosting' }
@@ -157,7 +202,7 @@ test('offline acceptance keeps verdict priority and excludes project metadata', 
   const p = fresh('host', 'secret-name')
   p.a.address = 'public'
   p.a.udp = 'yes'
-  p.planned = true
+  p.planned = p.confirmed = true
   p.server = fx.snapshot
   p.data = structuredClone(fx.data('host'))
   p.data.runs[2].rows[0].tcp.ok = 24
@@ -195,10 +240,15 @@ test('two-year totals require both prices and stay separate from route evidence'
   }
   const p = fresh()
   Object.assign(p.buy.offers[0], { price: 180, renew: 420, quota: 320, terms: true })
+  Object.assign(p.buy, {city: 'TESTCITY', carrier: 'TESTISP', region: 'TESTREGION', people: 321})
+  p.buy.offers[0].url = 'https://example.com/private-quote'
   assert.equal(compare(p, true)[0].total, 600)
   assert.ok(compare(p, true)[0].notes.length)
   for (const en of [false, true]) {
-    assert.match(message({ topic: 'resume', mode: 'chat', project: p, task: 0 }, en), /600 CNY/)
+    const resumed = message({ topic: 'resume', mode: 'chat', project: p, task: 0 }, en)
+    assert.match(resumed, /600 CNY/)
+    for (const result of [resumed, report(p, en)])
+      assert.doesNotMatch(result, /TESTCITY|TESTISP|TESTREGION|321 (?:人|users)|private-quote|\b0 GB\b/)
     assert.doesNotMatch(message({ topic: 'buy', mode: 'chat', project: p }, en), /600 CNY/)
   }
 })
@@ -227,7 +277,7 @@ test('candidate isolation, budgets, history and typed transfers', () => {
 test('contradictions and missing periods override reported success', () => {
   const p = fresh('host')
   p.a.address = 'public'
-  p.planned = true
+  p.planned = p.confirmed = true
   p.status = Object.fromEntries(journey(p, true).checks.map((c) => [c.id, 'pass']))
   assert.equal(audit(p, true).level, 'open')
   p.server = structuredClone(fx.snapshot)
@@ -287,12 +337,15 @@ test('fresh and quick prompts ask as needed without copying saved records', () =
       assert.equal(message({ ...options, mode: 'local' }, en), result)
       assert.match(result, /反馈|reply/)
       if (topic === 'buy') assert.match(result, /xbuding/)
+      else if (topic === 'monitor') assert.match(result, /Field Monitor/)
+      else if (topic === 'verify') assert.match(result, /WireGuard/)
       else assert.match(result, /RackNerd.*QQG/)
     }
 })
 test('resuming keeps the saved device and asks only for missing context', () => {
   const project = fresh('host')
   project.a.device = 'multi'
+  project.planned = project.confirmed = true
   for (const en of [false, true]) {
     const result = message({ topic: 'resume', project, task: 0 }, en)
     checkQuestions(result, en)
@@ -321,7 +374,7 @@ test('one successful trial in every window does not justify ranking or full acce
       assert.match(compare(p, false)[0].notes.join(' '), /样本偏少/)
     } else {
       p.a.address = 'public'
-      p.planned = true
+      p.planned = p.confirmed = true
       p.server = structuredClone(fx.snapshot)
       p.status = Object.fromEntries(journey(p, true).checks.map((c) => [c.id, 'pass']))
       assert.equal(audit(p, true).level, 'review')
@@ -380,7 +433,7 @@ test('share images take only public counts and fixed labels, excluding unknowns'
 
 test('extra samples outside the chosen windows are flagged before sharing', () => {
   const p = fresh('host')
-  p.planned = true
+  p.planned = p.confirmed = true
   p.a.address = 'public'
   p.server = structuredClone(fx.snapshot)
   p.status = Object.fromEntries(journey(p, true).checks.map((c) => [c.id, 'pass']))
@@ -412,6 +465,11 @@ test('each translated observation has the same next step in the website, prompt 
     for (const r of routes) {
       assert(pages.some(([slug]) => slug === r.id))
       assert(pages.some(([slug]) => slug === r.read.split('#')[0]))
+      for (const field of ['title', 'situation', 'check']) {
+        const example = r.example[field][+en]
+        assert(example && doc.includes(example), r.id + ' missing ' + field)
+        assert.equal(routes.filter(x => x.example[field][+en] === example).length, 1)
+      }
       assert.equal(r.choices.length, r.id === 'one-timeout' ? 4 : 3)
       assert.equal(new Set(r.choices.map((x) => x.key)).size, r.choices.length)
       for (const key of [...r.choices.map((x) => x.key), 'unknown']) {
@@ -461,4 +519,65 @@ test('untrusted URL text and private test fields stay out of prompts, links and 
     )
   }
   assert.equal(new URL(issueForm).search, '?template=field-case.yml')
+})
+
+import { restore, outcomes } from '../site/journey.mjs'
+test('new and migrated projects do not promote prefilled values to answers', () => {
+  const blank = purchase(fresh('buy'), 'Example')
+  const legacy = structuredClone(blank)
+  delete legacy.confirmed
+  legacy.planned = true
+  legacy.status.access = 'pass'
+  const old = restore({schema:'vfg-project-21', project:legacy})
+  assert.equal(old.status.access, 'pass')
+  for (const p of [blank,old]) {
+    assert.equal(p.confirmed, false)
+    for (const lang of [false,true]) assert.doesNotMatch(handoff(p,lang), /Windows|TCP 443|home network|TCP app proxy|TCP 应用代理/)
+  }
+})
+test('service, handshake and device scope survive export and require distinct evidence', () => {
+  const p = fresh('host')
+  Object.assign(p.a,{goal:'all',device:'multi',address:'public',udp:'yes'})
+  Object.assign(p,{planned:true,confirmed:true,cellular:'required',server:structuredClone(fx.snapshot),data:measurement(fx.data('host'),'host'),refundTime:'13:00',refundZone:'UTC+08:00'})
+  for (const c of journey(p,true).checks) p.status[c.id]='pass'
+  const level = () => reportModel(transfer(p).project,false).audit
+  assert.equal(level().zh.level,'conflict')
+  assert.equal(level().en.level,'conflict')
+  p.transport='udp';p.port=51820
+  assert.equal(level().en.level,'conflict')
+  p.server.ports.udp=[51820]
+  assert.equal(level().en.level,'pass')
+  p.status.tunnel='todo'
+  assert.equal(level().en.level,'open')
+  p.status.tunnel='pass'
+  p.status.cell='na'
+  assert.equal(level().zh.level,'open')
+  assert.equal(transfer(p).project.status.cell,undefined)
+  assert.equal(transfer(p).project.refundZone,'UTC+08:00')
+  p.cellular='wifi'
+  assert.equal(level().en.level,'pass')
+  assert.deepEqual(level().zh.outcomes, outcomes(p,false))
+  p.status.wifi='fail'
+  assert.equal(level().zh.level,'fail')
+  p.refundZone='unsafe value'
+  assert.equal(transfer(p).project.refundZone,'')
+})
+
+import { chapterPrompt } from '../site/chapter-prompt.mjs'
+test('step prompts point to the right public chapter and preserve scope in either language', () => {
+  for (const en of [false,true]) {
+    const links = ['buy','access','build','verify','monitor','diagnose','backup','recover'].map(anchor => {
+      const text = chapterPrompt('beginner-walkthrough','',anchor,en)
+      const link = new URL(text.split('\n')[3])
+      assert.equal(link.pathname,'/vps-field-guide/' + (en?'en/':'') + 'beginner-walkthrough.html')
+      assert.equal(link.hash, '#' + anchor)
+      const n = ['buy','access','build','verify','monitor'].indexOf(anchor) + 1
+      if (n) assert(text.split('\n')[2].includes(en ? 'Guide step ' + n : '教程第 ' + n + ' 步'))
+      assert.equal(link.search, '')
+      return text
+    })
+    assert.equal(new Set(links).size,8)
+    for (const prompt of [links[0], chapterPrompt('buy', '', '', en)])
+      assert.match(prompt, en ? /public links or redacted quotes/ : /公开链接或打码报价/)
+  }
 })

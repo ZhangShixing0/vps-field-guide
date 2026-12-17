@@ -1,11 +1,14 @@
 # 两条社区建议，怎样用在自己的 VPS 上
 
-[新机交接](#access) · [主备选择](#backup) · [可复制的验收记录](#record)
-
-这份中文样章根据两位作者的公开帖子整理。标注“我们的记录”的段落来自已公开的 RackNerd 和 QQG 实录。其余步骤供读者按环境验证。本轮没有登录服务器执行这些操作。
+下面以 Ubuntu 24.04 为例。还没进过服务器，先看[第一次登录](unbox.md)。如果你只想看晚上会不会慢，直接[安排测线](measure.md?scope=host)。
 
 <a id="access"></a>
-## 新机交接　关掉密码之前，先试一次自己能不能回来
+## 换密钥前，先确认还能登录
+
+例如电脑提示 `Enter passphrase for key`，这是在本机解锁私钥。若仍要输入服务器账户密码，就还没验证单独使用密钥能否登录。先留着原来的连接，确认[公钥和私钥分别放在哪里](https://ubuntu.com/server/docs/how-to/security/openssh-server/)。
+
+<details>
+<summary>查看安全检查和第二个窗口的操作</summary>
 
 [社区原帖 · @cc6pazpo](https://x.com/cc6pazpo/status/2127285477614977477) 提醒新机用户把登录、防火墙、更新和应用部署一起检查。这里按风险重新排列顺序，示例面向 Ubuntu 24.04。不同镜像的初始用户、服务名和防火墙不同。
 
@@ -26,7 +29,7 @@ sudo ufw status verbose
 
 **我们的记录。** QQG 交接时曾看到 `pubkeyauthentication no`。即便公钥文件已写入，这个值仍会阻止相应的公钥认证。看到这个结果就先处理密钥登录，保留原来的恢复通道。
 
-### 第二步　从另一扇门进来
+### 第二步　用第二个终端登录
 
 准备有 sudo 权限的日常账号。只把公钥放进目标用户的授权文件。先从可信控制台核对 SSH 主机指纹。下面在自己电脑的新终端执行。换成真实账号、地址、端口和本地私钥路径。示例不复用已有连接。
 
@@ -70,8 +73,15 @@ ssh -v -S none -o BatchMode=yes -o PubkeyAuthentication=no -o PreferredAuthentic
 
 资料：[Ubuntu OpenSSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/) · [Ubuntu 自动更新](https://documentation.ubuntu.com/server/how-to/software/automatic-updates/) · [Docker 防火墙](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
 
+</details>
+
 <a id="backup"></a>
-## 主备选择　日常、晚高峰和整机失联分开验收
+## 两条线路能应付哪种故障？
+
+一台服务器上的两个节点可以互相替代部分连接故障。如果服务器本身关机，两条连接都会受影响。先弄清你要防哪一种故障。
+
+<details>
+<summary>查看分时测试和备用线路的操作</summary>
 
 [社区原帖 · @JustLikeBit](https://x.com/JustLikeBit/status/2130189634915164359) 提出了三种使用场景。这种拆分很有价值。到底部署哪些入口，取决于下面三项测试。
 
@@ -110,16 +120,27 @@ curl.exe --proxy http://127.0.0.1:17890 --noproxy invalid.example --max-time 12 
 
 若目标是避免上游失效时意外直出，只在隔离副本里模拟故障，向不含敏感信息的回显页发新请求。记录预期是中止还是切到允许的出口。出现未经允许的直出即为失败。恢复原配置并复测。不要在正在工作的主机上断网演练。
 
-资料：[Hysteria 排错](https://v2.hysteria.network/docs/advanced/Troubleshooting/) · [性能条件](https://v2.hysteria.network/docs/advanced/Performance/) · [REALITY 项目说明](https://github.com/XTLS/REALITY) · [双机实录](https://github.com/ZhangShixing0/vps-field-guide/blob/main/docs/cases.md)
+继续阅读 [Hysteria 排错](https://v2.hysteria.network/docs/advanced/Troubleshooting/) · [性能条件](https://v2.hysteria.network/docs/advanced/Performance/) · [REALITY 项目说明](https://github.com/XTLS/REALITY) · [双机实录](cases.md)
+
+</details>
 
 <a id="record"></a>
 ## 可复制的验收记录
 
-| 日期、时区和网络 | 目标与候选入口 | 成功 / 总数 | 成功样本首字节中位数 | 最慢一次 | 失败类型 | 出口是否符合预期 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 白天 | A | | | | | |
-| 白天 | B | | | | | |
-| 晚高峰 | A | | | | | |
-| 晚高峰 | B | | | | | |
+例如「周三晚上主路 9 次成功、1 次超时，备用 10 次都成功」。这能比较当晚两个入口。还想知道自动切换要等多久，单独做一次[主备演练](failover-test.md)。
+
+<details>
+<summary>展开记录表，比较白天和晚高峰</summary>
+
+| 时段与网络 | 线路 | 成功 / 总数 | 成功请求的首字节中位数 / 最慢耗时 |
+| --- | --- | --- | --- |
+| 白天 | A | | |
+| 白天 | B | | |
+| 晚高峰 | A | | |
+| 晚高峰 | B | | |
+
+另记时区、目标、失败类型和出口是否符合预期。
+
+</details>
 
 另记控制台恢复、新密钥登录、提权、公网端口、故障切换、回切、旧连接和共同上游测试。没有做的项目写“未测”。公开分享时删除公网地址、用户名、订阅、凭据、密钥、二维码和日志标识。

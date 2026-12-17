@@ -480,7 +480,7 @@ def main():
                 print(url, flush=True)
                 sys.stdin.readline()
                 return
-            print("Field Monitor 4.1  |  本机监控 · Local only")
+            print("Field Monitor 5.0  |  本机监控 · Local only")
             print("保留这个窗口。按回车重新打开，输入 Q 退出。")
             print("Keep this window open. Enter to reopen, Q to quit.")
             while True:

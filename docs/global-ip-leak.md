@@ -4,9 +4,15 @@
 
 [首页](../README.md) · [VPS 自建 VPN 常见问题与排查手册](faq.md) · [验收表](../templates/acceptance.md)
 
-先写下你想要的结果。国内网站有意直连时，国内回显出现本地地址符合预期。如果你要求所有测试站都经指定出口，同一结果就要排查。检测站能看到某个地址，也不能推断另一个网站收到了相同信息。
-
 ![一个浏览器产生三种不同观测，网页看连接来源，DNS 看递归解析器，WebRTC 看候选地址](figures/browser-signals.svg)
+
+## 先读懂检测页的三行结果
+
+- **网页出口**相当于问「刚才这个网站看见谁在访问」。如果两个网站显示不同地区，先查这两个域名各自走了哪条路。
+- **DNS** 显示谁帮你查到了网站地址。它和网页出口不同很常见，先看是不是你预期使用的解析服务。
+- **WebRTC** 用于实时通话等功能。单独核对它有没有出现意料之外的公网地址。空白只说明这次没测到。
+
+举个例子。你只打算让国外网站走代理，国内站点显示本地出口就符合预期。若你刚切到全局，希望每个网站都经过 VPS，下面就用刚才显示本地地址的那个域名做对照。
 
 ## 从一条具体连接开始
 
@@ -26,6 +32,8 @@
 | [WebRTC](https://browserleaks.com/webrtc) | 对照本地公网 IPv4 和 IPv6。私网地址、mDNS 名称、TURN 中继地址应分别记录。空白记“未观察到” | 若发现意外公网候选，检查 UDP、IPv6、应用接管和浏览器策略。再测一次真实通话，记录功能影响 |
 
 [Mihomo 用户报告](https://github.com/MetaCubeX/mihomo/issues/1594)提醒我们保留具体 DNS 配置和版本做对照。加密 DNS 仍要检查连接走哪条路。参阅 [DNS 配置](https://wiki.metacubex.one/config/dns/)、[TUN 路由](https://wiki.metacubex.one/config/inbound/tun/)和 [WebRTC 地址处理标准](https://www.rfc-editor.org/rfc/rfc8828.html)。启用严格路由可能影响局域网或其他 VPN，先保留恢复路径。
+
+浏览器通话时可能搜集多个可用地址。看到 `192.168.x.x` 一类内网地址时，先分清它和运营商的公网地址。只看到内网地址，仍不能确定公网请求走了哪里。 [WebRTC · RFC 8828](https://www.rfc-editor.org/rfc/rfc8828.html)
 
 <a id="terminal"></a>
 ## 浏览器能打开，终端为什么报 403？

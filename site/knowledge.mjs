@@ -30,6 +30,9 @@ export function renderKnowledge(en = false) {
       '## ' + pick(r.heading),
       '**' + t('首次对照', 'First comparison') + '**　' + pick(r.first),
       r.choices.map((c) => '- **' + pick(c.label) + '**　' + pick(c.next)).join('\n'),
+      '### ' + pick(r.example.title),
+      pick(r.example.situation),
+      pick(r.example.check),
       '**' + t('判断限制', 'Limits') + '**　' + pick(r.limit),
       '**' + t('复测', 'Retest') + '**　' + pick(r.verify),
       '[' +

@@ -37,7 +37,7 @@ chapters = (
 )
 for lang, suffix in (("zh", ""), ("en", ".en")):
     sources = [
-        Path("AI-START-HERE.md"), skill / "SKILL.md", Path("knowledge") / ("README" + suffix + ".md"),
+        Path("AI-START-HERE.md"), skill / "SKILL.md", Path("tools/monitor/README.md"), Path("knowledge") / ("README" + suffix + ".md"),
         *(Path("docs") / (chapter + suffix + ".md") for chapter in chapters),
         Path("templates") / ("acceptance" + suffix + ".md"),
     ]

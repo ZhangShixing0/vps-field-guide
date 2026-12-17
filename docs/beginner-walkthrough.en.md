@@ -6,10 +6,12 @@
 
 Start with one device and a copy of the [test sheet](../templates/acceptance.en.md). Record time, access network, client and outcome for each run. The same profile can behave differently on home Wi-Fi and mobile data.
 
-[Buy](#buy) · [Log in](#access) · [Build](#build) · [Verify](#verify) · [Diagnose](#diagnose) · [Fail over](#backup) · [Recover](#recover)
+[1. Choose and test](#buy) → [2. Sign in and retest](#access) → [3. Set up](#build) → [4. Verify](#verify) → [5. Monitor if needed](#monitor)
+
+More help · [Diagnose](#diagnose) · [Fail over](#backup) · [Recover](#recover)
 
 <a id="buy"></a>
-## 1. Decide what the connection should do
+## 1. Choose a VPS and test the route
 
 A VPS is a computer you rent and operate remotely. The provider gives you a sign-in. You still need to choose how your phone or laptop will connect. Start with a single goal. [Compare plans](buy.en.md) or [sign in to a new server](unbox.en.md).
 
@@ -23,8 +25,10 @@ Write down a concrete goal, such as “Both my Android browser on mobile data an
 
 A [QQG review](https://x.com/gwvpsceping/status/2128883815573852547) measured TCP latency in three cities. Our Hysteria 2 trial needed UDP. On RackNerd, a phone on mobile data could connect when a laptop on Wi-Fi could not. Keep unknowns on your test sheet.
 
+If the provider offers an authorized test address for the exact plan, [compare a quiet period with a busy evening](measure.en.md?scope=buy) from your usual network. If there is no test address, leave performance unknown and check the refund policy before paying. Keep these results separate from tests of the delivered server.
+
 <a id="access"></a>
-## 2. Keep a way back in
+## 2. Sign in and check the server
 
 **Provider console.** Find the server account, SSH port and address. Log out of VNC or the serial console and log back in. Record the SHA256 host fingerprint from this trusted console. If the file is missing, inspect the configured HostKey paths and compare like algorithms.
 
@@ -52,8 +56,19 @@ ssh -p $VpsPort -i $VpsKey -o IdentitiesOnly=yes -o PreferredAuthentications=pub
 
 **Pass** when both the console and the second session reach the intended account. Encrypt a backup of your private key and trial-decrypt it. Record the old SSH settings before tightening access. Check for `PubkeyAuthentication yes`, `PasswordAuthentication no` and `KbdInteractiveAuthentication no`. Many OpenSSH settings take the first value read, so inspect included files too. Run `sudo sshd -t` for syntax and `sudo sshd -T` for effective values. With Match rules, include the actual connection conditions via `-C`. Reload the Ubuntu SSH service only after checks pass, then test a third session. Keep the original session for recovery and restore the previous settings from the console if needed. Install security updates and schedule any restart when recovery access is available. [Ubuntu OpenSSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/)
 
+<a id="measure"></a>
+### Retest the server you received
+
+Use your usual network and the server you received. Open [scheduled tests](measure.en.md?scope=host) and use a known open TCP port on the delivered server. Only test your own machine or a target the provider has authorized.
+
+- **Try once.** If it fails, check the address, port and current network before scheduling more attempts.
+- **Pick two times.** Try a quiet time and your busiest evening hour on the same computer and network. Check your time zone and refund deadline. Keep the computer awake. Leave missed periods blank.
+- **Read the results.** Record attempts, unsuccessful connections and connection times for each period. You can connect a device while you wait for the evening test. Finish your checks when you have the results.
+
+Keep any pre-sale test address separate. A successful TCP connection checks this port only. Verify actual browsing and the VPN separately.
+
 <a id="build"></a>
-## 3. Get one node working
+## 3. Set up your VPN
 
 For a system tunnel with UDP access, follow the [pinned WireGuard route](first-vps.en.md). If you already have a working node, save the profile and [measure it first](#verify). The example below gives FlClash users a single TCP exit with Trojan over TLS. Pinning the leaf certificate means updating each device when the certificate changes.
 
@@ -139,7 +154,7 @@ rules:
 **Pass** when a fresh browser request appears on MyVPS and both reflectors below show the expected exit. In a disposable copy change one fingerprint digit and start a new request. It should fail. Restore the good profile and repeat. If the bad pin still appears to work, check for direct traffic, a reused connection or a different active profile. [Client fields](https://wiki.metacubex.one/config/proxies/trojan/)
 
 <a id="verify"></a>
-## 4. Verify on your own networks
+## 4. Verify the connection
 
 1. Open [ipify](https://api.ipify.org/) and [Cloudflare trace](https://www.cloudflare.com/cdn-cgi/trace) in a fresh browser session. Compare both replies (the `ip=` line on Cloudflare) to the intended exit. Test IPv4 and IPv6 separately where available, including on an IPv4-only proxy.
 2. For a Windows HTTP or mixed proxy, find the local listening port and run `py -3 tools/check_exit.py --proxy-port 7890 --verify` from the unpacked project. Substitute the port. Use `python` for `py -3` if that launches Python 3.9+. The hidden prompt requests the expected IP. Compare the outcome with the ordinary browser and check the system proxy, TUN, rules and browser settings if they differ.
@@ -149,8 +164,17 @@ rules:
 
 On QQG one lookup followed a domestic DIRECT rule. Find a fresh request for the domain in FlClash and read the actual rule and final node. Test each phone separately. [Before and after](cases.en.md#browser)
 
+Save what you actually checked in [your report](report.en.md). Back up keys and profiles privately and [check that you can recover](#recover). You can stop here if the connection meets your needs.
+
+<a id="monitor"></a>
+## 5. Set up monitoring
+
+**Optional.** If you want to know whether the connection slows down after work, [record a few evenings](week.en.md). For a live view, open [Field Monitor](monitor.en.md) and check that the first real sample has a current timestamp. An example chart and an empty period tell you nothing about the health of your connection.
+
+If you need checks to continue with your computer off, consider [server-side monitoring and alerts](komari.en.md). Test one notification before relying on it. To detect a complete server outage, run the check from another machine.
+
 <a id="diagnose"></a>
-## 5. Narrow down a timeout
+## Also useful · Narrow down a timeout
 
 ![Use the same device and target on two networks. Check arrivals before TLS and the application exit.](figures/timeout.en.svg)
 
@@ -159,7 +183,7 @@ On QQG one lookup followed a domestic DIRECT rule. Find a fresh request for the 
 - **Only one port fails.** Match the listener, cloud firewall, host firewall and client transport. On QQG the same TLS service worked over TCP 80 after 8443 failed. That result applies to the measured path. [Port comparison](cases.en.md#udp)
 
 <a id="backup"></a>
-## 6. Choose the failure you need to survive
+## Also useful · Choose the failure you need to survive
 
 A second tested entry can cover a single port or protocol failure. The QQG REALITY and Trojan pair still shares a host and public IP. For whole-host outages consider another provider, site and access path, with the extra bill and maintenance. A required upstream can still fail for both. Decide whether losing it should stop traffic or allow a different exit. Verify the final address separately from any residential claim. [Upstream checks](cases.en.md#isp)
 
@@ -185,7 +209,7 @@ On an isolated client interrupt only the primary. Time the first successful new 
 If direct fallback is unacceptable, use a spare device to query a reflector before, during and after restarting the proxy client itself. Record intended exit, local exit or request failure. Mark a missed window untested. This scenario comes from an [OpenClash user's report](https://x.com/dasungta_zhang/status/2126330475342123232). The historical FlClash timings cover a different failure.
 
 <a id="recover"></a>
-## 7. Recover on another device
+## Also useful · Recover on another device
 
 Keep an encrypted copy off the VPS of the SSH keys, server and client configurations, certificate, private key, ports and client versions. Store the recovery method and passphrase separately where you can recover them. Set renewal and certificate reminders.
 

@@ -14,7 +14,20 @@ Hysteria 2 用 QUIC，连接需要 UDP。能 SSH、能 ping、TCP 443 能通，�
 
 在 [QQG 实录](cases.md#udp)里，Windows 上 REALITY 能用，Hysteria 2 超时。安卓同一部手机切换 Wi-Fi 与移动数据，两种网络下 Hysteria 2 都超时。手机用移动数据重试时，服务器公网网卡在两分钟内收到的目标 UDP 443 包数为 **0**。这次可以先查发送端和入站路径。我们没有定位到丢包的具体一跳，也没有据此判定整条产品线限制 UDP。
 
+### 先分清超时和认证失败
+
+日志里是 `timeout: no recent network activity`，先确认应用连的是当前服务器，地址、UDP 端口和服务端监听一致。如果看到 `authentication error`，先对照两端的认证设置。碰到证书错误，核对名称、时间和信任来源，不要为测试关闭校验。[Hysteria 官方报错说明](https://v2.hysteria.network/docs/advanced/Troubleshooting/)
+
 ## 用一次两分钟的对照缩小范围
+
+先看手机上的时间，记下现在选中的节点。在 Wi-Fi 下手动打开网页，再关掉 Wi-Fi，等手机显示 4G 或 5G 后打开同一页。两次都超时，先换回能用的节点。
+
+如果你有这台服务器的管理权限，再对照同一时间的服务器记录。没有记录就写「没查到」，不能当成「服务器没收到数据」。
+
+<!-- packet-walkthrough -->
+
+<details>
+<summary>能管理服务器？再核对这两分钟的收包记录</summary>
 
 1. 记下活动配置、地址、地址族、实际公网 UDP 端口和时间。若使用端口映射或跳跃，同时记录外部端口范围和内部监听端口。确认订阅没有指向旧地址。
 2. 在 Ubuntu 上看监听和网卡。下面假设实际入口是 UDP 443。替换成你的端口。容器部署还要核对 UDP 映射和容器内监听。
@@ -41,6 +54,8 @@ sudo timeout 120 tcpdump -nn -q -i ens3 'udp port 443'
 | 有入站，未见回复 | 查主机防火墙计数、转发、进程日志和双方混淆设置。确认观察了正确的回程接口 |
 | 双向有包，仍超时 | 检查客户端能否收到回复。对照两端日志区分握手、证书、认证和后续目标连接 |
 | 明确报证书或认证错误 | 按[官方错误说明](https://v2.hysteria.network/zh/docs/advanced/Troubleshooting/)核对时间、服务名、信任链或指纹、凭据。保留证书校验 |
+
+</details>
 
 ## 什么时候换备用
 

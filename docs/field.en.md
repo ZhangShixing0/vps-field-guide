@@ -1,9 +1,14 @@
 # Two practical drills for a new VPS
 
-Use a spare session for the SSH drill and an isolated client profile for the network drill. The examples assume Ubuntu 24.04. Confirm your image, account, service names and recovery options first.
+These examples use Ubuntu 24.04. If you haven’t signed in yet, [start here](unbox.en.md). To check for evening slowdowns, [schedule a test](measure.en.md?scope=host).
 
 <a id="access"></a>
 ## Keep access while changing SSH authentication
+
+For example, “Enter passphrase for key” unlocks your local private key. If you still need the server account password, keep the working session. Check [where the public and private keys belong](https://ubuntu.com/server/docs/how-to/security/openssh-server/).
+
+<details>
+<summary>Show the second-session checks</summary>
 
 [Community prompt from @cc6pazpo](https://x.com/cc6pazpo/status/2127285477614977477). Start with recovery. Sign in again through the provider console, keep the current SSH session open and test restoring an encrypted copy of your key and profiles. Store the recovery password separately.
 
@@ -48,8 +53,15 @@ For key-only access, verify public keys are enabled and both password and keyboa
 
 References include [Ubuntu OpenSSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/), [automatic updates](https://documentation.ubuntu.com/server/how-to/software/automatic-updates/) and [Docker firewall behavior](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
 
+</details>
+
 <a id="backup"></a>
 ## Compare normal traffic, peak hours and outages
+
+Two connections on one VPS can cover some individual connection failures. Both stop when that VPS loses power. Decide which outage you care about first.
+
+<details>
+<summary>Show the comparison and backup checks</summary>
 
 [Community prompt from @JustLikeBit](https://x.com/JustLikeBit/status/2130189634915164359). Start by selecting each candidate manually on desktop and mobile. Try two authorized HTTPS targets. Record actual route, exit and failures. Keep certificate and identity checks enabled. Verify clocks and target compatibility.
 
@@ -73,14 +85,25 @@ A second process can cover a process failure. A host outage requires an independ
 
 [Cloudflare proxying](https://developers.cloudflare.com/dns/proxy-status/) has [protocol and port limits](https://developers.cloudflare.com/fundamentals/reference/network-ports/). Check origin certificates for [Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/). Preserve management access. DNS changes cannot erase historical disclosures or run an offline origin.
 
+</details>
+
 <a id="record"></a>
 ## Record the outcome
 
-| Time zone and network | Target and route | Successes / attempts | Median first byte | Slowest | Failure | Exit as intended |
-| --- | --- | --- | --- | --- | --- | --- |
-| Quiet | A | | | | | |
-| Quiet | B | | | | | |
-| Peak | A | | | | | |
-| Peak | B | | | | | |
+For example, “Wednesday evening, nine successes and one timeout on the primary, ten successes on the backup.” That compares the two entries that evening. To time automatic switching, run a [separate drill](failover-test.en.md).
+
+<details>
+<summary>Compare quiet and busy hours on a worksheet</summary>
+
+| Period and network | Route | Successes / attempts | Successful time to first byte, median / slowest |
+| --- | --- | --- | --- |
+| Quiet | A | | |
+| Quiet | B | | |
+| Peak | A | | |
+| Peak | B | | |
+
+Add the time zone, destination, failure type and whether the exit matched.
+
+</details>
 
 Use the [worksheet](../templates/acceptance.en.md) for console recovery, key login, privileges, ports, failback, old connections and upstream outages. Mark untested items and redact identifiers before sharing.

@@ -12,6 +12,13 @@ Imagine a page stops loading. Your app has two connection profiles. It usually u
 
 On QQG, REALITY and Trojan share a host. They can cover some single-entry failures. A shared IP, facility, client or upstream can still take both down. Two successful manual tests cannot estimate the probability of joint failure. For host outages, add an independent entry and check whether it still depends on the same exit.
 
+### Can I check this on my only computer?
+
+Wait until switching is safe. Select the primary manually, then the backup. Load the same page with each, check the connection log and restore the original choice. If both work, record “manual selection works, automatic switching untested”. Stop here if a drill might interrupt your work.
+
+<details>
+<summary>Optional automatic switching with a Mihomo test profile</summary>
+
 Mihomo [fallback](https://wiki.metacubex.one/en/config/proxy-groups/fallback/) follows priority order. [url-test](https://wiki.metacubex.one/en/config/proxy-groups/url-test/) optimizes for latency. A manual parent must actually select the automatic group. Merge this item into the existing list in a **test copy**, replace both names and avoid duplicate top-level keys. Verify both nodes can reach the probe URL or use a lightweight target you trust.
 
 ```yaml
@@ -27,6 +34,8 @@ proxy-groups:
 
 Interval is in seconds and timeout in milliseconds. Periodic checks use data and battery. These practice settings do not reproduce the historical timings below. If using subscription providers, check their health checks separately. See [group parameters](https://wiki.metacubex.one/en/config/proxy-groups/).
 
+</details>
+
 ## Run a drill away from your working connection
 
 1. **Keep recovery access.** Use a spare device or isolated instance with a free loopback-only mixed port. Leave the working profile, SSH and server alone. Set your own time limits before starting.
@@ -36,7 +45,14 @@ Interval is in seconds and timeout in milliseconds. Periodic checks use data and
 5. **Try silence separately.** If available, use an isolated test relay that accepts TCP and stays silent during TLS. Immediate rejection, dropping connection attempts and silence after TCP establishment exercise different failures. Mark skipped trials untested. Aim for three trials per scenario and test an ongoing download or call separately.
 6. **Clean up.** Undo temporary rules, close the test instance, restore the original profile, selection and ports, then check the exit. Keep your only management path available throughout.
 
-## A reversible TCP drill using a second SSH window
+## How do I time a switch?
+
+Suppose your test primary goes offline at 20:00:00 and a new page first loads via the backup at 20:00:12. Failover took 12 seconds. Restore the primary at 20:03:00. If it carries a new request at 20:03:08, failback took 8 seconds. Exclude the time you waited before restoring it.
+
+Without an isolated test setup, select each connection manually and load a page. Record individual availability separately from automatic failover. There is no need to cause an outage for the first check.
+
+<details>
+<summary>Advanced · Run an isolated TCP drill in a second SSH window</summary>
 
 This optional exercise simulates refusal locally. It changes the primary path, so report it separately from real WAN failures and our earlier QQG measurements. Use it only if your existing SSH account permits forwarding and the primary TCP service accepts connections on the server loopback. Skip it if either condition fails. Keep the management session open.
 
@@ -49,6 +65,8 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18443:127.0.0.1:443 my-vps
 2. In the isolated profile only, point Primary to `127.0.0.1:18443`. Preserve the original explicit TLS server name, verification, keys and any required Host header. Leave Backup unchanged. Ensure SSH itself runs outside the test proxy. If the client disallows loopback targets or validation fails, stop here.
 3. Verify each node, select Lab-Auto and confirm Primary carries new requests. Press Ctrl+C in the **forwarding window only**. Record T0 when the listener closes and T1 on backup success. Restart the same command, record T2 when the listener returns, then wait for T3. Leave the client running throughout.
 4. Close the forward, discard the test copy and verify normal traffic. This drill covers TCP only. It cannot reproduce a silent TLS peer or UDP loss.
+
+</details>
 
 ## Observe a fresh request
 

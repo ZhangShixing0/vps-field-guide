@@ -1,3 +1,4 @@
+import StepPrompt from './StepPrompt.vue'
 import ReadingMode from './ReadingMode.vue'
 import MonitorPage from './MonitorPage.vue'
 import AssistantPage from './AssistantPage.vue'
@@ -22,6 +23,8 @@ import './guide.css'
 import './instrument.css'
 import './reading.css'
 import './glossary.css'
+import './edition.css'
+import './library.css'
 // The URL can change before the translated glossary and its language link are ready.
 const switchingGlossary = ref(false)
 const MobileLanguage = {
@@ -51,10 +54,11 @@ export default {
   Layout: () =>
     h(DefaultTheme.Layout, null, {
       'nav-bar-title-before': () =>
-        h('img', { class: 'stamp', src: withBase('/icon.png'), alt: '' }),
+        h('img', { class: 'stamp', src: withBase('/relay-mark.svg'), width: 34, height: 34, alt: '' }),
       'nav-bar-content-after': () => [h(ReadingMode), h(MobileLanguage)],
     }),
   enhanceApp({ app, router }) {
+    app.component('StepPrompt', StepPrompt)
     // A pending VitePress outline scroll callback can outlive its marker when
     // leaving a document for the standalone assistant. Load that page afresh.
     if (typeof window !== 'undefined')
@@ -92,7 +96,7 @@ export default {
               next.search = fixUrl(() => '', params.get('issue'), params.get('result'))
               if (document.querySelector('.ac-terminal[aria-pressed="true"]'))
                 next.search = '?stage=fix&symptom=terminal'
-            } else if (['buy', 'new', 'week'].includes(stage)) {
+            } else if (['buy', 'new', 'quick', 'week', 'verify', 'monitor'].includes(stage)) {
               next.searchParams.set('stage', stage)
               const profile = document.querySelector('[data-profile]')?.value
               if (stage === 'new' && profile !== 'setup' && profiles.includes(profile))

@@ -33,7 +33,10 @@ async function copy(source = 'plan'){
 }
 </script>
 <template>
-  <section v-if="props.mode === 'ip-check'" class="follow up-ip">
+  <details v-if="props.mode === 'ip-check'" class="ip-tool">
+    <summary>{{ t('两家数据库的结果不同，要找商家核实吗？','Two different IP labels. Should I contact the provider?') }}</summary>
+    <section class="follow up-ip">
+    <p>{{ t('只比较两处的用途标签。无需输入 IP 地址。','Compare the two usage labels. Keep your IP address private.') }}</p>
     <label>
       {{ t('两次核对的是同一个 IP 吗？','Did you check the exact same IP?') }}
       <select :disabled="!ready" v-model="ip.same" data-exit>
@@ -57,10 +60,11 @@ async function copy(source = 'plan'){
     <div class="advice" role="status">{{ assessExit(ip,en) }}</div>
     <small>{{ t('只在当前页面比较你选的标签，不保存，也不向数据库提交地址。','Compares your choices on this page. No storage or IP submission.') }}</small>
     <a :href="withBase('/field-tools.zip')" download>{{ t('下载注册与路由核对工具 · Python','Get the registry and routing tool · Python') }} ↓</a>
-  </section>
+    </section>
+  </details>
   <template v-else>
   <section class="follow monitor-kit">
-    <strong><a :href="withBase(en ? '/en/monitor.html' : '/monitor.html')">Field Monitor · 4.1 ↗</a></strong>
+    <strong><a :href="withBase(en ? '/en/monitor.html' : '/monitor.html')">Field Monitor ↗</a></strong>
     <div>{{ t('在本机看服务器资源、三网延迟和主备出口。先打开示例，无需填地址。','See VPS resources, carrier latency and node exits on your computer. Try the example without entering any addresses.') }}</div>
     <div class="monitor-links">
       <a :href="withBase('/monitor-preview.html') + (en ? '?lang=en' : '?lang=zh')" target="_blank" rel="noopener noreferrer">{{ t('打开示例面板', 'Open demo') }} ↗</a>
@@ -75,8 +79,10 @@ async function copy(source = 'plan'){
       <small v-if="manual">{{ t('请选中上面的全文手动复制。','Select the text above and copy it manually.') }}</small>
     </details>
   </section>
+  <details class="monitor-tool">
+  <summary>{{ t('按监测目标选择工具，生成 AI 指令', 'Choose a monitoring tool and get an AI prompt') }}</summary>
   <section class="follow up-monitor">
-    <label>{{ t('你最想知道什么？','What do you want to know?') }}
+    <label>{{ t('你想知道什么？','What do you want to check?') }}
       <select :disabled="!ready" v-model="goal" data-monitor @change="copied='';manual=false">
         <option value="home">{{ t('家里晚上会不会卡','Evening stalls at home') }}</option>
         <option value="host">{{ t('电脑关机后服务器忙不忙','Server load while my PC is off') }}</option>
@@ -92,6 +98,7 @@ async function copy(source = 'plan'){
       <small v-if="manual">{{ t('请选中上面的全文手动复制。','Select the text above and copy manually.') }}</small>
     </details>
   </section>
+  </details>
   </template>
 </template>
 <style scoped>

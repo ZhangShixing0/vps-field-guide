@@ -1,128 +1,95 @@
-// Keep the detailed commands and their safety notes together. The original anchors
-// are also used in saved AI handoffs, so a step must remain directly addressable.
-const steps = [
-  [
-    'buy',
-    '选一台合适的服务器',
-    'Pick a server',
-    '先选一台常用设备，想好你在哪儿上网、每年愿意花多少钱。问商家要测试地址，晚上试一次。',
-    'Pick one device and a yearly budget. Ask the provider for an approved test address and try it during your usual busy hours.',
-    '知道续费价格、退款期限和流量怎么算。',
-    'You know the renewal price, refund deadline and how data is billed.',
-    '比较套餐',
-    'Compare plans',
-    'buy',
+import { start } from './start.mjs'
+
+// The short article gives a decision and an action. The complete original
+// commands and safety notes stay next to the step that needs them.
+const sections = {
+  buy: [
+    [
+      '同样是洛杉矶的 VPS，用家里宽带和手机流量访问，速度可能差很多。先按预算[挑一两款套餐](buy.md)，看清续费价、流量和退款期限，再问商家有没有同线路的测试地址。',
+      '有测试许可，就在常用网络上[对比白天和晚高峰](measure.md?scope=buy)。如果你每天晚上八点才有空用，午休时测得再快，也值得等到八点再试。没有测试地址，就先问清能否退款，等开通后再用自己的机器测。',
+      '选购时要问商家的几个问题',
+    ],
+    [
+      'Two servers in the same city can feel very different on your home and mobile networks. [Shortlist a plan or two](buy.md), check renewal costs, data limits and the refund deadline, then ask for a test address on that route.',
+      'With permission, [compare a quiet period with a busy evening](measure.md?scope=buy). If you usually go online at 8 pm, try that hour as well as lunchtime. Without an approved test address, check refund terms and test the delivered machine before the deadline.',
+      'Questions to ask before paying',
+    ],
   ],
-  [
-    'access',
-    '确认自己能登录',
-    'Make sure you can sign in',
-    '先在商家网页里找到控制台，再用自己电脑上的终端登录。保留第一个窗口，另开一个验证。',
-    'Try the web console first. Keep your first session open while you sign in again from a new terminal on your computer.',
-    '即使电脑上的连接断了，还能从商家网页进去。',
-    'You can still get in through the website if your terminal disconnects.',
-    '看第一次登录图文说明',
-    'First login guide',
-    'unbox',
+  access: [
+    [
+      '先从商家的网页控制台登录一次。确认还能重新进去，再跟着[首次登录指南](unbox.md)从电脑连接。保留原窗口，另开一个窗口验证密钥，给自己留一条回去的路。',
+      '现在换成商家交付的那台机器，[再测一次晚高峰](measure.md?scope=host)。买前测的是参考线路，这次才是你的服务器。安排好测试就可以接着搭建，记得在退款到期前看结果。',
+      '登录、验证密钥和复测的操作步骤',
+    ],
+    [
+      'Sign in through the provider console, then check that you can get back in. Follow the [first sign-in guide](unbox.md) from your computer. Keep that window open while testing your key in a second window.',
+      'Now [repeat the evening test](measure.md?scope=host) on the server you received. Keep its results separate from the provider sample. You can continue setting up while you wait. Check the results before your refund deadline.',
+      'Console access, keys and server checks',
+    ],
   ],
-  [
-    'build',
-    '只连一台设备',
-    'Connect just one device',
-    '想让部分应用使用这条线路，先试一个连接配置。想让整台设备都走 VPN，再按设备情况选择方案。',
-    'Choose whether you want a few apps or your whole device to use the connection. Try one setup on one device first.',
-    '能在这台设备上打开平常使用的网站。',
-    'A familiar site loads on this device.',
-    '按用途选方案',
-    'Choose a setup',
-    'plan?stage=new',
+  build: [
+    [
+      '先想想哪些流量需要经过 VPS。只想让浏览器走这条线路，可以用应用代理。希望整台设备通过 VPN 上网，可以先[按用途选方案](plan.md?stage=new)，再跟着[设备连接指南](first-vps.md)搭建。',
+      '如果你只有商家给的登录密码，先展开下面的搭建步骤。拿到设备配置后，先让一台设备打开常用网页，再加第二台。使用 WireGuard 时，每台设备都要有自己的密钥和配置。',
+      '查看搭建示例和客户端设置',
+    ],
+    [
+      'Decide what should use the VPS. An app proxy can cover a browser. For a whole-device VPN, [choose a setup](plan.md?stage=new) and follow the [device guide](first-vps.md).',
+      'If all you have is a login password, expand the setup example below. Once you have a profile, load a familiar page before adding another device. Give every WireGuard device its own keys and configuration.',
+      'Setup example and client settings',
+    ],
   ],
-  [
-    'verify',
-    '用自己的网络验证',
-    'Try your own networks',
-    '在家用 Wi-Fi 打开熟悉的网页。用手机时，关掉 Wi-Fi 再试一次。两次结果分开记。',
-    'Open a familiar site over home Wi-Fi. Turn off Wi-Fi on your phone and repeat. Keep the results separate.',
-    '知道哪些设备、哪些网络能用，还有哪些没测。',
-    'You know which devices and networks work and what remains untested.',
-    '记录检查结果',
-    'Record checks',
-    'report',
+  verify: [
+    [
+      '客户端显示已连接，还要[看看网页实际从哪里出去](acceptance.md)。例如，手机在家里能打开网页，关掉 Wi-Fi 后还能用吗？再断开重连一次，分别记录结果。',
+      '把测过的设备、网络和时段写进[验收报告](report.md)，没测过的留空。把登录密钥和设备配置单独加密备份，确认能恢复。日常使用到这里就可以了。',
+      '逐项检查网页、出口和断线恢复',
+    ],
+    [
+      'Once the app connects, [check the address websites see](acceptance.md). If your phone works on home Wi-Fi, try mobile data as well. Disconnect, reconnect and check again.',
+      'Save tested networks, devices and times in [your report](report.md). Leave missing checks open. Encrypt a separate backup of your keys and profiles and test that you can restore it. You can stop here.',
+      'Check browsing, exit addresses and recovery',
+    ],
   ],
-  [
-    'diagnose',
-    '网页打不开时，先做对照',
-    'If a page fails, narrow it down',
-    '保持设备和网络不变，换一个网站试试。再用同一部手机换网络。一次只改变一个条件。',
-    'Try another site on the same device and network. Then switch networks on the same phone. Change one thing at a time.',
-    '能说清只有一个网站失败，还是某个网络下都失败。',
-    'You can describe whether one site or an entire network is affected.',
-    '按现象排查',
-    'Check a symptom',
-    'diagnose',
+  monitor: [
+    [
+      '这一步可以选做。偶尔晚上变慢，先[连续记录几晚](week.md)，看看问题是不是总在同一时段出现。想随时看三网延迟、自己的线路和节点出口，再打开[本机监控面板](monitor.md)。',
+      '从一条真实记录开始。电脑关机后还需要持续采集，或想收到异常提醒，再了解[持续监控与提醒](komari.md)。',
+      '怎样确认监控和提醒在工作',
+    ],
+    [
+      'This step is optional. For intermittent evening slowdowns, [record a few evenings](week.md) to spot a pattern. Use the [local dashboard](monitor.md) to follow network latency and exit addresses.',
+      'Start by checking one real sample. If you want alerts or checks while your computer is off, read about [continuous monitoring](komari.md).',
+      'Check that monitoring and alerts work',
+    ],
   ],
-  [
-    'backup',
-    '需要时再加备用线路',
-    'Add a backup if needed',
-    '先确认两条线路单独都能打开网页，再试自动切换。如果都在同一台服务器上，整台机器停机时两条都会断。',
-    'Check that each option works alone before testing automatic switching. If both use one server, a server outage affects both.',
-    '知道备用能解决哪种问题，以及多久能重新打开网页。',
-    'You know what the backup covers and how long a new page takes to load.',
-    '看一次切换实测',
-    'See the failover test',
-    'failover-test',
-  ],
-  [
-    'recover',
-    '留好备份，试一次恢复',
-    'Save and test a backup',
-    '把登录密钥和连接配置加密保存，解密所需的信息分开保管。用一个临时目录试着还原，保留原件。',
-    'Encrypt a copy of your sign-in keys and connection settings. Keep recovery information separate. Try restoring into a temporary folder.',
-    '换一台电脑时，知道到哪找备份，也确认能解开。',
-    'You know where the backup is and have checked you can open it.',
-    '保存验收报告',
-    'Save your report',
-    'report',
-  ],
-]
+}
+const extra = {
+  diagnose: ['网页打不开时，怎么排查？', 'What if a page fails to load?'],
+  backup: ['需要再搭一条备用线路吗？', 'Do I need a backup connection?'],
+  recover: ['换电脑后，怎么恢复配置？', 'How do I restore my setup on a new device?'],
+}
 
 export function walkthrough(source, en) {
-  const blocks = source.split(
-    /(?=^<a id="(?:buy|access|build|verify|diagnose|backup|recover)"><\/a>)/m,
-  )
-  if (blocks.length !== steps.length) throw Error('Check walkthrough boundaries')
-  return blocks
-    .map((block, i) => {
-      const row = steps[i]
-      const [anchor, heading, ...rest] = block.split('\n')
-      if (!anchor.includes('"' + row[0] + '"') || !heading.startsWith('## '))
-        throw Error('Walkthrough step ' + i)
-      const body = rest.join('\n').trim()
-      const [target, query] = row[9].split('?')
-      const action =
-        '[' + row[7 + Number(en)] + ' →](' + target + '.md' + (query ? '?' + query : '') + ')'
-      return [
-        anchor,
-        '## ' + (i + 1) + '. ' + row[1 + Number(en)],
-        '',
-        row[3 + Number(en)],
-        '',
-        '<div class="step-result">',
-        '',
-        '**' + (en ? 'Ready when' : '完成标志') + '**　' + row[5 + Number(en)],
-        '',
-        '</div>',
-        '',
-        action,
-        '',
-        '<details class="step-depth">',
-        '<summary>' + (en ? 'Detailed instructions' : '展开详细操作') + '</summary>',
-        '',
-        body,
-        '',
-        '</details>',
-      ].join('\n')
-    })
-    .join('\n\n')
+  const ids = [...start.map(step => step.id), ...Object.keys(extra)]
+  const blocks = source.split(new RegExp('(?=^<a id="(?:' + ids.join('|') + ')"></a>)', 'm'))
+  if (blocks.length !== ids.length) throw Error('Check walkthrough boundaries')
+  const result = blocks.map((block, i) => {
+    const [anchor, heading, ...rest] = block.split('\n')
+    const id = ids[i], stage = start[i]
+    const label = (stage?.title || extra[id])[+en]
+    if (anchor.trim() !== '<a id="' + id + '"></a>' || !heading.startsWith('## '))
+      throw Error('Walkthrough section ' + id)
+    if (stage && heading !== '## ' + (i+1) + '. ' + label) throw Error('Check guide heading for ' + id)
+    const prompt = '<StepPrompt page-id="beginner-walkthrough" anchor="' + id + '" section="' + label + '" />'
+    const [first, second, summary] = sections[id]?.[+en] || []
+    return [
+      ...(stage ? [heading + ' {#' + id + '}', '', first, '', second, ''] : []),
+      stage ? '<details class="step-depth">' : '<details class="step-depth extra-depth" id="' + id + '">',
+      '<summary>' + (summary || label) + '</summary>',
+      '', prompt, '', rest.join('\n').trim(), '', '</details>',
+    ].join('\n')
+  })
+  result.splice(start.length, 0, '<p class="extra-caption">' + (en ? 'Common questions' : '接下来可能会遇到的问题') + '</p>')
+  return result.join('\n\n')
 }

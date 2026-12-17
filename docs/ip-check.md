@@ -16,9 +16,13 @@
 
 **一个容易误判的例子**。某个页面给出 84 分，同时标了 Hosting。把 Hosting 记作一条用途分类。84 分和“未检测到代理”都不能当第二份住宅证据。另一处如果只列出了运营商，结论仍是用途未知。
 
-## 可选，用 Python 查登记和路由
+<!-- helper:ip-check -->
 
-在源码仓库的 `tools` 目录或解压后的 4.0 工具包里打开终端。需要 Python 3.9 或更高版本，Windows 可用 `py -3` 替换 `python3`。
+<details>
+<summary>可选 · 用 Python 查登记和路由</summary>
+
+
+在源码仓库的 `tools` 目录或解压后包含 `ip_evidence.py` 的工具包里打开终端。需要 Python 3.9 或更高版本，Windows 可用 `py -3` 替换 `python3`。
 
 ```sh
 python3 ip_evidence.py
@@ -26,7 +30,11 @@ python3 ip_evidence.py
 
 看到说明后，愿意向外部服务披露地址才输入 `YES`，再单独输入公网 IPv4 或 IPv6。工具从 IANA 的 [IPv4](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml) 或 [IPv6](https://www.iana.org/assignments/rdap-ipv6/rdap-ipv6.xhtml) 目录查找注册局，向对应注册局和 [RIPEstat](https://stat.ripe.net/docs/data-api/api-endpoints/network-info) 提交地址。只在终端显示时间、登记名称和路由起源，不自动读取出口或写报告。某一项未知时保留另一项，稍后再查。
 
+</details>
+
 ## 到底要不要换
+
+如果订单只承诺「固定 IP」，先在不同日期、重新连接后核对约定期间地址是否稳定。若订单写的是「真实家庭宽带」，保存原文和查询日期，向商家索要接入类型的说明。把证据和承诺放在一起，才知道该问哪一个问题。
 
 | 查到的结果 | 退款期内可以做什么 |
 | --- | --- |

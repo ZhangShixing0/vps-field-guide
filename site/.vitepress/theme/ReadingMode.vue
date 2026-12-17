@@ -8,7 +8,7 @@ import { useData } from 'vitepress'
 const { lang, page } = useData()
 const ready = ref(false)
 const reader = computed(
-  () => !['index.md', '404.md'].includes(page.value.relativePath.split('/').pop()),
+  () => !['404.md'].includes(page.value.relativePath.split('/').pop()),
 )
 const label = computed(() =>
   lang.value === 'en'

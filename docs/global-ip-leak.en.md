@@ -2,11 +2,17 @@
 
 [简体中文](global-ip-leak.md) · **[English](global-ip-leak.en.md)**
 
-[Home](../README.en.md) · [Self-hosted VPN on a VPS: troubleshooting FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
-
-Write down the intended route. A local address on a deliberately direct site can be correct. The same result fails a requirement to send every test site through one exit. One detector seeing an address tells you little about what a different site received.
+[Home](../README.en.md) · [FAQ](faq.en.md) · [Test sheet](../templates/acceptance.en.md)
 
 ![One browser, three observations: HTTPS source, recursive resolver and WebRTC candidates](figures/browser-signals.en.svg)
+
+## Read the three results separately
+
+- **Web exit** is the source a particular website saw. If two sites show different regions, trace each domain separately.
+- **DNS** shows which resolver looked up the name. It can differ from the web exit. Compare it with the resolver you meant to use.
+- **WebRTC** supports real-time calls. Check separately for unexpected public addresses. An empty result means none was observed on this attempt.
+
+Suppose you want only international sites to use a proxy. A local site can then see your home connection by design. If you switched to Global and expect every site to use the VPS, trace the exact domain that saw your home address.
 
 ## Trace a single connection in FlClash
 
@@ -26,6 +32,8 @@ In the [QQG case](cases.en.md#browser) we thought Global was active. The running
 | [WebRTC](https://browserleaks.com/webrtc) | Compare public candidates with your local public IPv4 and IPv6. Record private addresses, mDNS names and TURN relays separately. Mark blank results unobserved | Check UDP, IPv6, app capture and browser policy. Retest a real call for side effects |
 
 A [Mihomo user report](https://github.com/MetaCubeX/mihomo/issues/1594) illustrates why the exact DNS configuration and version matter. Check the route used by encrypted DNS too. See [DNS settings](https://wiki.metacubex.one/en/config/dns/), [TUN routing](https://wiki.metacubex.one/en/config/inbound/tun/) and [WebRTC address handling](https://www.rfc-editor.org/rfc/rfc8828.html). Keep a way back before trying strict routing, which can affect LAN access or another VPN.
+
+Browsers may gather several possible addresses for a call. A private address like `192.168.x.x` differs from a public address assigned by your provider. A private address alone cannot tell you how public traffic left your device. [WebRTC · RFC 8828](https://www.rfc-editor.org/rfc/rfc8828.html)
 
 <a id="terminal"></a>
 ## Why does my terminal return 403 when the browser works?

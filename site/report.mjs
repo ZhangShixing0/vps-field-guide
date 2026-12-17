@@ -1,4 +1,4 @@
-import { audit, journey, validHours } from './journey.mjs'
+import { audit, journey, validHours, outcomes } from './journey.mjs'
 import { states } from './route.mjs'
 import { serverText } from './evidence.mjs'
 
@@ -24,6 +24,7 @@ export function reportModel(p, en) {
       title: verdict.title,
       first: verdict.issues[0]?.code,
       issues: verdict.issues.map(v => v.text),
+      outcomes: outcomes(p, english),
       checks: journey(p, english).checks.map(c => [
         c.text, (states.find(s => s[0] === p.status[c.id]) || states[0])[english ? 2 : 1],
       ]),

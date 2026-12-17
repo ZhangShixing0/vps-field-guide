@@ -1,25 +1,21 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
-import Guide from './Guide.vue'
 
 const { lang } = useData()
 const en = computed(() => lang.value === 'en')
 const t = (zh, english) => en.value ? english : zh
-const tools = ref(null)
-const opened = ref(false)
-// Mount the comparison workspace only on request. Reading alone must not change the active VPS.
-function revealTool() {
-  if (/^#(needs|compare|ask|decision|import|dates|checks)$/.test(location.hash)) {
-    tools.value.open = true
-    opened.value = true
+const question = ref(null)
+const result = ref('')
+async function copyQuestion() {
+  const text = question.value.innerText.trim()
+  try {
+    await navigator.clipboard.writeText(text)
+    result.value = t('已复制。粘贴到商家的客服窗口即可。', 'Copied. Paste it into the provider’s support chat.')
+  } catch {
+    result.value = t('请选中上面的文字，手动复制。', 'Select the message above and copy it manually.')
   }
 }
-onMounted(() => {
-  revealTool()
-  window.addEventListener('hashchange', revealTool)
-})
-onBeforeUnmount(() => window.removeEventListener('hashchange', revealTool))
 </script>
 
 <template>
@@ -57,16 +53,27 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', revealTool))
     </svg>
   </section>
 
+  <slot />
+
+  <details id="ask">
+    <summary><slot name="subject" /></summary>
+    <div ref="question" class="support-question"><slot name="question" /></div>
+    <button class="copy-ask" type="button" @click="copyQuestion">{{ t('复制给客服的提问', 'Copy support message') }}</button>
+    <span role="status" class="ask-status">{{ result }}</span>
+  </details>
+
   <section class="buy-review" aria-labelledby="before-paying">
     <h2 id="before-paying">{{ t('下单前，确认两件事','Before you pay') }}</h2>
     <p><strong>{{ t('续费和流量','Renewal and data limits') }}</strong>{{ t('问清下一次续费多少钱、上传和下载是否都计入月流量。','Check the renewal price and whether both uploads and downloads count toward your allowance.') }}</p>
     <p><strong>{{ t('晚高峰表现','Evening performance') }}</strong>{{ t('向商家要同线路的测试地址和测试许可，再用家里的网络','Ask for a test address on the same route and permission to ') }}<a :href="withBase((en ? '/en/' : '/') + 'measure.html?scope=buy')">{{ t('晚上测一次','test it from home in the evening') }}</a>{{ t('。没有测试地址，就先确认退款条件。','. If none is available, check the refund terms first.') }}</p>
   </section>
 
-  <details ref="tools" id="needs" class="buy-more" @toggle="opened = $event.target.open">
-    <summary>{{ t('已有备选套餐？展开对比价格和流量', 'Have a shortlist? Compare costs and data limits') }}</summary>
-    <Guide v-if="opened" mode="buy" />
-  </details>
+  <p class="decision-line">{{t('例如周一晚上 9 点开通，退款期只有 24 小时，周二晚上 10 点再测就晚了。先把截止时间换成当地时间。既不能试也不能退，可以先不买。','A 24-hour refund period starting Monday at 9 pm ends before a Tuesday 10 pm test. Convert the deadline to your time zone. If there is no trial or refund, consider waiting.')}}</p>
+
+  <p id="decision" class="quote-help">
+    {{ t('已经看中两款？把公开商品链接发给自己的 AI，让它查续费、流量和退款限制。', 'Have two offers? Send their public links to your AI to check renewals, data limits and refunds.') }}
+    <a :href="withBase((en ? '/en/' : '/') + 'assistant.html?stage=buy')">{{ t('获取比价指令', 'Get the comparison prompt') }} →</a>
+  </p>
 </template>
 
 <style scoped>
@@ -104,9 +111,9 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', revealTool))
 .lesson .vp-doc .buy-review h2 {margin:29px 0 14px; border:0; padding:0; font-size:1.23em}
 .lesson .vp-doc .buy-review p {margin:0 0 12px; line-height:1.76}
 .buy-review strong {margin-right:.7em; font-weight:650}
-.lesson .vp-doc .buy-more {border-block:1px solid var(--line); margin:23px 0 0; padding:0; border-radius:0; background:transparent}
-.buy-more > summary {cursor:pointer; color:var(--pine); padding:15px 0; line-height:1.55; font-size:16px; font-weight:550}
-.buy-more[open] > summary {margin-bottom:6px}
+.copy-ask { padding: 8px 14px; min-height:44px; border:1px solid var(--line); border-radius:8px; color:var(--pine); font-weight:600; font-size:15px }
+.copy-ask:hover { background:var(--wash) }
+.ask-status { color:var(--sub); font-size:14px; margin-inline-start:10px }
 @media(max-width:680px) {
   .buy-pick {padding:20px}
   .buy-art {top:5px; right:6px; width:76px; transform:none}

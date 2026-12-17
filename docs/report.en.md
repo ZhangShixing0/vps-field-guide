@@ -1,8 +1,14 @@
 # Generate your VPS acceptance report
 
-Failures take priority over conflicts, missing evidence and review flags. Clear all before a pass. Export partial reports anytime. Without a server snapshot the assessment stays incomplete. Results apply only to this network and time.
+## When can I save?
 
-Worried about evening stalls after setup? [Try first-week checks](week.en.md) on the same device. Open the separate weekly report on your computer.
+**Save at any time.** If you only tried your office computer, record that first. Add your phone at home. Even when a page loads, the assessment stays incomplete without the server snapshot.
+
+Start with failed checks, then resolve conflicting results, then fill gaps. For example, if you selected WireGuard but checked only a TCP port, you still need to verify the UDP connection.
+
+### Why can the report still be incomplete?
+
+Suppose the computer works on home Wi-Fi and the phone fails on mobile data. Keep the computer result and [investigate the phone](faq.en.md#connect). If you never tried the phone, leave that result open. Recording a failure there would send you looking for a problem you haven’t seen.
 
 ## Read the report and decide what to do
 
@@ -15,11 +21,15 @@ The HTML file works offline with JavaScript enabled. Keep it private because it 
 
 **Demo data.** The evening test succeeded 24 times out of 30 (80%). Repeat it at the same time while opening a familiar website. Six failed TCP connections alone cannot tell you where the problem is.
 
-## Share a line check
+<details>
+<summary>Sharing a connection summary safely</summary>
+
 
 Import the server’s `measurements.json`, open “Preview image” and choose “Save redacted PNG”. Compare successful TCP connections with known outcomes in each period. Unknown results appear separately. A dash means no samples. One perfect period cannot verify the whole setup.
 
 Your browser draws the totals, verdict, next step and guide URL locally. The image omits names, addresses, ports, cities, timestamps and raw logs. Keep the Markdown report and JSON project private.
+
+</details>
 
 ## What needs a separate test
 
@@ -29,8 +39,9 @@ Console recovery, real apps, DNS, WebRTC, IPv6, takeover and return need indepen
 
 [Verification](acceptance.en.md) · [Failover drill](failover-test.en.md) · [Detailed worksheet](../templates/acceptance.en.md)
 
-<a id="server"></a>
-## Optional Ubuntu server snapshot
+<details id="server">
+<summary>Optional · How to get server.json from Ubuntu</summary>
+
 
 Extract the kit and review server_check.py. It reports time, SSH validation, three authentication defaults, non-loopback listening ports and the Ubuntu reboot marker. Missing permissions or tools can leave checks unknown. Review times and ports before sharing.
 
@@ -57,3 +68,9 @@ After copying and reviewing the script, if your account already has sufficient r
 ```sh
 ssh USER@HOST "python3 -I ~/server_check.py" > server.json
 ```
+
+</details>
+
+## Why are there separate results?
+
+Verify device use with real requests, recovery in a fresh session and time coverage with scheduled TCP checks. WireGuard also requires its UDP listener, recent handshake, traffic and intended routes. Test mobile data separately if you need it away from home. Read the first-week `week.html` separately. Import the scheduled `measurements.json` here.

@@ -2,7 +2,9 @@
 
 [简体中文](cases.md) · **[English](cases.en.md)** · [Walkthrough](beginner-walkthrough.en.md)
 
-[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser leaks](global-ip-leak.en.md) · [Failover drill](failover-test.en.md)
+[FAQ](faq.en.md) · [Hysteria 2 timeout](hysteria-timeout.en.md) · [Browser checks](global-ip-leak.en.md) · [Failover](failover-test.en.md)
+
+Match the test conditions first. For example, a computer failing on Wi-Fi and a phone working on mobile data differ in two ways. Try the phone on the same Wi-Fi to isolate one difference.
 
 <a id="racknerd"></a>
 ## RackNerd after an address change

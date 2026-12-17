@@ -1,10 +1,12 @@
 <script setup>
 import StarLink from './StarLink.vue'
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, nextTick, inject } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { fields, states } from '../../route.mjs'
 import {
   fresh,
+  outcomes,
+  usesPhone,
   journey,
   restore,
   transfer,
@@ -23,7 +25,6 @@ import { detail, report, link } from '../../coach.mjs'
 import { reportModel, renderReport } from '../../report.mjs'
 import reportTemplate from '../../../tools/windows/report.html?raw'
 import Assistant from './Assistant.vue'
-import Shopping from './Shopping.vue'
 import Probe from './Probe.vue'
 import TermText from './TermText.vue'
 import ShareReport from './ShareReport.vue'
@@ -35,7 +36,7 @@ const props = defineProps({ mode: String }),
   t = (a, b) => (en.value ? b : a)
 const url = (id) => withBase('/' + link(id, en.value))
 const key = 'vfg.21',
-  files = ref([fresh(props.mode === 'buy' ? 'buy' : 'host')]),
+  files = ref([fresh('host')]),
   idx = ref(0),
   exported = ref(false),
   ready = ref(false),
@@ -52,6 +53,11 @@ const p = computed(() => files.value[idx.value]),
   u = computed(() => detail(s.value, en.value)),
   v = computed(() => audit(p.value, en.value)),
   d = computed(() => p.value.data)
+// Keep navigation in sync when the same measurement tool switches between
+// a provider sample and a delivered host. Only the record kind leaves this component.
+const guideShopping = inject('guideShopping', null)
+if (guideShopping && props.mode === 'measure')
+  watch(buy, value => { guideShopping.value = value }, { immediate: true })
 const title = (x, i) =>
   (x.kind === 'buy' ? t('选购', 'Shopping') : t('服务器', 'Server')) +
   ' ' +
@@ -59,8 +65,8 @@ const title = (x, i) =>
   (x.name ? ' · ' + x.name : '')
 const tabs = [
   ['buy', '选购', 'Buy'],
-  ['plan', '搭建', 'Steps'],
   ['measure', '测线', 'Probe'],
+  ['plan', '搭建', 'Steps'],
   ['assistant', 'AI 部署', 'AI setup'],
   ['report', '验收', 'Report'],
 ]
@@ -68,10 +74,47 @@ const previousRun = computed(() => {
   const current = JSON.stringify(d.value)
   return p.value.history.find((h) => h.data && JSON.stringify(h.data) !== current)
 })
-const expected = computed(() => p.value.transport.toUpperCase() + ' ' + p.value.port)
+const counts = computed(() => states.map(([id,zh,eng]) => {
+  const n = q.value.checks.filter(c => (p.value.status[c.id] || 'todo') === id).length
+  return n || id !== 'na' ? t(zh,eng) + ' ' + n : ''
+}).filter(Boolean).join(' · '))
+
+// Previewing alternatives must not archive a run or erase its checks.
+const draft = ref(null)
+const choice = computed(() => draft.value || p.value)
+const previewRoute = computed(() => journey(choice.value, en.value))
+function previewAnswer(k, value) {
+  const next = { ...choice.value, a: { ...choice.value.a } }
+  if (k === 'cellular') next.cellular = value
+  else {
+    next.a[k] = value
+    if (k === 'device') next.cellular = value === p.value.a.device ? p.value.cellular : 'unknown'
+  }
+  draft.value = next
+}
+function cancelPreview(event) {
+  draft.value = null
+  editing.value = false
+  event.currentTarget.closest('details').open = false
+}
+const routeSummary = computed(() => fields.filter(([k]) => ['goal','device'].includes(k))
+  .map(([k,,,choices]) => choices.find(([id]) => id === choice.value.a[k])[en.value ? 2 : 1]).join(' · '))
+const offsets = Array.from({length: 105}, (_, i) => i * 15 - 720).map(minutes =>
+  'UTC' + (minutes < 0 ? '-' : '+') + String(Math.floor(Math.abs(minutes)/60)).padStart(2,'0') + ':' + String(Math.abs(minutes)%60).padStart(2,'0'))
+const deadline = computed(() => {
+  const {paidUntil,refundTime,refundZone} = p.value
+  if (!paidUntil || !refundTime || !refundZone) return ''
+  return new Date(paidUntil + 'T' + refundTime + refundZone.slice(3)).toLocaleString(en.value ? 'en-US' : 'zh-CN', {dateStyle:'medium',timeStyle:'short'})
+})
 const ids = computed(() => d.value?.runs[0]?.rows.map((r) => r.target) || [])
 const results = computed(() => ids.value.map((id) => ({ id, ...metrics(p.value, id) })))
 const worst = computed(() => Math.max(1, ...results.value.map((r) => r.worst)))
+function outcomeTone(value) {
+  if (value === t('未通过','Failed')) return 'failed'
+  if (value === t('自测通过','Reported working') || value === '3 / 3') return 'reported'
+  if ([t('已导入','Imported'),t('仅用 Wi-Fi','Wi-Fi only')].includes(value)) return ''
+  return 'pending'
+}
 const issueNames = computed(() => ({
   fail: t('失败', 'Fail'),
   conflict: t('冲突', 'Conflict'),
@@ -96,13 +139,8 @@ onMounted(() => {
       idx.value = files.value[old.idx] ? old.idx : 0
     }
     const query = new URLSearchParams(location.search)
-    if ((props.mode === 'buy' || (props.mode === 'measure' && query.get('scope') === 'buy')) && !buy.value) {
-      let i = files.value.findLastIndex((x) => x.kind === 'buy')
-      if (i < 0) {
-        files.value.push(fresh())
-        i = files.value.length - 1
-      }
-      idx.value = i
+    if (props.mode === 'measure' && query.get('scope') === 'buy' && !buy.value) {
+      selectCandidate()
     }
     // Setup and verification need a server record. Keep the shopping file intact.
     if (
@@ -112,6 +150,7 @@ onMounted(() => {
     ) {
       selectServer()
     }
+    if (props.mode === 'plan' && location.hash === '#preferences') editing.value = true
     ready.value = true
     // Reading the AI prompts before shopping must not create a phantom server.
     if (old?.files?.length || props.mode !== 'assistant') save()
@@ -133,15 +172,26 @@ onMounted(() => {
 watch([files, idx], save, { deep: true, flush: 'sync' })
 watch(p, () => { exported.value = false }, { deep: true })
 watch(idx, () => {
+  draft.value = null
+  if (ready.value && props.mode === 'measure') {
+    const target = new URL(location.href)
+    target.searchParams.set('scope', p.value.kind)
+    history.replaceState(history.state, '', target)
+  }
   notice.value = ''
   fallback.value = ''
   editing.value = false
 })
 function visit(id) {
   save()
-  location.href = url(id === 'buy' ? 'buy#compare' : id)
+  location.href = id === 'buy' ? url('measure') + '?scope=buy' : url(id)
 }
 const lastServer = computed(() => files.value.findLastIndex((file) => file.kind === 'host'))
+function selectCandidate() {
+  let i = files.value.findLastIndex(x => x.kind === 'buy')
+  if (i < 0) i = files.value.push(fresh()) - 1
+  idx.value = i
+}
 function selectServer() {
   if (lastServer.value < 0) files.value.push(purchase(p.value, ''))
   idx.value = lastServer.value
@@ -149,14 +199,9 @@ function selectServer() {
 function changeFile(event) {
   idx.value = Number(event.target.value)
   if (buy.value && ['plan', 'report'].includes(props.mode)) visit('buy')
-  if (!buy.value && props.mode === 'buy') visit('plan')
 }
-function resumeServer() {
-  idx.value = lastServer.value
-  visit('plan')
-}
-function create(kind, from = false) {
-  const n = from ? purchase(p.value, '') : fresh(kind)
+function create(kind) {
+  const n = fresh(kind)
   files.value.push(n)
   idx.value = files.value.length - 1
   visit(kind === 'buy' ? 'buy' : 'plan')
@@ -236,6 +281,8 @@ async function read(e, project = false) {
       current.server = next
       delete current.status.access
       delete current.status.ports
+      delete current.status.tunnel
+      delete current.status.phoneTunnel
     } else {
       if (
         !raw.scope &&
@@ -275,34 +322,44 @@ async function read(e, project = false) {
     )
   }
 }
-function answer(k, value) {
+function applyRoute() {
+  const next = draft.value
+  if (!next) return
   const x = p.value
-  if (x.a[k] === value) return
+  const changed = Object.keys(x.a).filter(k => x.a[k] !== next.a[k])
+  if (!changed.length && x.cellular === next.cellular) return
   archive(x)
-  x.a[k] = value
-  x.status = {}
-  if (!['address', 'udp'].includes(k)) {
-    x.done = []
-    x.cursor = 0
-  } else {
-    x.done = x.done.filter((i) => i < 2)
-    x.cursor = Math.min(x.cursor, 2)
-  }
-  x.help = false
-  if (k === 'goal') {
-    x.transport = value === 'apps' ? 'tcp' : 'udp'
-    x.port = value === 'apps' ? 443 : 51820
-  }
+  if (changed.length) {
+    x.status = {}
+    const technical = changed.every(k => ['address', 'udp'].includes(k))
+    x.done = technical ? x.done.filter(i => i < 2) : []
+    x.cursor = technical ? Math.min(x.cursor, 2) : 0
+    x.help = false
+    if (changed.includes('goal')) {
+      x.transport = next.a.goal === 'apps' ? 'tcp' : 'udp'
+      x.port = next.a.goal === 'apps' ? 443 : 51820
+    }
+    x.a = { ...next.a }
+  } else delete x.status.cell
+  x.cellular = next.cellular
 }
 async function move(i, complete = false) {
   const x = p.value
   if (complete && !x.done.includes(x.cursor)) x.done.push(x.cursor)
   while (complete && i < q.value.steps.length - 1 && x.done.includes(i)) i++
+  if (x.kind === 'host' && !x.confirmed && i > 1) {
+    x.cursor = Math.min(i, q.value.steps.length - 1)
+    editing.value = true
+    return
+  }
   x.cursor = Math.max(0, Math.min(i, q.value.steps.length - 1))
   x.help = false
   await nextTick()
   focus.value?.focus()
   focus.value?.scrollIntoView({ block: 'start' })
+}
+function listenerChanged(){
+  for (const k of ['ports','tunnel','phoneTunnel']) delete p.value.status[k]
 }
 function help() {
   p.value.help = true
@@ -345,7 +402,13 @@ function exportReport(x) {
   download('vps-report-' + (idx.value + 1) + '.md', report(x, en.value))
   if (x === p.value) exported.value = true
 }
-function startGuide() {
+function startGuide(confirmed = false) {
+  if (confirmed) {
+    applyRoute()
+    p.value.confirmed = true
+    if (usesPhone(p.value) && p.value.cellular === 'wifi' && !p.value.status.cell) p.value.status.cell = 'na'
+  }
+  draft.value = null
   p.value.planned = true
   editing.value = false
   move(p.value.cursor)
@@ -358,7 +421,7 @@ function reviewReport() {
 <template>
   <div class="guide" :class="{ 'ai-page': mode === 'assistant' }">
     <template v-if="ready || mode === 'assistant'">
-      <p v-if="legacy && mode !== 'buy'" class="quiet">
+      <p v-if="legacy && managing" class="quiet">
         {{
           t(
             '检测到 2.0 记录。旧版来源不明，保留在原浏览器，不自动并入。',
@@ -379,54 +442,29 @@ function reviewReport() {
         :value="fallback"
         @focus="$event.target.select()"
       ></textarea>
-      <div v-if="mode === 'buy'">
-        <Shopping
-          v-if="buy"
-          :p="p"
-          :en="en"
-          :url="url"
-          :copy="copy"
-          @purchase="create('host', true)"
-        /><button v-else @click="create('buy')">{{ t('新建选购档案', 'Start shopping') }}</button>
-      </div>
       <template v-if="mode === 'plan'">
-        <template v-if="!buy && (!p.planned || editing)">
+        <template v-if="!buy && (!p.planned || editing || (!p.confirmed && p.cursor > 1))">
           <section v-if="!editing" class="task start-task">
-            <h2 id="start-checks">
-              {{ t('先从商家网页登录一次', 'Try the provider console first') }}
-            </h2>
-            <p>
-              <TermText
-                :omit="['line-test']"
-                :text="
-                  t(
-                    '在商家面板打开控制台或 VNC，保留现有连接，试一次登录。看到命令提示符后再安排测线。',
-                    'Open Console or VNC in the provider panel. Keep your existing connection open. Sign in and check for a shell prompt before testing the line.',
-                  )
-                "
-              />
-            </p>
+            <h2 id="start-checks">{{ t('从哪一步开始？', 'Where do I start?') }}</h2>
+            <p>{{ t('只有登录密码？先看下面三种用途。想边做边核对，可以生成清单，逐步检查登录、连接和实际出口。','Only have a server login? Compare the three uses below. For step-by-step help, build a checklist for sign-in, connection and exit checks.') }}</p>
             <div class="actions">
-              <button class="primary" @click="startGuide">
-                {{ t('开始我的检查', 'Start my checks') }} →
-              </button>
-              <a :href="url('unbox')">{{ t('首次登录说明', 'Login guide') }}</a>
-              <a :href="url('assistant') + '?stage=new'">{{ t('问 AI', 'Ask AI') }}</a>
+              <button class="primary" @click="startGuide()">{{ t('生成分步清单', 'Build a checklist') }} →</button>
+              <a :href="url('first-vps')">{{ t('已有配置，直接连接', 'I have a profile') }} →</a>
             </div>
           </section>
-          <details class="preferences" :open="editing">
-            <summary>{{ t('按用途和设备调整路线', 'Customize my route and devices') }}</summary>
-            <p class="quiet">
+          <details id="preferences" class="preferences" :open="editing || (p.planned && !p.confirmed && p.cursor > 1)">
+            <summary>{{ t('按用途和设备预览连接步骤', 'Preview connection steps for my devices') }}</summary>
+            <p v-if="p.done.length || Object.keys(p.status).length" class="quiet">
               {{
                 t(
-                  '修改选项会归档旧进度并清空人工结论。换机器时请新建档案。',
-                  'Changes archive progress and reset manual checks. Create a separate file for a new VPS.',
+                  '可以先试选。确认更换路线后，旧进度归档，手动检查需要重做。',
+                  'Preview freely. Confirming a different route archives progress and resets manual checks.',
                 )
               }}
             </p>
             <fieldset
               v-for="[k, x, y, opts] in fields.filter(
-                ([k]) => !['address', 'udp'].includes(k) && (k !== 'exit' || p.a.goal !== 'lan'),
+                ([k]) => ['stage','goal','device'].includes(k),
               )"
               :key="k"
             >
@@ -434,32 +472,48 @@ function reviewReport() {
               <label
                 v-for="[id, c, e] in opts.filter(([id]) => id !== 'buy')"
                 :key="id"
-                :class="{ selected: p.a[k] === id }"
+                :class="{ selected: choice.a[k] === id }"
                 ><input
                   type="radio"
                   :name="k"
                   :value="id"
-                  :checked="p.a[k] === id"
-                  @change="answer(k, id)"
+                  :checked="choice.a[k] === id"
+                  @change="previewAnswer(k, id)"
                 />{{ t(c, e) }}</label
               >
             </fieldset>
+            <label v-if="usesPhone(choice)" class="cell-goal">
+              {{ t('出门时也要能用吗？', 'Do you need this away from Wi-Fi?') }}
+              <select name="cellular" :value="choice.cellular" @change="previewAnswer('cellular', $event.target.value)">
+                <option value="unknown">{{ t('还不确定，保留手机流量测试', 'Unsure, keep the mobile data test') }}</option>
+                <option value="required">{{ t('需要使用 4G / 5G', 'Yes, on 4G / 5G') }}</option>
+                <option value="wifi">{{ t('只需要 Wi-Fi', 'Wi-Fi only') }}</option>
+              </select>
+            </label>
             <details class="advanced">
               <summary>
-                {{ t('技术条件 · 不知道就先跳过', 'Technical details · skip if unsure') }}
+                {{ t('需要备用连接或有特殊网络要求？', 'Backup and network options') }}
               </summary>
+              <p>{{ t('不清楚就跳过。需要备用连接时，步骤里会加上切换和恢复测试。', 'Skip if unsure. Choosing a backup adds failover and recovery checks.') }}</p>
               <label
-                v-for="[k, x, y, opts] in fields.filter(([k]) => k === 'address' || k === 'udp')"
+                v-for="[k, x, y, opts] in fields.filter(([k]) => ['address','udp','backup','exit'].includes(k) && (k !== 'exit' || choice.a.goal !== 'lan'))"
                 :key="k"
                 >{{ t(x, y) }}
-                <select :name="k" :value="p.a[k]" @change="answer(k, $event.target.value)">
+                <select :name="k" :value="choice.a[k]" @change="previewAnswer(k, $event.target.value)">
                   <option v-for="[id, c, e] in opts" :key="id" :value="id">{{ t(c, e) }}</option>
                 </select></label
               >
             </details>
-            <button class="primary" @click="startGuide">
-              {{ t('使用这条路线', 'Use this route') }} →
+            <p class="choice-summary" aria-live="polite">
+              {{ routeSummary }}<br>
+              <strong>{{ previewRoute.title }}</strong> · {{ previewRoute.checks.length }} {{ t('项检查', 'checks') }}
+              <template v-if="choice.a.stage === 'existing'"><br>{{ t('保留现有服务，先备份再试装。', 'Back up existing services before a separate trial.') }}</template>
+              <template v-if="usesPhone(choice)"><br>{{ choice.cellular === 'wifi' ? t('只检查 Wi-Fi。', 'Wi-Fi only.') : t('分别测试 Wi-Fi 和手机流量。', 'Test Wi-Fi and mobile data separately.') }}</template>
+            </p>
+            <button class="primary confirm-route" @click="startGuide(true)">
+              {{ t('按此路线开始', 'Use these steps') }} →
             </button>
+            <button type="button" class="cancel-route" @click="cancelPreview">{{ t('取消', 'Cancel') }}</button>
           </details></template
         >
         <template v-else>
@@ -473,7 +527,7 @@ function reviewReport() {
             <a :href="url('report#dates')">{{ t('设日历提醒', 'Calendar reminders') }}</a>
           </p>
           <div ref="focus" class="stepfocus" tabindex="-1">
-            <div class="kicker">{{ q.title }} · {{ p.cursor + 1 }} / {{ q.steps.length }}</div>
+            <div class="kicker">{{ p.confirmed ? q.title : t('准备工作', 'Getting ready') }} · {{ t('任务', 'Task') }} {{ p.cursor + 1 }} / {{ q.steps.length }}</div>
             <progress
               :aria-label="t('已完成的步骤', 'Completed steps')"
               :max="q.steps.length"
@@ -511,17 +565,14 @@ function reviewReport() {
             <p v-if="!buy && q.blocked" class="notice">
               {{
                 t(
-                  '路线条件仍待核对。勾选只记进度，不代表验收。确认条件后更新答案。',
+                  '路线条件仍待核对。勾选只记进度，不代表验收。确认条件后点「调整连接步骤」。',
                   'Prerequisites remain open. Progress ticks are separate from evidence. Update your answers when known.',
                 )
               }}
             </p>
-            <button v-if="!buy" @click="editing = true">{{ t('更新答案', 'Edit answers') }}</button
-            ><button v-else @click="create('host', true)">
-              {{ t('已买好，建立实机档案', 'Start my purchased server') }}
-            </button>
+            <button class="edit-route" @click="editing = true">{{ t('调整连接步骤', 'Adjust my steps') }}</button>
             <ol class="pathlist">
-              <li v-for="(item, i) in q.steps" :key="i">
+              <li v-for="(item, i) in p.confirmed || buy ? q.steps : q.steps.slice(0, 2)" :key="i">
                 <button :aria-current="i === p.cursor ? 'step' : undefined" @click="move(i)">
                   {{ p.done.includes(i) ? '✓ ' : '' }}{{ item.title }}
                 </button>
@@ -543,16 +594,16 @@ function reviewReport() {
                     'To compare VPS plans, ask the provider for an approved IP address and port. Enter one per line in A–F order.',
                   )
                 : t(
-                    '测自己的 VPS，请在商家面板找出服务器的 IP 地址和登录端口。下面的工具会用到这两项。',
-                    'To test your VPS, find its IP address and login port in your provider’s dashboard. You’ll need both for the tool below.',
+                    '已买好 VPS？在商家面板找到 IP 和实际的 SSH 端口。新机还没装网站时，443 端口可能没有开放。',
+                    'Use the IP and actual SSH port from your provider. Port 443 may be closed on a new server.',
                   )
             "
           />
         </p>
         <button v-if="buy" class="switch-server" @click="selectServer">
           {{ t('改测已买的服务器', 'Test my server instead') }}</button
-        ><a v-else :href="url('buy#compare')">{{
-          t('还没买？先比较套餐', 'Still shopping? Compare plans')
+        ><a v-else :href="url('measure') + '?scope=buy'" @click.prevent="selectCandidate">{{
+          t('还没买？切换到买前测线', 'Still shopping? Test a provider sample')
         }}</a>
         <Probe :key="idx" :kind="p.kind" :copy="copy" :url="url" />
       </template>
@@ -565,84 +616,74 @@ function reviewReport() {
         :name="title(p, idx)"
         :en="en"
         :url="url"
-        :has-record="buy || p.planned || !!p.data || !!p.server || !!p.name || p.done.length > 0"
+        :has-record="p.buy.offers.some(o => o.price || o.renew) || p.planned || !!p.data || !!p.server || !!p.name || p.done.length > 0"
       />
       <section class="task" v-if="mode === 'report' && !buy" aria-live="polite">
         <template v-if="!p.planned && !d && !p.server && !Object.keys(p.status).length">
-          <strong>{{ t('第一次检查这台 VPS？', 'Checking this VPS for the first time?') }}</strong>
+          <strong>{{ t('报告里会有什么？', 'What goes into the report?') }}</strong>
           <p>
             {{
               t(
-                '还没开始搭建，先跟着向导走一遍。已经能上网了，可以直接记录测试结果。',
-                'Start with the setup guide, or go straight to the checklist if you’re already connected.',
+                '报告会列出通过、失败和还没测的项目。比如电脑能打开网页，手机还没试，就先记电脑这一项。',
+                'The report separates passed, failed and untested checks. If a page loaded on your computer but you haven’t tried your phone, record just the computer result.',
               )
             }}
           </p>
           <div class="actions">
-            <a :href="url('plan')">{{ t('从登录开始', 'Start with sign-in') }} →</a>
-            <a href="#checks">{{ t('手动记录结果', 'Record results by hand') }} ↓</a>
+            <a href="#checks">{{ t('记录实测结果', 'Record a result') }} ↓</a>
+            <a :href="url('acceptance')">{{ t('还没试？先检查网页', 'Check a web page first') }} →</a>
           </div>
         </template>
         <template v-else>
-          <strong>{{ v.title }}</strong>
+          <strong class="result-title" :class="v.level">{{ v.title }}</strong>
+          <dl class="v5-results">
+            <div v-for="[name,value] in outcomes(p,en)" :key="name"><dt>{{name}}</dt><dd :class="outcomeTone(value)">{{value}}</dd></div>
+          </dl>
           <p v-if="v.issues.length">{{ issueNames[v.issues[0].level] }} · {{ v.issues[0].text }}</p>
-          <a v-if="!p.planned" :href="url('plan')"
-            >{{ t('开始新机检查', 'Start server checks') }} →</a
+          <a v-if="!p.confirmed" :href="url('plan') + '#preferences'"
+            >{{ t('确认设备和用途', 'Confirm devices and goal') }} →</a
           >
           <a v-else-if="!d" :href="url('measure')">{{ t('安排测线', 'Schedule tests') }} →</a>
           <a v-else href="#checks">{{ t('查看核对项', 'Review checks') }} →</a>
         </template>
       </section>
       <ShareReport v-if="mode === 'report' && !buy" :p="p" :en="en" />
-      <template v-if="mode === 'report' || mode === 'measure' || (mode === 'buy' && buy)">
-        <h2 id="import">
-          {{
-            buy
-              ? t('导入买前测试结果', 'Import comparison results')
-              : t('导入服务器测试结果', 'Import your server tests')
-          }}
-        </h2>
-        <p>
-          {{
-            t(
-              '从测线结果文件夹选 measurements.json。只在本机保留 private-session.json，里面有地址。',
-              'Choose measurements.json from your results folder. Keep private-session.json on your own device. It contains addresses.',
-            )
-          }}
-        </p>
-        <label
-          >{{ t('导入测量', 'Import evidence') }}
-          <input class="evidence" type="file" accept=".json" @change="read($event)"
-        /></label>
-        <p class="quiet">
-          {{
-            t(
-              '请选最新文件。替换时会保存上一份。',
-              'Use the latest file. The previous version is archived.',
-            )
-          }}
-          <span v-if="!buy">{{
-            t(
-              '还可以单独导入服务器检查文件 server.json。',
-              'You can also import server.json separately.',
-            )
-          }}</span>
-        </p>
-        <label
-          >{{ t('本轮网络', 'Network') }}
-          <select v-model="p.network" @change="p.status = {}">
-            <option value="home">{{ t('宽带', 'Broadband') }}</option>
-            <option value="mobile">{{ t('移动网络', 'Cellular') }}</option>
-            <option value="office">{{ t('办公网络', 'Office') }}</option>
-            <option value="other">{{ t('其他', 'Other') }}</option>
-          </select></label
-        >
-        <details>
+      <template v-if="mode === 'report' || mode === 'measure'">
+        <details id="import" class="record-tool">
+          <summary>{{ mode === 'report' ? t('用检测文件补充报告', 'Add test files to the report') : t('导入测线文件，看各时段成功率', 'Import tests to compare times of day') }}</summary>
+          <p>
+            {{
+              t(
+                '打开测线工具生成的结果文件夹，选 measurements.json。private-session.json 含地址，只留在本机续测。',
+                'Choose measurements.json from your results folder. Keep private-session.json on your own device. It contains addresses.',
+              )
+            }}
+          </p>
+          <label
+            >{{ t('导入测量', 'Import evidence') }}
+            <input class="evidence" type="file" accept=".json" @change="read($event)"
+          /></label>
+          <p class="quiet">
+            {{
+              t(
+                '请选最新文件。替换时会保存上一份。',
+                'Use the latest file. The previous version is archived.',
+              )
+            }}
+            <span v-if="!buy">{{
+              t(
+                '还可以单独导入服务器检查文件 server.json。',
+                'You can also import server.json separately.',
+              )
+            }}</span>
+          </p>
+        </details>
+        <details v-if="d">
           <summary>
             {{
               t(
-                '划分三个时段 · 按采样电脑本地时间',
-                'Define periods in the sampling computer’s local time',
+                '调整图表的时段 · 按采样电脑本地时间',
+                'Change chart periods in the sampling computer’s local time',
               )
             }}
             ({{ p.hours.join(' / ') }})
@@ -701,7 +742,7 @@ function reviewReport() {
               {{ t('上次测量 · 单独查看', 'Previous measurements · kept separate') }}
             </summary>
             <p>
-              {{ previousRun.savedAt }} · {{ previousRun.network }} ·
+              {{ previousRun.savedAt }} ·
               {{ previousRun.hours.join(' / ') }}
             </p>
             <p v-for="row in previousRun.data.runs[0]?.rows" :key="row.target">
@@ -774,7 +815,7 @@ function reviewReport() {
             </table>
           </details></template
         >
-        <a v-if="buy" :href="url('buy#compare')">{{ t('回到套餐对比', 'Compare offers') }} →</a
+        <a v-if="buy" :href="url('buy#compare')">{{ t('核对续费和退款', 'Check renewal and refund terms') }} →</a
         ><a v-else-if="mode === 'measure'" :href="url('report')"
           >{{ t('继续验收', 'Continue to checks') }} →</a
         ></template
@@ -782,36 +823,41 @@ function reviewReport() {
       <template v-if="mode === 'report'">
         <p v-if="buy" class="notice">{{ v.title }}</p>
         <template v-else>
-          <h2 id="checks">{{ t('核对本次结果', 'Review this run') }}</h2>
-          <p v-if="v.issues.length" class="advice">
+          <h2 id="review-results">{{ t('我的验收结果', 'My results') }}</h2>
+          <p v-if="v.issues.length && (d || p.server || p.planned || Object.keys(p.status).length)" class="advice">
             {{ t('下一步先处理', 'Start here') }} · {{ v.issues[0].text }}
             <a :href="url('assistant#resume')" @click="reviewReport"
               >{{ t('让 AI 帮我核对', 'Review with AI') }} →</a
             >
           </p>
-          <p>
-            {{
-              t(
-                '确认实际服务在服务器本机监听的协议和端口。NAT 请填映射前的内部端口。',
-                'Confirm the service transport and local listener. For NAT use the internal port.',
-              )
-            }}
-          </p>
-          <label
-            >{{ t('监听', 'Listener') }}
-            <select v-model="p.transport" @change="delete p.status.ports">
-              <option>tcp</option>
-              <option>udp</option>
-            </select>
-            <input
-              aria-label="Port"
-              type="number"
-              min="1"
-              max="65535"
-              v-model.number="p.port"
-              @change="delete p.status.ports"
-          /></label>
-          <details v-if="v.issues.length">
+          <details v-if="p.server" class="record-tool listener">
+            <summary>{{ t('核对服务器是否在正确的端口接收连接', 'Check the service port against server.json') }} · {{ p.transport.toUpperCase() }} {{ p.port }}</summary>
+            <p>
+              {{
+                t(
+                  '确认实际服务在服务器本机监听的协议和端口。NAT 请填映射前的内部端口。',
+                  'Confirm the service transport and local listener. For NAT use the internal port.',
+                )
+              }}
+            </p>
+            <p class="route-note" v-if="p.confirmed && p.a.goal !== 'apps'">{{t('WireGuard 使用 UDP。按实际配置填写本机端口，不能照抄测线的 TCP 端口。','Use the UDP port configured for WireGuard. The TCP probe tests a separate connection.')}}</p>
+            <label
+              >{{ t('服务监听', 'Service listener') }}
+              <select v-model="p.transport" @change="listenerChanged">
+                <option>tcp</option>
+                <option>udp</option>
+              </select>
+              <input
+                aria-label="Port"
+                type="number"
+                min="1"
+                max="65535"
+                v-model.number="p.port"
+                @change="listenerChanged"
+            /></label>
+            <pre>{{ serverText(p.server, en) }}</pre>
+          </details>
+          <details v-if="v.issues.length && (p.server || d || Object.keys(p.status).length)">
             <summary>{{ t('全部待处理项', 'All pending items') }} · {{ v.issues.length }}</summary>
             <ul class="notice">
               <li v-for="issue in v.issues" :key="issue.text">
@@ -819,27 +865,32 @@ function reviewReport() {
               </li>
             </ul>
           </details>
-          <pre>{{ serverText(p.server, en) }}</pre>
-          <a href="#server">{{ t('如何生成服务器检查文件', 'How to create server.json') }}</a> ·
-          <a :href="withBase('/field-tools.zip')" download>{{ t('工具包', 'Tools') }}</a>
-          <h3>{{ t('实际验证后再填写', 'Record actual observations') }}</h3>
-          <label class="checkline" v-for="c in q.checks" :key="c.id"
-            >{{ c.text
-            }}<select
-              :value="p.status[c.id] || 'todo'"
-              @change="p.status[c.id] = $event.target.value"
-            >
-              <option
-                v-for="[id, x, y] in states.filter((z) => z[0] !== 'na' || c.optional)"
-                :key="id"
-                :value="id"
+          <details id="checks" class="record-tool">
+            <summary>{{ t('记录实测结果，更新下方报告', 'Record your checks to update the report') }}</summary>
+            <p>{{ t('只选亲自试过的项目。没有测过就留在“未测”。', 'Choose only what you have verified. Leave everything else untested.') }}</p>
+            <p class="check-count" aria-live="polite">{{ counts }}</p>
+            <label class="checkline" v-for="c in q.checks" :key="c.id"
+              >{{ c.text
+              }}<select
+                :value="p.status[c.id] || 'todo'"
+                @change="p.status[c.id] = $event.target.value"
               >
-                {{ t(x, y) }}
-              </option>
-            </select></label
-          >
+                <option
+                  v-for="[id, x, y] in states.filter((z) => z[0] !== 'na' || c.optional)"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ t(x, y) }}
+                </option>
+              </select></label
+            >
+          </details>
+          <p class="quiet">
+            <a href="#server">{{ t('如何生成服务器检查文件', 'How to create server.json') }}</a> ·
+            <a :href="withBase('/field-tools.zip')" download>{{ t('工具包', 'Tools') }}</a>
+          </p>
           <details id="dates">
-            <summary>{{ t('退款与续费提醒', 'Refund and renewal reminders') }}</summary>
+            <summary>{{ t('生成退款或续费日历提醒', 'Create refund or renewal calendar reminders') }}</summary>
             <p>
               {{
                 t(
@@ -861,6 +912,14 @@ function reviewReport() {
                 .ics ↓
               </button></label
             >
+            <template v-if="p.paidUntil">
+              <label>{{ t('商家截止时间', 'Merchant cutoff') }} <input type="time" v-model="p.refundTime"></label>
+              <label>{{ t('截止当天的时区', 'UTC offset on that date') }}
+                <select v-model="p.refundZone"><option value="">{{ t('待核对', 'Check with provider') }}</option><option v-for="zone in offsets" :key="zone">{{zone}}</option></select>
+              </label>
+              <p v-if="deadline">{{t('换算到本机时间', 'On this device')}} · {{deadline}}</p>
+              <p>{{t('日历文件只提醒日期。按换算后的截止时刻，选一个来得及复测的晚高峰。','The calendar reminder is date-only. Choose an evening you can retest before the local cutoff.')}}</p>
+            </template>
           </details>
           <p>
             <strong>{{ v.title }}</strong>
@@ -873,18 +932,16 @@ function reviewReport() {
         <p class="quiet">{{ t('双击 HTML 文件可离线阅读、切换语言或打印为 PDF。报告包含检测时间和端口，请私下保存。','Open the HTML file offline to change language or print to PDF. Keep it private. It includes test times and ports.') }}</p>
         <StarLink v-if="exported && !buy" context="report" /></template
       >
-      <p v-if="mode === 'buy' && lastServer >= 0">
-        <button @click="resumeServer">
-          {{ t('回到已买的服务器', 'Resume a purchased server') }} →
-        </button>
+      <p v-if="mode === 'measure' && buy">
+        <a :href="url('unbox')">{{ t('已买好？先登录', 'Already bought? Sign in') }} →</a>
       </p>
-      <p v-if="mode === 'measure' || mode === 'report'">
+      <p v-else-if="mode === 'measure' || mode === 'report'">
         <a :href="url('plan')">{{ t('返回我的步骤', 'Resume my steps') }} →</a>
       </p>
     </template>
     <p
       v-else
-      :id="['measure', 'report', 'buy'].includes(mode) ? 'import' : undefined"
+      :id="['measure', 'report'].includes(mode) ? 'import' : undefined"
       role="status"
     >
       {{ t('正在加载…', 'Loading…') }}
@@ -900,8 +957,8 @@ function reviewReport() {
           'Saved in this browser. Never enter passwords, private keys, subscriptions or private links.',
         )
       }}</small>
-      <label
-        >{{ t('当前档案', 'Active file') }}
+      <label v-if="files.length > 1">
+        {{ t('切换档案', 'Switch file') }}
         <select :value="idx" @change="changeFile">
           <option v-for="(x, i) in files" :value="i" :key="i">{{ title(x, i) }}</option>
         </select></label
@@ -915,8 +972,8 @@ function reviewReport() {
             )
           }}
         </p>
-        <label
-          >{{ t('档案别名，不填密码或地址', 'Nickname, no secrets or addresses') }}
+        <label v-if="files.length > 1 || p.name">
+          {{ t('给档案取名，方便区分多台机器。勿填密码或地址', 'Name this file to tell servers apart. No addresses or passwords') }}
           <input v-model="p.name" maxlength="32"
         /></label>
         <button @click="exportFile">{{ t('导出当前档案', 'Export file') }}</button
@@ -936,7 +993,7 @@ function reviewReport() {
           {{ t('历史报告', 'Previous report') }} {{ i + 1 }} · {{ old.savedAt }}
         </button>
         <div>
-          <button @click="create('buy')">{{ t('另一次选购', 'New comparison') }}</button
+          <button @click="create('buy')">{{ t('另一组买前测线', 'New pre-purchase test') }}</button
           ><button @click="create('host')">{{ t('另一台机器', 'New server') }}</button
           ><button @click="remove">{{ t('删除当前档案', 'Delete this file') }}</button>
         </div>
@@ -944,7 +1001,7 @@ function reviewReport() {
     </details>
     <nav
       :aria-label="t('常用工具', 'Tools')"
-      v-show="mode !== 'assistant' || managing"
+      v-show="managing"
       class="trail"
     >
       <a

@@ -38,7 +38,7 @@ class RegistryRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url):
     request = urllib.request.Request(allow(url, HOSTS), headers={
         "Accept": "application/rdap+json,application/json",
-        "User-Agent": "VPS-Field-Guide/4.0"})
+        "User-Agent": "VPS-Field-Guide/5.0"})
     with urllib.request.build_opener(RegistryRedirect()).open(request, timeout=10) as res:
         raw = res.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:

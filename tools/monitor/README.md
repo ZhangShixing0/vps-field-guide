@@ -1,4 +1,4 @@
-# Field Monitor 4.1
+# Field Monitor 5.0
 
 [English](#english)
 
@@ -12,6 +12,8 @@
 4. **保留启动窗口**。可以关网页，回到启动窗口按回车重开。暂停会阻止新一轮，已开始的请求可能仍会结束。输入 Q 退出。面板只监听本机随机端口。启动链接含本次访问凭证，不要分享或转发。关机、休眠或退出时无法监测和发出提醒。
 
 ## 逐项加上其他卡片
+
+在设置第一步展开「读取服务器资源和三网延迟」才需要 SSH 别名。想改采集间隔，请展开「显示名称、采集频率与延迟提醒」。只测本机到服务器的延迟可保留默认值。
 
 - **跨洋延迟只有几毫秒？** 系统可能经虚拟网卡提前回应。先保留当前结果，再在设置第一步展开「指定本机网卡」，填写电脑当前 Wi-Fi 或以太网的 IPv4（Windows 可运行 `ipconfig` 查看）。本机测线可能从该网卡直连 VPS，确认愿意再使用。只影响这一项 TCP 测试。绑定失败会标为缺测，换网后请核对地址。
 - **服务器与三网**。可选。先在本机用 OpenSSH 验证一个已有、可信、低权限的 SSH 别名。通过商家控制台独立核对主机指纹。面板只填别名，不填用户名、密码、SSH 命令或私钥。需要能免交互使用本机密钥，Linux 端有 Python 3 和可读的 /proc。每轮从标准输入执行一次采集脚本，读取 CPU、内存、根分区、各非回环接口总速率和系统负载。不会在服务器安装服务或修改端口。网速为短时采样，虚拟接口可能重复计入。
@@ -28,7 +30,7 @@ From a repository checkout run `python3 tools/field_monitor.py` at the repositor
 1. Open `preview.html` for a network-free example. Extract the Windows package and open `FieldMonitor.exe`. The app is unsigned. Do not bypass system warnings. Alternatively run `python3 field_monitor.py` from the source package with Python 3.9+ and a recent browser. No pip dependencies or administrator rights are needed.
 2. Choose **Connect my VPS**. Replace the example with your authorized IPv4 and an open port, e.g. `192.0.2.1@443`. Confirm permission and start. The AI button copies generic instructions without your settings. Leave the launcher open. Press Enter there to reopen the local dashboard or Q to quit. Pause prevents the next round. Already started checks can finish. Never share the launch link, which contains a session capability.
    If an overseas connection takes only a few milliseconds, a virtual adapter may have answered locally. Note the reading, then optionally expand **Choose an adapter** and enter your PC’s Wi-Fi or Ethernet IPv4 (Windows `ipconfig`). This may reach the VPS directly. Only the PC test binds to this address. A failed bind leaves a gap. Recheck the address after switching networks.
-3. Optional server data requires an existing trusted OpenSSH alias with non-interactive key access to an unprivileged Linux account. Verify the host fingerprint independently beforehand. Enter the alias only. Each round sends a read-only Python 3 script via SSH stdin. It uses /proc and the root disk. Interface rates include virtual interfaces and may double count. No remote installation or public web port.
+3. Expand **Read server resources and carrier latency** in the first step of Settings. **Label, frequency and latency alerts** holds the interval and threshold. Both sections are optional for a local test. Server data requires an existing trusted OpenSSH alias with non-interactive key access to an unprivileged Linux account. Verify the host fingerprint independently beforehand. Enter the alias only. Each round sends a read-only Python 3 script via SSH stdin. It uses /proc and the root disk. Interface rates include virtual interfaces and may double count. No remote installation or public web port.
    For a separate OpenSSH config, append `--ssh-config "path to config"` to the launch command. Use only a trusted local file, as SSH config can run local commands. Skip this for your default config.
 4. Add up to two regions of authorized IPv4@port TCP targets in carrier order. Verify the labels yourself and skip unknowns. These measurements run from the VPS. Local checks run from your computer. TCP failures are distinct from packet loss.
 5. For exits, use separate HTTP or mixed ports on 127.0.0.1 pinned to each node. One shared port measures only the current route. The app never changes clients. Each configured port contacts ipify and Cloudflare over HTTPS each round. Both see the exit IP. Verify your client routes to those sites. Expected IPs stay local. Without a reference you only get agreement. Checks do not cover DNS or WebRTC.

@@ -150,10 +150,10 @@ function render(en){
  function action(text){
     parts.push('<section class="note"><b>'+t('接下来怎么做','What to do next')+'</b><p>'+esc(text)+'</p></section>')
  }
- function table(title,heads,rows,tip){
+ function table(title,heads,rows,tip,expanded=false){
    if(!rows.length)return
    const cells=(row,key)=>'<tr>'+row.map(v=>'<'+key+'>'+esc(v)+'</'+key+'>').join('')+'</tr>'
-   parts.push('<details><summary>'+esc(title)+'</summary><div tabindex="0" class="scroll"><table><thead>'+cells(heads,'th')+'</thead><tbody>'+rows.map(r=>cells(r,'td')).join('')+'</tbody></table></div>'+(tip?'<p class="hint">'+esc(tip)+'</p>':'')+'</details>')
+   parts.push('<details'+(expanded?' open':'')+'><summary>'+esc(title)+'</summary><div tabindex="0" class="scroll"><table><thead>'+cells(heads,'th')+'</thead><tbody>'+rows.map(r=>cells(r,'td')).join('')+'</tbody></table></div>'+(tip?'<p class="hint">'+esc(tip)+'</p>':'')+'</details>')
  }
  const baseHint=t('数字为 TCP 成功次数 / 结果已知次数。未知和缺测不计入成功率，横线表示没有可用数据。','TCP successes / known outcomes. Unknowns and gaps are excluded. A dash means no usable sample.')
  const loss=m=>ratio(m.n-m.ok,m.n)
@@ -247,6 +247,7 @@ function render(en){
    if(web){
      action(localized?t('如果网页也慢，在同一时段换手机流量再试。记录两次结果，再判断是否需要联系服务商。','If the page is slow too, compare on cellular data at the same time. Save both results before contacting support.'):audit.level==='pass'?t('保留本次报告。更换网络或更新配置后再验收。','Keep this report. Repeat verification after changes.'):t('先处理上方的首要问题，在验收页补齐记录，再导出新报告。','Resolve the first item above, update the checklist and export a fresh report.'))
      if(audit.issues.length>1)parts.push('<details><summary>'+t('还有哪些要核对','Other items to review')+' · '+(audit.issues.length-1)+'</summary><ul>'+audit.issues.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></details>')
+     if(audit.outcomes) table(t('按目标查看','By goal'),[t('项目','Item'),t('本轮记录','This run')],audit.outcomes,t('自测结果和测线记录分别判断。','Device reports and TCP observations are separate.'), true)
      table(t('手动验收记录','Self-reported checks'),[t('检查项','Check'),t('状态','Status')],audit.checks,t('由使用者填写，换设备或网络后请重新确认。','Reported by the user. Check again on a different device or network.'))
      if(audit.server)parts.push('<details><summary>'+t('服务器检查','Server checks')+'</summary><p>'+esc(audit.server).replaceAll('\n','<br>')+'</p></details>')
    }else action(localized?t('如果同一时段反复失败，请检查服务是否在运行，并用另一种网络做对照。','If failures repeat, check service availability and compare on another network.'):next)

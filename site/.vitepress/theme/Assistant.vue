@@ -9,7 +9,7 @@ import { journey } from '../../journey.mjs'
 const emit = defineEmits(['topic'])
 const props = defineProps(['p', 'en', 'url', 'name', 'hasRecord', 'loaded'])
 const t = (a, b) => (props.en ? b : a)
-const topic = ref('new'),
+const topic = ref('quick'),
   profile = ref('setup'),
   task = ref(props.p.cursor),
   symptom = ref('')
@@ -45,10 +45,13 @@ const prompt = computed(() =>
 )
 
 const choices = computed(() => [
-  ['new', t('刚买好 VPS', 'New VPS'), t('新机', 'New VPS')],
+  ['quick', t('从哪开始', 'Start here'), t('开始', 'Start')],
   ['buy', t('还没买', 'Shopping'), t('选购', 'Buy')],
+  ['new', t('刚买好 VPS', 'New VPS'), t('新机', 'New VPS')],
+  ['verify', t('验收', 'Verify'), t('验收', 'Verify')],
+  ['monitor', t('监控', 'Monitor'), t('监控', 'Monitor')],
   ['fix', t('排查故障', 'Troubleshoot'), t('排障', 'Fix')],
-  ['week', t('首周观察', 'First week'), t('首周观察', 'Week 1')],
+  ['week', t('首周观察', 'First week'), t('首周', 'Week 1')],
 ])
 const sources = computed(() => {
   const list = {
@@ -109,6 +112,8 @@ const sources = computed(() => {
     fix: ['diagnose', 'faq', 'report'],
     new: ['unbox', 'plan', 'report'],
     week: ['week', 'ip', 'monitor'],
+    monitor: ['monitor','week','measure'],
+    verify: ['report','ip','plan'],
     quick: ['guide', 'buy', 'plan'],
   }[key]
   if (problem.value)
@@ -122,6 +127,8 @@ const sources = computed(() => {
   return ids.map((id) => list[id])
 })
 const lesson = computed(() => {
+  if (topic.value === 'monitor') return ['komari', t('看懂第一轮', 'Read the first sample'), t('示例不会连接你的服务器。电脑休眠时没有记录。','The demo never contacts your server. Sleep leaves gaps.')]
+  if (topic.value === 'verify') return ['report', t('验收记录', 'Record your checks'), t('只填实际试过的项目。','Only record checks you actually performed.')]
   if (topic.value === 'week')
     return ['week', t('测多久？', 'How long?'), t('退款期不足七天，先看今晚。电脑休眠留下的空档单独算。', 'Review tonight if the refund window is short. Sleep gaps count separately.')]
   if (topic.value === 'new' && profile.value === 'audit')
@@ -210,7 +217,7 @@ onMounted(async () => {
   } else if (topics.includes(stage)) topic.value = stage
   if (stage === 'new' && profiles.includes(query.get('profile'))) profile.value = query.get('profile')
   if (location.hash === '#week') topic.value = 'week'
-  if (location.hash === '#audit') profile.value = 'audit'
+  if (location.hash === '#audit') { topic.value = 'new'; profile.value = 'audit' }
   if (location.hash === '#terminal') {
     topic.value = 'fix'
     symptom.value = 'terminal'
@@ -242,15 +249,6 @@ onMounted(async () => {
         <span class="ac-wide">{{ label }}</span><span class="ac-short">{{ short }}</span>
       </button>
       <button
-        class="ac-quick"
-        data-choice="quick"
-        :disabled="!loaded"
-        :aria-pressed="topic === 'quick'"
-        @click="topic = 'quick'"
-      >
-        {{ t('不确定', 'Not sure') }}
-      </button>
-      <button
         v-if="hasRecord"
         class="ac-resume"
         :disabled="!loaded"
@@ -263,7 +261,7 @@ onMounted(async () => {
     <div class="ac-layout">
       <div class="ac-main">
         <label v-if="topic === 'new'" class="ac-profile">
-          {{ t('这台机器', 'Setup') }}
+          {{ t('按服务器情况调整指令', 'Adapt the prompt to your server') }}
           <select v-model="profile" :disabled="!loaded" data-profile>
             <option value="setup">{{ t('新机，想从头搭好', 'New server · full setup') }}</option>
             <option value="audit">{{ t('先验机，不做改动', 'Read-only inspection') }}</option>
@@ -290,7 +288,7 @@ onMounted(async () => {
         <div v-if="resume" class="ac-record">
           <label
             >{{ name
-            }}<select v-model.number="task" :aria-label="t('当前步骤', 'Step')" data-step>
+            }}<select v-model.number="task" :aria-label="t('选择要 AI 帮忙的步骤', 'Choose a step for the prompt')" data-step>
               <option v-for="(s, i) in steps" :key="i" :value="i">
                 {{ i + 1 }} · {{ s.title }}
               </option>
@@ -373,14 +371,17 @@ onMounted(async () => {
             <path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6z M8 12l3 3 5-6" /></svg
           >{{
             t(
-              '只复制指令，不会自动发消息或连接服务器。',
-              'Only the text above is copied. Nothing is sent and your server is never contacted.',
+              '复制后要自己发送。遇到密码、密钥或二维码，只在自己的设备上操作。',
+              'Send the prompt yourself. Keep passwords, keys and QR codes on your own device.',
             )
           }}
         </p>
       </div>
       <aside class="ac-notes">
-        <h2>{{ t('手册里的相关章节', 'Inside the guide') }}</h2>
+        <h2 id="reply">{{ t('发给 AI 后，怎样继续？', 'What should I do with the reply?') }}</h2>
+        <p>{{ t('先看它有没有说清楚在哪台设备操作、这一步会改变什么、做完看到什么。一次只做一步。', 'Check which device to use, what will change and how to tell if it worked. Try one step at a time.') }}</p>
+        <p>{{ t('比如卡在登录时，可以回复「我在 Windows 终端看到 Permission denied (publickey)，商家控制台还能进。下一步怎么检查用户名？」报错原文很有用，删掉地址和账号即可。', 'For a login problem, try “Windows Terminal says Permission denied (publickey). The provider console still works. How can I check the username?” Keep the error text, removing names and addresses.') }}</p>
+        <h2 id="sources">{{ t('手册里的相关章节', 'Inside the guide') }}</h2>
         <a v-for="([id, title, hint], i) in sources" :key="id" :href="url(id)" class="ac-source">
           <span aria-hidden="true">{{ '0' + (i + 1) }}</span>
           <span

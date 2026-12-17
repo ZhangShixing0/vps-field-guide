@@ -45,6 +45,7 @@ async function main() {
   try {
     const fx = require('./fixtures.cjs')
     const { chapters } = await import('../site/reading.mjs')
+    const { start } = await import('../site/start.mjs')
     if (!live) {
       // Simulate the interval between the first paint and loading the Vue bundle.
       const pending = await b.newPage({ javaScriptEnabled: false })
@@ -64,11 +65,57 @@ async function main() {
           if (!path)
             assert.match(
               await pending.locator('.b-copy a.primary').getAttribute('href'),
-              /stage=new/,
+              /stage=quick/,
             )
         }
       }
       await pending.close()
+      // Every chapter must be readable on first visit without filling in a form.
+      // Tool controls stay behind explicit actions. Search is a separate interaction.
+      const { pages } = await import('../site/catalog.mjs')
+      const reader = await b.newPage({ reducedMotion: 'reduce' })
+      for (const l of ['', 'en/']) {
+        for (const [slug] of pages) {
+          await reader.goto(root + l + slug + '.html')
+          await reader.locator('.reader-mode:enabled').first().waitFor({ timeout: 8000 })
+          const label = l + slug
+          const forward = {
+            buy:'measure.html?scope=buy', unbox:'measure.html?scope=host', plan:'first-vps.html',
+            'first-vps':'acceptance.html', acceptance:'report.html', report:'week.html',
+          }
+          if (forward[slug]) {
+            const href = await reader.locator('.read-after a').first().getAttribute('href')
+            assert(href.endsWith('/' + l + forward[slug]), label + ' -> ' + href)
+          }
+          assert.equal(await reader.locator('.read-grid .read-title h1').count(), 1, label)
+          const current = reader.locator('.read-index [aria-current="page"]')
+          assert.equal(await current.count(), 1, label + ' active chapter')
+          assert(new URL(await current.getAttribute('href'), root).pathname.endsWith('/' + label + '.html'), label)
+          await reader.locator('.read-outline a').first().waitFor({ state:'attached', timeout:5000 })
+          const broken = await reader.locator('.read-outline a').evaluateAll(links => links
+            .map(a => decodeURIComponent(a.hash.slice(1)))
+            .filter(id => !document.getElementById(id)?.closest('.read-main')))
+          assert.deepEqual(broken, [], label + ' section links')
+          if (slug === 'worksheet') {
+            const sheet = reader.locator('.read-main a[download][href*="worksheet."]')
+            const response = await reader.request.get(new URL(await sheet.getAttribute('href'),reader.url()).href)
+            assert.equal(response.status(),200)
+            assert((await response.text()).includes(l ? 'Primary' : '主节点'))
+            assert.equal(await reader.locator('.read-main table:visible').count(),0)
+          }
+          for (const width of [390, 1360]) {
+            await reader.setViewportSize({width, height: 844})
+            const fields = reader.locator('main, .read-main').locator(
+              'input:visible:not([readonly]), select:visible, textarea:visible:not([readonly])',
+            )
+            const unexpected = await fields.evaluateAll(nodes => nodes.filter(n =>
+              !n.closest('[role="search"]')).map(n => n.outerHTML.slice(0, 100)))
+            assert.deepEqual(unexpected, [], l + slug + ' visible fields at ' + width)
+          }
+        }
+      }
+      await reader.close()
+      console.log('PASS bilingual reading paths without unrequested forms')
       console.log('PASS pre-hydration controls and links')
     }
     for (const [width, l] of [
@@ -93,11 +140,11 @@ async function main() {
             return x.files[x.idx]
           }),
         tab = async (id) => {
-          if ((await el('.coach').isVisible()) && !(await el('.trail').isVisible()))
+          if (!(await el('.trail').isVisible()))
             await click('.filebar > summary')
           await click('.trail a[href$="/' + id + '.html"]')
           await p.waitForURL('**/' + id + '.html')
-          if (id === 'buy') await p.locator('.buy-more > summary').click()
+          if (id === 'buy') return p.locator('.visit-market').waitFor()
           await el(id === 'assistant' ? '.coach' : '.filebar').waitFor()
         }
       const file = (x) => ({
@@ -106,6 +153,7 @@ async function main() {
         buffer: Buffer.from(JSON.stringify(x)),
       })
       const upload = async (x, re) => {
+        if (!(await el('.evidence').isVisible())) await click('#import > summary')
         await el('.evidence').setInputFiles(file(x))
         await p.locator('.guide [role=status]').filter({ hasText: re }).waitFor()
         await click('[role=status] button')
@@ -118,6 +166,9 @@ async function main() {
       await el('[data-choice=new]').waitFor()
       await fit()
       assert(!(await el('.filebar').evaluate((e) => e.open)))
+      assert.equal(await el('[data-choice=quick]').getAttribute('aria-pressed'), 'true')
+      assert.doesNotMatch(await el('.ac-text').innerText(), /我刚买了|I just bought/i)
+      await click('[data-choice=new]')
       assert.equal(await el('[data-choice=new]').getAttribute('aria-pressed'), 'true')
       assert.equal(await p.locator('[data-choice=chat],[data-choice=local],.ac-switch').count(), 0)
       assert(await el('.ac-text').isVisible())
@@ -261,6 +312,7 @@ async function main() {
       assert(archive.includes(Buffer.from('ip_evidence.py')))
       assert(archive.includes(Buffer.from('report-template.txt')))
       await p.goto(root + l + 'ip-check.html')
+      await p.locator('.ip-tool > summary').click()
       const address = p.locator('[data-exit]')
       const exitAdvice = p.locator('.up-ip .advice')
       await address.selectOption('no')
@@ -309,6 +361,7 @@ async function main() {
       assert.match(await p.locator('.monitor-kit .instruction').textContent(), /Field Monitor/)
       await fit()
       await monitorSummary.click()
+      await p.locator('.monitor-tool > summary').click()
       assert.match(await p.locator('.up-monitor a').getAttribute('href'), /week.html$/)
       await p.locator('[data-monitor]').selectOption('host')
       assert.match(await p.locator('.up-monitor .advice').innerText(), /提醒|alerts may stop/)
@@ -334,18 +387,85 @@ async function main() {
       await el('#skill[open] a[download]').waitFor()
       console.log('buyer', width, l)
       assert.equal(await p.evaluate(() => localStorage.getItem('vfg.21')), null)
+      // The help request is built from catalog text only. Do not open an issue or contact GitHub.
+      await p.goto(root + l + 'unbox.html?secret=not-public#entry')
+      await p.locator('.reader-mode:enabled').waitFor()
+      const helper = p.locator('.reader-help')
+      const helpTabs = helper.locator('.help-bar button')
+      assert.equal(await helper.locator('a, textarea').count(), 0)
+      await helpTabs.first().click()
+      await helper.locator('.choices button').first().click()
+      assert.match(await helper.locator('.answer p').innerText(), /电脑|computer/)
+      await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async text => { window.helpText = text } },
+      }))
+      await helper.locator('.help-actions button').last().click()
+      const question = await helper.locator('textarea').inputValue()
+      assert(question.includes('/' + l + 'unbox.html') && !question.includes('not-public'))
+      await helper.locator('.help-copy').click()
+      assert.equal(await p.evaluate(() => window.helpText), question)
+      await helpTabs.last().click()
+      const issue = helper.locator('a.issue-link')
+      assert.equal(await issue.getAttribute('referrerpolicy'), 'no-referrer')
+      assert(!decodeURIComponent(await issue.getAttribute('href')).includes('not-public'))
+      assert.equal(await helper.locator('textarea').count(), 0)
+      await fit()
+      await helpTabs.first().click()
+      await helper.locator('.choices button').nth(1).click()
+      assert.equal(await helper.locator('[role=status]').innerText(), '')
+      await helper.locator('.help-copy').click()
+      assert.notEqual(await p.evaluate(() => window.helpText), question)
+      await fit()
       await p.goto(root + l)
-      assert.equal(await p.locator('.field-shortcuts a').count(), 3)
+      // A new reader should see both the brand and the real route without starting a probe.
+      const brand = p.locator('.VPNavBarTitle img.stamp')
+      await brand.evaluate(img => img.decode())
+      assert((await brand.boundingBox()).width >= 20)
+      assert.match(await brand.getAttribute('src'), /relay-mark\.svg$/)
+      for (const rel of ['icon','apple-touch-icon']) {
+        const icons = await p.locator('head link[rel="'+rel+'"]').evaluateAll(list => list.map(i=>i.href))
+        assert(icons.length)
+        for (const icon of icons) assert((await ctx.request.get(icon)).ok())
+      }
+      await p.locator('.relay-art img').evaluate(img => img.decode())
+      const heroBounds = await p.locator('.relay-art').boundingBox()
+      const lidX = heroBounds.x + 330 / 900 * heroBounds.width
+      const titleRight = await p.locator('.b-copy h1').evaluate(h => {
+        const range = new Range()
+        range.selectNodeContents(h)
+        return Math.max(...Array.from(range.getClientRects(), r => r.right))
+      })
+      assert(titleRight < lidX, 'Hero title collides with illustration')
+      assert.equal(await p.locator('.route-list .route-icon').count(),5)
+      const homeSteps = p.locator('.route-list a')
+      assert.equal(await homeSteps.count(), 5)
+      for (const [i,step] of start.entries()) {
+        assert((await homeSteps.nth(i).locator('strong').innerText()).startsWith(step.title[+!!l]))
+        assert((await homeSteps.nth(i).getAttribute('href')).endsWith('beginner-walkthrough.html#'+step.id))
+      }
       assert.match(
         await p.locator('.b-copy a.primary').getAttribute('href'),
-        /assistant.html\?stage=new$/,
+        /assistant.html\?stage=quick$/,
       )
-      await p.locator('.tabs button').last().click()
-      assert.match(
-        await p.locator('.field-shortcuts a').first().getAttribute('href'),
-        /one-timeout.html$/,
-      )
-      await p.locator('.b-copy a.primary').click()
+      await homeSteps.nth(1).click()
+      await p.waitForURL('**/beginner-walkthrough.html#access')
+      await p.locator('.read-outline a[aria-current="location"][href="#access"]').waitFor({ state: 'attached' })
+      const articleLinks = await p.locator('.read-main .vp-doc>p a').evaluateAll(links=>links.map(a=>a.href))
+      assert(articleLinks.some(x=>x.endsWith('measure.html?scope=buy')))
+      assert(articleLinks.some(x=>x.endsWith('measure.html?scope=host')))
+      await p.goto(root + l)
+      const hero = await p.locator('.instrument').innerText()
+      assert.equal(await p.locator('.instrument button').count(),0)
+      for (const id of ['buy','new','peak','fix']) {
+        await p.locator('#tab-'+id).click()
+        assert.equal(await p.locator('.scene-panel:visible').count(),1)
+        assert.equal(await p.locator('#questions-'+id+'>a:visible').count(),4)
+        assert.equal(await p.locator('.instrument').innerText(),hero)
+        assert.equal(await homeSteps.count(),5)
+        await fit()
+      }
+      assert.match(await p.locator('#questions-fix>a').first().getAttribute('href'),/one-timeout.html$/)
+      await p.locator('#questions-fix>a').last().click()
       await p.locator('.path-list a').first().waitFor()
       assert.equal(await p.locator('.path-list a').count(), 8)
       await fit()
@@ -409,8 +529,8 @@ async function main() {
       await p.setViewportSize({ width: 768, height: 844 })
       await fit()
       await p.setViewportSize({ width, height: 844 })
-      await p.locator('.tabs button').first().click()
-      await p.locator('.b-copy a.primary').click()
+      await p.locator('#tab-buy').click()
+      await p.locator('#questions-buy>a').first().click()
       const market = p.locator('.visit-market')
       await market.waitFor()
       await fit()
@@ -421,38 +541,27 @@ async function main() {
       assert((await market.boundingBox()).y < 800)
       assert.match(await p.locator('.buy-pick').innerText(), /@lengs4189/)
       assert.match(await p.locator('#market-note').innerText(), /返佣|commissions/)
-      assert.equal(await p.locator('.buy-more .guide').count(), 0)
-      await p.locator('.buy-more > summary').click()
-      await el('#compare').waitFor()
+      const readOnly = '.read-main input, .read-main select, .read-main textarea:not([readonly])'
+      const beforeReading = await p.evaluate(() => localStorage.getItem('vfg.21'))
+      assert.equal(await p.locator(readOnly).count(), 0)
+      const example = p.locator('.read-main table').first()
+      assert.equal(await example.locator('tbody tr').count(), 2)
+      assert(await example.evaluate(t => t.scrollWidth <= t.clientWidth + 1 && t.offsetHeight < 225))
+      assert.match(await example.innerText(), /\$70[\s\S]*\$60/)
+      await p.locator('#ask > summary').click()
+      await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { writeText: async value => { window.supportText = value } },
+      }))
+      await p.locator('.copy-ask').click()
+      assert.match(await p.evaluate(() => window.supportText), /退款|refund/i)
+      assert.equal(await p.evaluate(() => localStorage.getItem('vfg.21')), beforeReading)
       await fit()
-      await click('.personalize > summary')
-      await el('.inputs input').fill('Example')
-      const plans = p.locator('.guide .cost-plan')
-      assert.equal(await plans.count(), 2)
-      assert.equal(await el('.cost-value output').textContent(), '—')
-      for (const [i, n] of [30, 40, 500, 32, 32, 400].entries())
-        await p.locator('.cost-plan input').nth(i).fill(String(n))
-      assert.match(await el('.cost-value output').textContent(), /70 CNY/)
-      assert.match(await el('.cost-result').innerText(), /B.*6 CNY/)
-      await el('.cost-head select').selectOption('USD')
-      assert.match(await el('.cost-result').innerText(), /B.*6 USD/)
-      await click('.offer-review summary')
-      await el('.offer-review input[type=checkbox]').check()
-      await tab('assistant')
-      await el('.ac-resume').waitFor()
+      await p.locator('.quote-help a').click()
+      await el('[data-choice=buy][aria-pressed=true]').waitFor()
+      assert.match(await el('pre').textContent(), /两年总价|two-year totals/)
       await tab('buy')
-      await click('a[href$="assistant.html#resume"]')
-      await el('select[data-step]').waitFor()
-      assert.match(await el('pre').textContent(), /70 USD/)
-      assert.match(await el('pre').textContent(), /64 USD/)
-      assert.match(await el('pre').textContent(), /Example/)
-      await click('[data-choice=new]')
-      assert.doesNotMatch(await el('pre').textContent(), /Example|70 USD|64 USD/)
-      await el('.ac-resume').waitFor()
-      await click('.ac-resume')
-      await el('select[data-step]').selectOption('1')
-      assert.match(await el('pre').textContent(), /buy.html#ask/)
-      await tab('measure')
+      await p.locator('.buy-review a[href*="scope=buy"]').click()
+      await el('.switch-server').waitFor()
       const guidePreview = el('img[src*="windows-guide"]')
       await guidePreview.evaluate(img => { img.closest('details').open = true })
       await guidePreview.evaluate(img => img.decode())
@@ -471,15 +580,18 @@ async function main() {
       assert.match(await p.locator('.guide').textContent(), /--scope buy.*11:00,16:00,20:30/)
       await upload(fx.data('buy'), ok)
       await fit()
-      await tab('buy')
-      assert.equal((await state()).buy.city, 'Example')
-      await click('button.primary')
+      await tab('assistant')
+      await click('.ac-resume')
+      await el('select[data-step]').selectOption('1')
+      assert.match(await el('pre').textContent(), /buy.html#ask/)
+      await tab('plan')
+      await el('.start-task button').waitFor()
       assert((await el('.start-task button').boundingBox()).y < 800)
       await click('.preferences > summary')
       await click('.advanced > summary')
       await el('select[name=address]').selectOption('public')
       await el('input[value=multi]').check()
-      await click('button.primary')
+      await click('.confirm-route')
       assert.equal((await state()).data, null)
       assert.match(await el('.task a').getAttribute('href'), /unbox.html$/)
       await click('.actions button.primary')
@@ -522,6 +634,7 @@ async function main() {
       assert.doesNotMatch(await el('#share canvas').getAttribute('aria-label'), /24\/30/)
       await upload({ ...fx.snapshot, ports: { tcp: [22], udp: [] } }, ok)
       const mark = async () => {
+        if (!(await el('.checkline select').isVisible())) await click('#checks > summary')
         for (const s of await p.locator('.checkline select').all()) await s.selectOption('pass')
       }
       await mark()
@@ -534,6 +647,7 @@ async function main() {
       await fit()
       const first = el('.checkline select')
       await first.selectOption('fail')
+      assert.match(await el('.check-count').innerText(), /失败 1|Failed 1/)
       const failedDoc = (await download(p, el('.offline-report'))).toString()
       assert(await el('[data-saved-after="report"]').isVisible())
       const offline = await ctx.newPage()
@@ -577,22 +691,36 @@ async function main() {
         .waitFor()
       await q.close()
       await p.goto(root + l + 'buy.html')
-      await p.locator('.buy-more > summary').click()
-      await el('#compare').waitFor()
-      assert.equal((await state()).buy.city, 'Example')
+      await p.locator('.visit-market').waitFor()
+      assert.equal(await p.locator(readOnly).count(), 0)
       await p.goto(root + l + 'plan.html?stage=new')
       await el('.stepfocus').waitFor()
       assert.equal((await state()).kind, 'host')
       assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
-      await p.goto(root + l + 'buy.html')
-      await p.locator('.buy-more > summary').click()
-      await el('#compare').waitFor()
-      assert.equal((await state()).buy.city, 'Example')
-      await p.goto(root + l + 'measure.html')
+      const verified = await state()
+      assert.ok(Object.values(verified.status).includes('pass'))
+      await click('.edit-route')
+      await el('input[name=device][value=android]').check()
+      assert.deepEqual(await state(), verified)
+      await click('.cancel-route')
+      await el('.stepfocus').waitFor()
+      assert.deepEqual(await state(), verified)
+      await p.goto(root + l + 'measure.html?scope=buy')
+      await el('.switch-server').waitFor()
+      assert.equal((await state()).data.scope, 'buy')
       await click('.switch-server')
       assert.equal((await state()).kind, 'host')
       assert.equal(await p.evaluate(() => JSON.parse(localStorage['vfg.21']).files.length), 2)
       assert.equal(new URL(p.url()).pathname.endsWith('/measure.html'), true)
+      await p.locator('.probe-choice a').click()
+      await p.locator('details#other-system[open]').waitFor()
+      await p.locator('.guide a[href$="measure.html?scope=buy"]').click()
+      await el('.switch-server').waitFor()
+      assert.equal(new URL(p.url()).searchParams.get('scope'), 'buy')
+      await p.reload()
+      await click('.switch-server')
+      assert.equal(new URL(p.url()).searchParams.get('scope'), 'host')
+      assert.equal((await state()).kind, 'host')
       await p.goto(root + l + 'beginner-walkthrough.html')
       const index = p.locator('.read-index')
       const outline = p.locator('.read-outline')
@@ -600,9 +728,18 @@ async function main() {
       const chaptersButton = p.locator('button[aria-controls="read-index"]')
       const outlineButton = p.locator('button[aria-controls="read-outline"]')
       await p.locator('.reader-mode:enabled').waitFor()
-      await outline.locator('a').first().waitFor({ state: 'attached' })
+      const steps = outline.locator('a')
+      await steps.first().waitFor({ state: 'attached' })
+      assert.equal(await index.locator('a[href^="#"]').count(),0)
+      assert.equal(await steps.count(), 5)
       assert.equal(await index.isVisible(), !compact)
       assert.equal(await outline.isVisible(), !compact)
+      for(const [i,step] of start.entries()){
+        const h2=p.locator('.read-main .vp-doc > h2').nth(i)
+        assert.equal(await h2.getAttribute('id'), step.id)
+        assert((await h2.textContent()).includes((i+1)+'. '+step.title[+!!l]))
+        assert.equal(await steps.nth(i).getAttribute('href'),'#'+step.id)
+      }
       if (compact) {
         await chaptersButton.click()
         assert(await index.isVisible())
@@ -612,8 +749,7 @@ async function main() {
       } else {
         const left = await index.boundingBox()
         const body = await p.locator('.read-main').boundingBox()
-        const right = await outline.boundingBox()
-        assert(left.x + left.width <= body.x && body.x + body.width <= right.x)
+        assert(left.x + left.width <= body.x)
       }
       const firstWord = p.locator('a[data-word="vps"]')
       const y = await p.evaluate(() => scrollY)
@@ -627,18 +763,32 @@ async function main() {
       assert.equal(await p.evaluate(() => document.activeElement.dataset.word), 'vps')
       await p.locator('.reader-mode').click()
       await p.locator('.lesson.night').waitFor()
-      assert.equal(await p.locator('.step-depth').count(), 7)
+      assert.equal(await p.locator('.step-depth:not(.extra-depth)').count(), 5)
+      assert.equal(await p.locator('.extra-depth').count(), 3)
+      assert.equal(await p.locator('.read-main .vp-doc > h2').count(), 5)
       if (compact) await outlineButton.click()
-      assert.equal(await outline.locator('a[href^="#"]').count(), 7)
-      await outline.locator('a').nth(1).click()
+      await steps.nth(1).click()
       await p.waitForFunction(() => {
         const heading = document.querySelector('.read-main .vp-doc > h2:nth-of-type(2)')
         const top =
           heading.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).paddingTop)
-        return top >= (innerWidth < 1080 ? 120 : 64) && top < 230
+        return top >= (innerWidth < 1080 ? 110 : 30) && top < 230
       })
       await p.locator('.step-depth > summary').nth(1).click()
       assert.equal(await p.locator('.step-depth[open]').count(), 1)
+      // The plan comparison in step 1 is a table in both languages. Step 3
+      // also includes a table in Chinese, with prose in the English guide.
+      for (const step of [0, 2]) {
+        const detail = p.locator('.step-depth').nth(step)
+        await detail.locator('summary').click()
+        await detail.locator('p').first().waitFor()
+        if (step === 0 || !l) {
+          const cell = detail.locator('td[data-label]').first()
+          await cell.waitFor()
+          assert.equal(await cell.evaluate(x=>getComputedStyle(x).display), width <= 680 ? 'block' : 'table-cell')
+        }
+        await detail.locator('summary').click()
+      }
       assert.equal(await outline.isVisible(), !compact)
       if (compact) await chaptersButton.click()
       assert(
@@ -654,12 +804,17 @@ async function main() {
       await index.locator('a[href$="/faq.html"]').click()
       await p.locator('.lesson.night .quick-answer').first().waitFor()
       assert.equal(await p.locator('.quick-answer').count(), 24)
+      const answerTargets = await p.locator('.quick-answer').evaluateAll(list =>
+        list.map(el => [...el.querySelectorAll('a')].find(a=>a.textContent.includes('→'))?.href))
+      assert(answerTargets[4]?.endsWith('/unbox.html'))
+      assert(answerTargets[8]?.endsWith('/hysteria-timeout.html'))
+      assert(answerTargets[15]?.endsWith('/ip-check.html'))
       await outline.locator('a').first().waitFor({ state: 'attached' })
       assert.equal(await index.isVisible(), !compact)
       if (compact) await chaptersButton.click()
       const currentPage = index.locator('a[aria-current="page"][href$="/faq.html"]')
       assert(await currentPage.isVisible())
-      assert((await p.locator('.crumbs').innerText()).includes(await currentPage.innerText()))
+      assert.equal((await p.locator('.crumbs').innerText()).trim(), l ? 'Troubleshooting' : '故障排查')
       if (compact) await outlineButton.click()
       assert.equal(await index.isVisible(), !compact)
       const lastSection = outline.locator('a').last()
@@ -734,10 +889,22 @@ async function main() {
       await search.fill(l ? '连不上' : 'timed out')
       assert(await p.locator('.lex-list #timeout').isVisible())
       assert(!(await p.locator('.lex-list #ssh').isVisible()))
+      // A search also matches the definition text. Only matching categories belong in the outline.
+      const groups = await p.locator('.lex-list h2:visible').evaluateAll(nodes => nodes.map(n => '#' + n.id))
+      assert(groups.length > 0 && groups.length < 4)
+      assert.deepEqual(await p.locator('.read-outline a').evaluateAll(links => links.map(a => a.hash)), groups)
       await search.fill('zzzznotfound')
       await p.locator('.lex-empty').waitFor()
       await p.locator('.lex-result button').click()
       assert.equal(await p.locator('.lex-list section:visible').count(), 35)
+      assert.equal(await p.locator('.read-outline a').count(), 4)
+      if (compact) await p.locator('button[aria-controls="read-outline"]').click()
+      await p.locator('.read-outline a[href="#terms-checks"]').click()
+      await p.waitForFunction(() => {
+        const heading = document.querySelector('#terms-checks').getBoundingClientRect()
+        const search = document.querySelector('.lex-search').getBoundingClientRect()
+        return heading.top >= search.bottom && heading.top < innerHeight
+      })
       await p.locator('.lex-grid nav button').nth(2).click()
       assert(await p.locator('#ssh').isVisible())
       assert(!(await p.locator('#vpn').isVisible()))

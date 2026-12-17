@@ -1,8 +1,8 @@
 # Compare providers and schedule peak-hour tests
 
-Use 30 known TCP trials per window as a screening minimum. Fewer samples can reveal a failure but are insufficient to rank candidates or complete the checks. Even a complete run cannot predict future performance.
+This test measures **how often a connection opens and how long it takes**. To check a plan’s advertised download speed, use a permitted download separately.
 
-Windows users can use the graphical helper above. For Python below add --scope buy before purchase or --scope host for one delivered server. Confirm legacy files manually.
+<!-- interactive:measure -->
 
 ## First run
 
@@ -12,9 +12,22 @@ Windows users can use the graphical helper above. For Python below add --scope b
 4. Try a short run first. At the prompt replace `a.example@443 b.example@8443` with permitted endpoints. Keep the A/B mapping privately in input order. Never enter a subscription or password.
 
 ```sh
-python3 field_probe.py --count 3
-python3 field_probe.py --at 11:00,16:00,20:30 --days 2 --count 30
+python3 field_probe.py --scope buy --count 3
+python3 field_probe.py --scope buy --at 11:00,16:00,20:30 --days 2 --count 30
 ```
+
+Already bought a VPS? Use the following commands instead. Enter only one authorized endpoint on the delivered host. Try once, then schedule if the computer can stay awake.
+
+```sh
+python3 field_probe.py --scope host --count 3
+python3 field_probe.py --scope host --at 11:00,16:00,20:30 --days 2 --count 30
+```
+
+<!-- /interactive -->
+
+## Try a short run before scheduling
+
+Use the provider’s approved test address and port before buying. After delivery, use a port you have already reached on your VPS. If every attempt fails, check the target before waiting until tonight. Note any active VPN or proxy so you can tell whether the path was direct.
 
 ## Schedule
 
@@ -22,7 +35,16 @@ The examples sample quiet, afternoon and evening periods in the computer's local
 
 The terminal waits between windows. You may close the web page. Keep the computer awake, online and the terminal open. No background service is installed. Restart the command after closing or rebooting. Windows more than five minutes late are marked missed. Unattempted windows stay pending. Ctrl+C stops the run and retains completed windows only.
 
-## Interpret results
+## Should I worry about one failed attempt in 30?
+
+Start with **successful TCP connections**. At 29/30 one attempt failed. One more failure would move the rate by about 3.3 percentage points. Try another evening before switching providers.
+
+Suppose two afternoons both show 30/30 and two evenings show 24/30 with slow browsing. Check the port, then try Ethernet or another network. If only Ping is silent and pages load normally, keep the plan on your shortlist.
+
+This tool needs at least 30 known TCP outcomes per window for ranking and complete checks. A good round cannot guarantee future performance. P95 shows what a slower successful connection feels like.
+
+<details>
+<summary>How to read Ping, TCP and P95</summary>
 
 Each target gets roughly one Ping and one TCP attempt per second. Slow probes extend the interval. Each window uses one resolved address. Use an authorized numeric address to hold it constant. IPv6 supports TCP only here. Missing ping, permissions or unrecognized output can leave ICMP unknown.
 
@@ -33,10 +55,15 @@ Each target gets roughly one Ping and one TCP attempt per second. Slow probes ex
 | TCP failures | Verify the port is open. Refusals and timeouts both count. This rate cannot measure raw path loss |
 | Intermittent stalls | Compare successful P95 and failures across repeated windows. One miss in 30 is about 3.3% |
 
-If A completes 30/30 TCP attempts and B completes 24/30, confirm B's port first. Compare several days, your acceptable delay, actual requests and cost. A provider endpoint gives preliminary evidence only.
+</details>
 
 ## Repeat after delivery
 
 Test the purchased host in the same windows before the refund deadline. Add handshakes, mobile browsing and a permitted peak-hour download. Each run creates a separate my-report folder containing report.md and measurements.json. Keep pre-purchase and actual-host results separately.
 
+<details>
+<summary>Optional exit check through an existing local proxy</summary>
+
 Optional `--verify-exit 7890` uses the actual local HTTP or mixed port once at startup. ipify and Cloudflare see the proxy exit. Enter the expected address privately. Ping and TCP still follow OS routing. Check browser, DNS, WebRTC and UDP separately. Files omit host and exit addresses. Review timestamps, ports and results before sharing.
+
+</details>

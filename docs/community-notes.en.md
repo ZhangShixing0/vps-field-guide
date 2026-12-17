@@ -2,6 +2,14 @@
 
 We selected [45 reports from 34 authors](x-reading-list.en.md) from 232 candidate posts. Use the sources to design a repeatable check. Results depend on location, time and client.
 
+Suppose a post says “Changing the port fixed it.” Did the author retry the same page on the same device and network? In [our QQG comparison](cases.en.md#udp) we held the service and certificate constant and changed the public entry. That narrowed the question.
+
+## Three details to find in a review
+
+For a “low latency” claim, check **who ran the test, when, and to which destination**. A reviewer on one carrier in Shanghai may reach Los Angeles over a different route than you. Shortlist the plan and try it during the hours you use it.
+
+For illustrated background, see MeowVPS’s [first-server guide](https://meowvps.com/blog/vpsstart/), [network routes](https://meowvps.com/blog/route/) and [test methods](https://meowvps.com/blog/script/) in Chinese. These independent articles help explain the numbers. You can read the methodology without running every script.
+
 <a id="qqg"></a>
 ## Good route scores and a phone timeout can coexist
 
@@ -45,3 +53,9 @@ Check client to VPS and VPS to upstream separately. Compare web, DNS, IPv6 and W
 ## Restore a recent change
 
 A fresh archive timestamp can hide stale inputs. Restore to a separate directory, check a known recent revision, verify permissions and rehearse recovery. Keep a copy outside the server and protect the recovery secret separately.
+
+## Why does a new address keep getting CAPTCHA challenges?
+
+[Algo’s troubleshooting guide](https://github.com/trailofbits/algo/blob/main/docs/troubleshooting.md) notes that a newly assigned cloud address may have a history. If two familiar sites work and one keeps asking for verification, record that site and its message. Check the exit used for that request. A challenge at one site alone cannot establish a VPS outage.
+
+If a new address breaks the connection, try the sequence in the [PiVPN FAQ](https://docs.pivpn.io/faq/). Compare the server’s current public entry with the address the client actually uses. For a hostname, check where it resolves. Use your own software’s documentation for commands.

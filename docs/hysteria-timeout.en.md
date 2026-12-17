@@ -14,7 +14,20 @@ Hysteria 2 needs UDP for QUIC. SSH, ping and TCP 443 exercise other paths. A [sa
 
 In our [QQG trial](cases.en.md#udp), REALITY worked on Windows while Hysteria 2 timed out. The same Android phone failed on Wi-Fi and mobile data. During the mobile retry we saw **zero** inbound UDP packets to port 443 on the public interface over two minutes. That narrows the next check to the sender and inbound path. We could not identify a specific hop or a provider-wide policy.
 
+### Read the error before changing anything
+
+For `timeout: no recent network activity`, check the active address, UDP port and server listener. For `authentication error`, compare the authentication settings on both sides. For a certificate warning, check the name, time and trust settings. Keep certificate verification on. [Hysteria’s error guide](https://v2.hysteria.network/docs/advanced/Troubleshooting/)
+
 ## Run a two-minute comparison
+
+Note the time and the selected node on your phone. Open a page on Wi-Fi. Turn Wi-Fi off, wait for 4G or 5G and open the same page. If both attempts time out, return to the working node.
+
+If you administer the server, compare the matching time window. Missing logs leave a gap. They do not prove that the server received zero packets.
+
+<!-- packet-walkthrough -->
+
+<details>
+<summary>If you manage the VPS, compare packet counts for those two minutes</summary>
 
 1. Record the active profile, resolved address, IP family, public UDP port and time. Check for a stale subscription. For forwarding or hopping, note the external range and internal listener separately.
 2. Check the Ubuntu host. For containers verify UDP publishing and the listener inside the container too.
@@ -41,6 +54,8 @@ sudo timeout 120 tcpdump -nn -q -i ens3 'udp port 443'
 | Inbound only | Check host firewall counters, forwarding, service logs, matching obfuscation settings and the return interface |
 | Both directions, still timing out | Check whether replies reach the client. Compare handshake, authentication and destination errors at both ends |
 | Certificate or login error | Follow the [official error guide](https://v2.hysteria.network/docs/advanced/Troubleshooting/). Check clocks, server name, chain or pin and credentials. Keep verification enabled |
+
+</details>
 
 ## When to try a backup
 

@@ -18,6 +18,10 @@ export const fresh = (kind = 'buy', name = '') => ({
   mode: 'chat',
   stepOrder: 'login-first',
   planned: false,
+  confirmed: false,
+  cellular: 'unknown',
+  refundTime: '',
+  refundZone: '',
   done: [],
   cursor: 0,
   help: false,
@@ -99,6 +103,12 @@ export function restore(raw) {
     modes.map((m) => m[0]),
   )
   p.planned = r.planned === true
+  // Old records had no distinction between preselected and confirmed answers.
+  p.confirmed = p.planned && r.confirmed === true &&
+    fields.every(([k,,,opts]) => opts.some(([id]) => id === r.a?.[k]))
+  p.cellular = pick(r.cellular, ['unknown', 'required', 'wifi'])
+  p.refundTime = typeof r.refundTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.refundTime) ? r.refundTime : ''
+  p.refundZone = typeof r.refundZone === 'string' && /^UTC[+-](?:(?:0\d|1[0-3]):(?:00|15|30|45)|14:00)$/.test(r.refundZone) ? r.refundZone : ''
   p.help = r.help === true
   p.network = pick(r.network, ['home', 'mobile', 'office', 'other'])
   p.port = (Number.isInteger(r.port) && num(r.port, 65535)) || 443
@@ -144,6 +154,7 @@ export function restore(raw) {
   for (const c of plan.checks)
     if (states.some(([id]) => id === r.status?.[c.id] && (c.optional || id !== 'na')))
       p.status[c.id] = r.status[c.id]
+  if (p.cellular === 'wifi' && usesPhone(p) && !p.status.cell) p.status.cell='na'
   // History is stored as typed snapshots, never executable HTML or free-form prompts.
   if (Array.isArray(r.history))
     p.history = r.history.slice(0, 12).map((x) => {
@@ -173,6 +184,10 @@ export function purchase(p, name) {
     n.transport = 'udp'
     n.port = 51820
   }
+  n.paidUntil = p.paidUntil
+  n.renew = p.renew
+  n.refundTime = p.refundTime
+  n.refundZone = p.refundZone
   n.mode = p.mode
   n.hours = p.hours.slice()
   return n
@@ -254,6 +269,7 @@ export function compare(p, en) {
     return { id, m, o, notes, total: twoYearCost(o) }
   })
 }
+export const usesPhone = p => ['android', 'ios', 'multi'].includes(p.a.device)
 export function journey(p, en) {
   const t = pair(en)
   if (p.kind === 'buy')
@@ -263,10 +279,10 @@ export function journey(p, en) {
       blocked: true,
       steps: [
         {
-          title: t('说清用途和预算', 'Describe needs and budget'),
+          title: t('看套餐的费用和流量', 'Check costs and data caps'),
           body: t(
-            '记录常用网络、每年能接受的续费和每月总流量。',
-            'Record the usual network, annual renewal budget and total monthly traffic.',
+            '对照首年价和续费价，确认每月流量怎么算。',
+            'Compare the first year with renewal and check how traffic is counted.',
           ),
           page: 'buy',
         },
@@ -289,8 +305,8 @@ export function journey(p, en) {
         {
           title: t('比较后决定是否下单', 'Decide whether to buy'),
           body: t(
-            '记录选中的编号。买好后创建独立机器档案，退款前复测实际机器。',
-            'Record your choice. Create a separate server file and retest before the refund deadline.',
+            '先核对退款时限。开通后，在退款截止前复测实际机器。',
+            'Check the refund window and retest the delivered server before it closes.',
           ),
           page: 'buy#compare',
         },
@@ -307,7 +323,15 @@ export function journey(p, en) {
   })
   q.steps[2].page = 'unbox#entry'
   q.steps[3].page = 'beginner-walkthrough#access'
-  const mobile = ['multi', 'android', 'ios'].includes(p.a.device)
+  const mobile = usesPhone(p)
+  if (p.a.goal !== 'apps') q.checks.push({
+    id: 'tunnel',
+    text: t('主设备有近期 WireGuard 握手、收发增长且路由符合目标', 'Primary device has a recent WireGuard handshake, traffic and the intended route'),
+  })
+  if (p.a.goal !== 'apps' && p.a.device === 'multi') q.checks.push({
+    id:'phoneTunnel',
+    text:t('手机使用独立配置，已单独核对握手、收发和路由', 'Phone has its own profile, verified handshake, traffic and route'),
+  })
   if (!mobile || p.a.device === 'multi')
     q.checks.push({
       id: 'desktop',
@@ -319,7 +343,7 @@ export function journey(p, en) {
       {
         id: 'cell',
         text: t('同一手机关闭 Wi-Fi 后用移动数据', 'Same phone on mobile data'),
-        optional: true,
+        optional: p.cellular === 'wifi',
       },
     )
   if (p.a.udp === 'no' && p.a.goal !== 'apps')
@@ -338,6 +362,12 @@ export function audit(p, en) {
     m = metrics(p)
   if (!Number.isInteger(p.port) || p.port < 1 || p.port > 65535)
     add('open', '请填写实际监听端口。', 'Enter a valid listener port.')
+  if (!p.confirmed)
+    add('open', '先核对要连接的设备和用途，再确认路线。', 'Confirm your devices and intended use before accepting the plan.')
+  if (p.confirmed && p.a.goal !== 'apps' && p.transport !== 'udp')
+    add('conflict', '这条 WireGuard 路线要核对 UDP 监听。请填服务器内部的 UDP 端口，测线用的 TCP 端口另算。', 'WireGuard needs its local UDP listener. The TCP probe port checks a different service.')
+  if (p.confirmed && usesPhone(p) && p.cellular !== 'wifi' && p.status.cell !== 'pass' && p.status.cell !== 'fail')
+    add('open', '手机关闭 Wi-Fi，用移动数据再打开同一网页。只用 Wi-Fi 可在路线里注明。', 'Turn off Wi-Fi and open the same page on mobile data. Choose Wi-Fi only in your plan if appropriate.')
   if (!p.planned || plan.blocked)
     add(
       'open',
@@ -421,6 +451,7 @@ export function audit(p, en) {
   }
   for (const c of plan.checks) {
     const v = p.status[c.id]
+    if (c.id === 'cell' && p.confirmed && !c.optional && v !== 'fail') continue
     if (v === 'fail') add('fail', c.text + ' 未通过', c.text + ' failed')
     else if (v !== 'pass' && !(c.optional && v === 'na'))
       add('open', c.text + ' 未测', c.text + ' untested')
@@ -443,4 +474,29 @@ export function audit(p, en) {
     }[level],
     issues,
   }
+}
+
+// These are separate claims. A working browser does not establish a healthy line.
+export function outcomes(p, en = false) {
+  if (p.kind !== 'host') return []
+  const t = pair(en), m = metrics(p)
+  const state = id => {
+    const value = p.status[id]
+    if (value === 'fail') return t('未通过', 'Failed')
+    if (id === 'cell' && value === 'na' && p.cellular === 'wifi') return t('仅用 Wi-Fi', 'Wi-Fi only')
+    return value === 'pass' ? t('自测通过', 'Reported working') : t('待验证', 'Untested')
+  }
+  const coverage = m.coverage.filter(Boolean).length
+  return [
+    ...(!p.confirmed ? [[t('设备和用途', 'Devices and use'), t('待确认', 'To confirm')]] : [
+      ...(!usesPhone(p) || p.a.device === 'multi' ? [[t('电脑或路由器', 'Desktop or router'), state('desktop')]] : []),
+      ...(usesPhone(p) ? [[t('手机 Wi-Fi', 'Phone Wi-Fi'),state('wifi')],[t('手机移动数据', 'Mobile data'),state('cell')]] : []),
+      ...(p.a.goal === 'apps' ? [] : [['WireGuard', p.transport !== 'udp' || (p.server?.ports && !p.server.ports.udp.includes(p.port))
+        ? t('核对监听', 'Check listener') : p.a.udp !== 'yes' ? t('确认握手', 'Check handshake') : state('tunnel')]]),
+      ...(p.a.goal !== 'apps' && p.a.device === 'multi' ? [[t('手机独立隧道','Phone tunnel'),state('phoneTunnel')]] : []),
+    ]),
+    [t('登录和恢复', 'Access and recovery'), state('access')],
+    [t('服务器快照', 'Server snapshot'), p.server ? t('已导入', 'Imported') : t('待提供', 'Missing')],
+    [t('有 TCP 成功记录的时段', 'Periods with a TCP success'), coverage + ' / 3'],
+  ]
 }

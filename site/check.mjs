@@ -1,12 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pages, base, origin, repo } from './catalog.mjs'
+import { start, guideId } from './start.mjs'
 const dir = 'site/.vitepress/dist/',
   errors = []
 fs.writeFileSync(
   dir + 'llms.txt',
   [
-    '# VPS Field Guide 4.1',
+    '# VPS Field Guide 5.0',
     '',
     '> Personal VPS selection, peak-hour observations, deployment and acceptance. Ask for missing facts, preserve access and label unknowns.',
     '',
@@ -34,8 +35,20 @@ for (const lang of ['', 'en/'])
       !html.includes(origin + base + lang + (name === 'index' ? '' : name + '.html'))
     )
       errors.push(file + ' metadata')
-    if (name === 'index' && (!html.includes('field-shortcuts') || !html.includes('samplebar')))
-      errors.push(file + ' missing homepage content')
+    if (name !== 'index') {
+      // Every navigation destination needs a usable article before hydration.
+      for (const token of ['read-grid', 'read-index', 'read-head', 'read-main']) {
+        if (!html.includes(token)) errors.push(file + ' missing ' + token)
+      }
+      if ((html.match(/<h1(?:\s|>)/g) || []).length !== 1) errors.push(file + ' needs one title')
+    }
+    if (name === 'index') {
+      if (!html.includes('route-list') || !html.includes('scene-tabs') || !html.includes('scene-panel'))
+        errors.push(file + ' missing homepage content')
+      const steps = start.map(step => html.indexOf('href="' + base + lang + guideId + '.html#' + step.id + '"'))
+      if (steps.length !== 5 || steps.some((pos, i) => pos < 0 || (i && pos <= steps[i-1])))
+        errors.push(file + ' missing or unordered walkthrough links')
+    }
     if (name === 'cases' && !html.includes('case-row')) errors.push(file + ' missing case index')
     for (const [, raw] of html.matchAll(
       /<(?:a|img|link|script)\b[^>]*?\s(?:href|src)="([^"]+)"/g,

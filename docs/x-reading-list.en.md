@@ -1,8 +1,14 @@
 # 45 VPS field reports worth comparing
 
-As of 8 December 2026, the original review collected 232 distinct post IDs from search indexes, timelines, threads and community references. These 45 selections span 34 authors. Dates are UTC. The linked posts include personal observations, vendor or maintainer notes and reviews with purchase links. The checks below are our editorial takeaways. Original languages vary.
+**Still shopping?** Start with the reviewer's carrier, test time and renewal terms. **Already stuck?** Find a matching [troubleshooting case](cases.en.md) first, then check what the original post actually measured. You can skip the rest.
 
-Start with the QQG review and the same-host protocol comparison, then contrast both with [our mobile retry](cases.en.md#udp). See the [community synthesis](community-notes.en.md).
+## Three readings for a new QQG server
+
+| Read first | What can you learn? |
+| --- | --- |
+| [QQG Los Angeles TCP review](https://x.com/gwvpsceping/status/2128883815573852547) | Compare TCP timing in three regions. Mobile UDP still needs a separate test. |
+| [Hysteria 2 and REALITY on one server](https://x.com/williamlong/status/2121906326855098875) | How did throughput compare after both connections worked? |
+| [Our QQG mobile retry](cases.en.md#udp) | Did packets arrive during that particular retry? |
 
 ## Buying and reading route reviews
 
@@ -66,3 +72,7 @@ Start with the QQG review and the same-host protocol comparison, then contrast b
 - [@janxpm · 2026-11-11](https://x.com/janxpm/status/2120424913227960827) — Check whether a joined public VPS can initiate connections to private devices.
 - [@JustLikeBit · 2026-11-06](https://x.com/JustLikeBit/status/2118604042809299076) — Grant only required directions between VPS, Mac and NAS.
 - [@atoonk · 2026-11-24](https://x.com/atoonk/status/2125314830395719792) — Compare interactive sign-in and unattended device enrollment.
+
+## How we chose the posts
+
+As of 8 December 2026, the original review collected 232 distinct post IDs from search indexes, timelines, threads and community references. These 45 selections span 34 authors. Dates are UTC. The linked posts include personal observations, vendor or maintainer notes and reviews with purchase links. The checks below are our editorial takeaways. Original languages vary.

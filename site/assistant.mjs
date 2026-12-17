@@ -2,7 +2,7 @@ import { resolveIssue } from '../knowledge/routes.mjs'
 import { helpPrompt } from './support.mjs'
 import { readGuide, handoff, askAsNeeded } from './coach.mjs'
 
-export const topics = ['buy', 'new', 'fix', 'week']
+export const topics = ['quick', 'buy', 'new', 'fix', 'week', 'monitor', 'verify']
 export const profiles = ['setup', 'audit', 'small', 'docker']
 
 // Keep the page and clipboard on the same plain-text prompt. Only resume reads a record.
@@ -21,12 +21,28 @@ export function message({ topic, project, task, symptom, issueId, resultKey, pro
     : ''
   let goal, steps
   switch (topic) {
+    case 'monitor':
+      goal = t('我想知道自己的 VPS 什么时候会变慢。','I want to see when my VPS slows down.')
+      steps = [
+        t('读监控章节。先问我想看当前状态、连续几天的表现，还是在电脑关机时也收到告警。','Read the monitoring chapter. Ask whether I need a live view, a week of observations or alerts while my computer is off.'),
+        t('如果用 Field Monitor，从本地预览开始。获准后只测一个已开放的 TCP 端口。保留已有服务，别索取面板链接。','For Field Monitor start in preview. With permission, check one open TCP port. Preserve existing services and keep session links private.'),
+        t('区分缺测与失败。告诉我怎么验证第一条真实记录、停用监测和清除设置。','Separate gaps from failures. Show how to verify one live sample, stop and clear settings.'),
+      ]
+      break
+    case 'verify':
+      goal = t('我已经搭好了，想知道实际使用是否达标。','My setup is running. Help me verify it on my own devices.')
+      steps = [
+        t('先问在哪台设备和什么网络下必须能用。读验收章节，先验证一个真实请求。','Read the acceptance chapter. Ask which device and network must work. Verify one real request first.'),
+        t('分别核对实际服务监听和 TCP 测线端口。整机 WireGuard 要有 UDP 握手、收发和路由证据。','Distinguish service listeners from TCP probes. Check UDP handshake, traffic and routing for WireGuard.'),
+        t('按设备使用、登录恢复、晚高峰分别报告。未测与冲突保留，指出下一步。','Report device use, recovery and peak hours separately. Keep gaps and conflicts visible and suggest one next test.'),
+      ]
+      break
     case 'buy':
       goal = t('我还没买 VPS，想自建 VPN。', 'I want to host my own VPN and need a VPS.')
       steps = [
         t(
-          '先问用途、预算和常用网络。从我给的套餐或 https://vps.xbuding.com/ 挑两款，按商家报价比较两年成本、流量和退款条件。',
-          'Ask about my goals, budget and network. Compare two plans from my links or https://vps.xbuding.com/ using provider prices, two-year costs, data caps and refund terms.',
+          '如果我给了公开链接或打码报价，直接读出首年价、续费价、流量和退款条件，算两年总价和差额。看不到的信息标为未知，不让我抄表。没有备选时，再按用途和预算从 https://vps.xbuding.com/ 找两款，回商家官网核价。',
+          'Read my public links or redacted quotes. Compare the first year, renewal, data and refunds. Show both two-year totals and the difference. Mark missing facts unknown. Skip transcription. If I have no shortlist, use my needs and budget to find two plans on https://vps.xbuding.com/ and verify prices with the providers.',
         ),
         t(
           '参考手册的测线方法，帮我向商家要允许测试的地址，用同一网络比较平峰、下午和晚高峰的连接。',
@@ -111,8 +127,8 @@ export function message({ topic, project, task, symptom, issueId, resultKey, pro
       )
       steps = [
         t(
-          '先问我还在选购、已经买好 VPS，还是想排查已有连接。',
-          'First ask whether I am shopping, have a new VPS or need to fix an existing connection.',
+          '先问我到了哪一步。还没买、刚买好、想验收、排查故障，还是加监控？',
+          'First ask whether I am shopping, setting up, verifying a connection, troubleshooting or adding monitoring.',
         ),
         t(
           '根据我的回答选出手册里最适合的路线，解释原因，带我完成第一步。',

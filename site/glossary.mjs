@@ -243,8 +243,8 @@ const entries = [
     '节点',
     'Connection profile',
     '',
-    '连接软件里可以选择的一条配置。两个节点可能用的是同一台服务器。',
-    'A set of connection settings you can select in an app. Two profiles may use the same server.',
+    '连接软件里可选的一条配置。同一台服务器可以有两个节点。切换节点后，网站看到的地址也可能相同。',
+    'A set of connection settings you can select in an app. Two profiles can use one server, so sites may see the same address after you switch.',
     'node 节点配置',
   ],
   [

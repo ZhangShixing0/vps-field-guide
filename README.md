@@ -4,33 +4,39 @@
 
 **[简体中文](README.md)** · [English](README.en.md)
 
-[![用自己的 VPS 访问网站时，手机或电脑先连到 VPS，再由 VPS 访问网站。](docs/figures/guide/route.png)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html)
+[![VPS Field Guide 5.0 · 用自己的 VPS 搭建 VPN](docs/figures/guide/cover.png)](https://zhangshixing0.github.io/vps-field-guide/)
 
-**用第一台 VPS 自建 VPN，在电脑上装好监控面板。**<br>
-没用过 Linux？让 AI 带你一步步搭建，测晚高峰稳不稳，再生成验收报告。
+**第一次自建 VPN？从选购 VPS 到用手机和电脑上网，跟着图文教程做，或让 AI 一步步带你搭。**<br>
+先测晚高峰，再用自己的设备验证出口。需要长期观察时，再开监控。
 
-[![在线阅读](docs/figures/guide/guide.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html) [![AI 部署](docs/figures/guide/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new) [![故障排查](docs/figures/guide/help.svg)](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
+[![在线阅读](docs/figures/guide/guide.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html) [![AI 部署](docs/figures/guide/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick) [![故障排查](docs/figures/guide/help.svg)](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
 </div>
 
+**给 AI 的入口**　先读 [AI-START-HERE.md](AI-START-HERE.md)，确认读者到了哪一步，每次只带他做一件事。
+
 ## 快速开始
 
-你需要一台自己能管理的 Linux 服务器（VPS）。教程以 Ubuntu 为例。[还没买？先看选购指南](https://zhangshixing0.github.io/vps-field-guide/buy.html)
+**想让 AI 带你做？** 打开 [AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=quick)，选择你现在的情况，点「复制指令」，再粘贴到常用的 AI 对话里。它会先读这份手册，再告诉你第一步做什么、看到什么算成功。如果 AI 打不开链接，可以把[中文纯文本手册](https://zhangshixing0.github.io/vps-field-guide/field-guide.zh.txt)作为附件发给它。
 
-**让 AI 带你搭建**
+**想自己搭？** 教程以你能管理的 Ubuntu 服务器为例。已经买好 VPS，可以从第 2 步开始。
 
-打开 [AI 部署](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new)，点「复制指令」，发给你常用的 AI。这段指令会让 AI 先读手册，根据你的设备和网络推荐方案，再带你一步步搭建。
+1. **[挑选 VPS](https://zhangshixing0.github.io/vps-field-guide/buy.html)**。核对续费价和退款期限。商家允许测试时，用家里的网络对比白天和晚高峰。
+2. **[登录并检查新机](https://zhangshixing0.github.io/vps-field-guide/unbox.html)**。先试商家的网页控制台，再开第二个窗口验证 SSH 密钥登录。安排[实机复测](https://zhangshixing0.github.io/vps-field-guide/measure.html)，在退款期内看结果。
+3. **[搭建并连接一台设备](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html#build)**。网络支持 UDP、想让整台设备走 VPN，可以用 [WireGuard](https://zhangshixing0.github.io/vps-field-guide/first-vps.html)。用 FlClash 的 Windows 或安卓用户可以先验证网页代理。
+4. **[检查连接和出口](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html#verify)**。打开常用网站，核对出口 IP。如果请求直接从 VPS 出去，看到的应是它的公网地址。把实测结果写入[验收报告](https://zhangshixing0.github.io/vps-field-guide/report.html)。
+5. **[按需设置监控](https://zhangshixing0.github.io/vps-field-guide/monitor.html)**。想知道是不是每天晚上都慢？先记录几天的连接情况，再决定是否开长期提醒。
 
-**跟着教程自己搭**
+密码、私钥和配置二维码请留在自己手里。遇到卡点，只分享去掉地址和凭据的错误提示。
 
-- [搭建 WireGuard](https://zhangshixing0.github.io/vps-field-guide/first-vps.html)　让整台设备通过 VPN 上网，需要网络支持 UDP。
-- [配置 FlClash](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html#access)　在 VPS 上搭建代理节点，再导入 Windows 或安卓客户端。
+<details>
+<summary>什么是出口 IP？看一张连接示意图</summary>
 
-密码、私钥和配置二维码只留在自己手里。
+![设备连接 VPS，VPS 再连接网站，网站看到的是 VPS 的出口地址。](docs/figures/guide/route.png)
 
-**搭好后，验证连接**
+如果配置了分流，只有走这条线路的请求会使用这个出口。一个网页能打开，还不能说明所有应用都走了 VPN。
 
-打开一个常用网页，再[查看出口 IP](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html#verify)。如果检测请求通过 VPN 从这台 VPS 直接访问网站，显示的地址应与 VPS 的公网 IP 一致。
+</details>
 
 ## 个人监控面板
 
@@ -76,9 +82,13 @@
 
 [全部问题](https://zhangshixing0.github.io/vps-field-guide/faq.html) · [VPS 小词典](https://zhangshixing0.github.io/vps-field-guide/glossary.html)
 
+卡在某一步？点在线手册页尾的「这一步卡住了？」查看建议或复制问题给 AI。也可以[告诉我们哪里没讲清](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=guide-help.md)。反馈是公开的，请隐去地址和凭据。
+
 ## 工具与资料
 
-[工具下载 · v4.1.0](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0) · [首周测线](https://zhangshixing0.github.io/vps-field-guide/week.html) · [AI 使用说明](https://github.com/ZhangShixing0/vps-field-guide/blob/main/AI-START-HERE.md)
+[工具下载 · v5.0.0](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v5.0.0) · [首周测线](https://zhangshixing0.github.io/vps-field-guide/week.html) · [AI 使用说明](https://github.com/ZhangShixing0/vps-field-guide/blob/main/AI-START-HERE.md)
+
+Windows 工具未签名。如果系统拦截，请保留安全防护，改用 Python 源码版。
 
 <details>
 <summary>进阶测试与项目资料</summary>

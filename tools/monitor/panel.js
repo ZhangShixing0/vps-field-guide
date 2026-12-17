@@ -195,7 +195,7 @@ function draw(){
       drawer('alerts','bell',t('提醒与记录','Alerts and history'),t(count+' 条待处理',count+' active'),alerts())
     for(const d of panel.querySelectorAll('details')){d.className='drawer'; d.open=opened.includes(d.id)}
   }
-  $('foot').innerHTML='<span class="pack">'+icon('lock')+(demo?t('示例预览 · 未发起检测','Example only · no probes'):t('仅本机访问 · 关闭启动窗口后停止','Local only · close the launcher to stop'))+'</span><span>'+(view.last?t('已采集 '+view.total+' 轮 · ',view.total+' rounds · '):'')+'VPS Field Guide 4.1</span>'
+  $('foot').innerHTML='<span class="pack">'+icon('lock')+(demo?t('示例预览 · 未发起检测','Example only · no probes'):t('仅本机访问 · 关闭启动窗口后停止','Local only · close the launcher to stop'))+'</span><span>'+(view.last?t('已采集 '+view.total+' 轮 · ',view.total+' rounds · '):'')+'VPS Field Guide 5.0</span>'
   if(restore&&!$('settings').open)Array.from(document.querySelectorAll('[data-action]')).find(e=>e.dataset.action===restore&&e.dataset.value===value)?.focus({preventScroll:true})
 }
 const problems={
@@ -232,7 +232,7 @@ async function refresh(action='state',params={}){
   }
 }
 function promptText(){
-  return t('请带我使用 VPS Field Guide 4.1 的 Field Monitor。先读我下载包内的 README.md，再参考以下项目和 docs/komari.md。','Walk me through Field Monitor in VPS Field Guide 4.1. Start with the downloaded README.md, then read the repository and docs/komari.en.md.')+
+  return t('请带我使用 VPS Field Guide 5.0 的 Field Monitor。先读我下载包内的 README.md，再参考以下项目和 docs/komari.md。','Walk me through Field Monitor in VPS Field Guide 5.0. Start with the downloaded README.md, then read the repository and docs/komari.en.md.')+
     '\nhttps://github.com/ZhangShixing0/vps-field-guide\n\n'+
     t('一次只带我做一步。先问我的电脑系统，下载到独立目录，打开示例。让我在本机填写自己的 IPv4 和开放端口，先确认本机 TCP 成功。延迟低得异常时先核对虚拟网卡，询问我是否要指定本机网卡对照。再按需使用已验证的非 root SSH 别名读取资源。只用我获准使用的三网测点，缺少的留空。核对两个本地代理端口是否分别固定到主备节点，再经它们向 ipify 和 Cloudflare 核对预期出口。先说明请求去向和频率，等我确认。用隔离的本地测试验证失败、去重和恢复。不要接触现有面板、服务、防火墙或索取密码、私钥、令牌与订阅。最后给出已通过、未测项和关闭方法。',
       'One step at a time. Ask my OS, extract separately and open the example. I will enter my own IPv4 and open port locally. Verify local TCP. If unusually fast, check for virtual adapters and ask before binding the local test. Then add optional read-only metrics through a verified, unprivileged SSH alias. Use only approved carrier endpoints. Leave missing ones blank. Confirm separate loopback proxy ports pinned to each node before querying ipify and Cloudflare. Explain destinations and intervals and wait for approval. Test failure, deduplication and recovery in isolation. Leave existing services, dashboards and firewalls alone. Never ask for passwords, keys, tokens or subscriptions. List passed and untested checks and how to stop.')
@@ -256,13 +256,15 @@ async function setup(){
   const option=(id,name,opts,sel)=>'<label><span>'+name+'</span><select id="'+id+'">'+opts.map(([k,v])=>'<option value="'+k+'" '+(k===sel?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
   $('wizardTitle').textContent=t('连接你的 VPS','Connect your VPS')
   $('settings').querySelector('.icon').setAttribute('aria-label',t('关闭','Close'))
-  $('fields').innerHTML='<div class="stage"><div class="tip">'+t('第一次只填地址就能开始。三网和节点出口都可以以后添加。','Start with the address alone. Add carrier and exit checks later.')+'</div><div class="fields">'+
+  $('fields').innerHTML='<div class="stage"><div class="tip">'+t('填入你的 VPS 地址和开放端口，即可测出这台电脑到服务器的延迟。三网和出口可以以后再加。','Enter your VPS address and open port to measure latency from this computer. Add carriers and exits later.')+'</div><div class="fields">'+
     field('target',t('服务器 IPv4 @ 已开放的 TCP 端口','Server IPv4 @ open TCP port'),'192.0.2.1@443',cfg.target,true)+
-    field('label',t('显示名称（可选）','Label (optional)'),t('我的 VPS','My VPS'),cfg.label)+
+    '</div><details id="resourceOptions"'+(cfg.alias?' open':'')+'><summary>'+t('读取服务器资源和三网延迟','Read server resources and carrier latency')+'</summary><div class="fields">'+
     field('alias',t('已验证的 SSH 别名（可选）','Verified SSH alias (optional)'),'my-vps',cfg.alias)+
     '<small class="wide">'+t('只有填写别名后才会用现有 SSH 密钥连接 Linux，读取资源并运行三网检查。无需输入密码或密钥。','An alias enables Linux metrics and carrier checks over existing key-based SSH. Never enter passwords or keys.')+'</small>'+
+    '</div></details><details id="alertOptions"'+(cfg.label || cfg.period && cfg.period!==60 || cfg.warn && cfg.warn!==300?' open':'')+'><summary>'+t('显示名称、采集频率与延迟提醒','Label, frequency and latency alerts')+'</summary><div class="fields">'+
+    field('label',t('面板标题（可选）','Panel title (optional)'),t('我的 VPS','My VPS'),cfg.label,true)+
     option('period',t('采集间隔','Interval'),[[60,t('每分钟','Every minute')],[300,t('每 5 分钟','Every 5 minutes')]],cfg.period||60)+
-    option('warn',t('延迟提醒门槛','Latency threshold'),[150,300,500,800].map(n=>[n,n+' ms']),cfg.warn||300)+'</div>'+
+    option('warn',t('延迟提醒门槛','Latency threshold'),[150,300,500,800].map(n=>[n,n+' ms']),cfg.warn||300)+'</div></details>'+
     '<details id="sourceOptions"'+(cfg.source?' open':'')+'><summary>'+t('延迟低得不合理？指定本机网卡（可选）','Unexpectedly low latency? Choose an adapter (optional)')+'</summary><div class="fields">'+
     field('source',t('电脑 Wi-Fi 或以太网的 IPv4 地址','IPv4 of this PC’s Wi-Fi or Ethernet adapter'),t('留空使用系统默认路径','Leave blank for system routing'),cfg.source,true)+
     '<small class="wide">'+t('虚拟网卡可能提前回应。Windows 可用 ipconfig 查看当前网卡。仅本机测线绑定此地址，可能从该网卡直接连接 VPS。请确认后使用。','A virtual adapter can answer early. On Windows, use ipconfig to find your adapter. Only the PC test binds to this address. It may reach the VPS directly.')+'</small></div></details></div>'+
@@ -302,11 +304,13 @@ async function start(){
     nodes:[0,1].map(i=>({port:read('port'+i),expected:read('expected'+i)}))}
   if(!data.allowed)throw Error('allowed')
   if(!data.target){showStep(0);$('target').focus();throw Error('target')}
-  if(data.areas.some(a=>a.targets.some(Boolean))&&!data.alias){showStep(0);$('alias').focus();throw Error('alias')}
+  if(data.areas.some(a=>a.targets.some(Boolean))&&!data.alias){showStep(0);$('resourceOptions').open=true;$('alias').focus();throw Error('alias')}
   if(live.label&&!confirm(t('开始新一轮并清空当前记录？','Start a new session and clear current readings?')))return
   area=0
   try { await refresh('start',data) }
   catch(e){
+    if(e.message==='alias'){showStep(0);$('resourceOptions').open=true;$('alias').focus()}
+    if(e.message==='label'){showStep(0);$('alertOptions').open=true;$('label').focus()}
     if(e.message==='source'){showStep(0);$('sourceOptions').open=true;$('source').focus()}
     throw e
   }

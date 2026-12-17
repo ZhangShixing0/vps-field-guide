@@ -47,7 +47,6 @@
 .guide fieldset label,
 .guide button,
 .guide select,
-.guide .inputs input,
 .guide input[type='number'] {
   display: inline-flex;
   align-items: center;
@@ -102,17 +101,6 @@
   background: #30281e;
   padding: 12px;
 }
-.guide .inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 20px 0;
-}
-.guide .inputs input,
-.guide .inputs select {
-  display: block;
-  width: 100%;
-}
 .guide input,
 .guide select {
   max-width: 100%;
@@ -158,9 +146,6 @@
   z-index: 2;
 }
 @media (max-width: 580px) {
-  .guide .inputs {
-    grid-template-columns: 1fr;
-  }
   .guide fieldset label {
     display: flex;
     margin: 5px 0;
@@ -216,16 +201,6 @@
 .guide details {
   margin: 10px 0;
   border-bottom: 1px solid var(--vp-c-divider);
-}
-.guide .inputs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: 12px;
-}
-.guide .inputs label,
-.guide .inputs input {
-  display: block;
-  width: 100%;
 }
 .guide .sample {
   display: grid;

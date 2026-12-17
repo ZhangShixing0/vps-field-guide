@@ -8,7 +8,29 @@ export function addTermLinks(md) {
     const path = state.env.relativePath || ''
     const en = path.startsWith('en/')
     const id = path.split('/').pop().replace(/\.md$/, '')
-    if (!id || !state.src.includes('<FieldReader ')) return
+    if (!id || id === 'glossary' || !state.src.includes('<FieldReader ')) return
+    // Keep the real header for screen readers and repeat its label on narrow screens.
+    let table, stackable = false, column = 0
+    const headers = []
+    for (const [i, token] of state.tokens.entries()) {
+      if (token.type === 'table_open') {
+        table = token
+        stackable = false
+        headers.length = 0
+      }
+      if (token.type === 'table_close') table = undefined
+      if (!table) continue
+      if (token.type === 'tr_open') column = 0
+      if (token.type === 'th_open') {
+        token.attrSet('scope', 'col')
+        headers.push(state.tokens[i+1]?.content || '')
+      }
+      // Keep the short numeric example aligned across offers on small screens.
+      if (token.type === 'thead_close' && id === 'buy' && headers.length === 4) continue
+      if (token.type === 'thead_close' && headers.length >= 2 && headers.length <= 6 &&
+          headers.every(label => label && !/[{}<>]/.test(label))) stackable = true
+      if (stackable && token.type === 'td_open') token.attrSet('data-label',headers[column++] || '')
+    }
     const seen = new Set()
     termPieces(lesson(id, en).intro, seen)
     // These definitions already appear inside the interactive guide above the article.

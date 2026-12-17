@@ -19,15 +19,15 @@ Start with the symptom. Keep one known working path, change one variable, repeat
 
 ### 1. Which route should I buy?
 
-Check your carrier, evening performance and refund terms. Try real pages over home and mobile access during the trial. Remote benchmarks are context.
+Try home broadband and mobile data if you use both. If you normally connect after dinner, a daytime review leaves your busiest hour untested.
 
 ### 2. Is one core and 1 GB enough?
 
-Our two-entry trial used this size. Start small and watch peak CPU, memory, loss and billed traffic before adding users.
+We tested two entries on a 1 GB host. For personal browsing, start with one. If the system repeatedly stops services when memory runs out, check which process uses the most. RAM alone cannot predict speed or user capacity.
 
 ### 3. How many protocols first?
 
-Verify one entry. Choose a backup for a specific failure. A host outage needs an independent machine.
+Get one connection working, load a familiar page and reconnect. Another protocol on the same machine also stops if that machine goes offline. Pick a backup for a specific failure.
 
 ### 4. What comes first?
 
@@ -40,15 +40,15 @@ Retest console login, verify the host fingerprint and note OS and ports. Schedul
 
 ### 5. Console pasted commands as one line?
 
-Stop and inspect errors. Use a local SSH terminal line by line and keep the console for recovery. Transfer only the public key.
+A message like `077mkdir: command not found` can mean two lines ran together. Check what already ran and move to your own terminal before trying the remaining steps one line at a time.
 
 ### 6. Why does SSH still ask for a password?
 
-Distinguish a local key passphrase from a remote password. Check user, permissions and effective sshd -T settings including connection-specific Match rules.
+Read the prompt. `Enter passphrase for key` unlocks the key on your computer. `user@host’s password` asks for the server account password. The latter leaves key-only access unverified.
 
 ### 7. When can I disable password login?
 
-Keep the old session. Verify console recovery and a second key-only login. Back up, validate syntax, reload and retest key acceptance and password rejection.
+Keep your working session. Sign back in through the provider console and verify key access and privileges in another terminal. Back up the settings, check the syntax and test a new session after applying changes. Keep required second factors.
 
 ### 8. What survives a laptop change?
 
@@ -65,15 +65,15 @@ Select it manually and load real pages. Change networks on the same phone while 
 
 ### 10. Phone works, laptop fails?
 
-Compare devices on one Wi-Fi and profile first. Then change the phone network. Two variables changed together in the RackNerd case.
+Compare devices on one Wi-Fi network using the same service. Use a separate WireGuard key and profile per device. Then change the phone network. Two variables changed together in the RackNerd case.
 
 ### 11. Do all timeouts mean an IP block?
 
-Check expiry, quota, console, listeners and two networks. Compare both traffic directions. Our old host failure remains unexplained.
+Too early to tell. Check the expiry date, remaining data and server power first. Then try the same page on one phone over Wi-Fi and mobile data.
 
 ### 12. Why does migration still fail?
 
-Update subscription, active cache, entry routing, DNS and certificate names. Test minimal and normal profiles on both devices.
+If the computer works but the phone keeps calling the old address, check the active phone profile after refreshing its subscription. For a hostname, verify it points to the new address. Keep certificate checks on.
 
 <a id="privacy"></a>
 ## Egress and privacy
@@ -82,15 +82,15 @@ Update subscription, active cache, entry routing, DNS and certificate names. Tes
 
 ### 13. Local IP in Global mode?
 
-Trace the active profile and a fresh request to that domain. One QQG check matched a direct rule.
+Look at the row label. Web requests, DNS and WebRTC measure different things. Reload the page and find the domain in your client log to see whether it went directly or via a proxy.
 
 ### 14. Must resolver and exit match?
 
-They can differ. Probe fresh names and compare every resolver with the intended path.
+They may differ. One site sees the web request, the DNS test sees who looked up a name. Start a fresh test and compare every resolver shown with the service you chose.
 
 ### 15. Does blank WebRTC prove privacy?
 
-Mark it unobserved. Repeat in another browser and check public candidates and IPv6 separately.
+Blank means you saw no result. Retry in your usual browser and look for an unexpected public address. If it stays blank, record “no result” and leave the check open.
 
 ### 16. Replace a residential exit marked Hosting?
 
@@ -103,19 +103,19 @@ Compare the observed exit, registration, routing and multiple classifications. I
 
 ### 17. Is a group another protocol?
 
-Groups select members. Trace to the final node and confirm traffic uses the automatic group. Check references before removing one.
+A group chooses a node. For example, Auto may use the primary or the backup. Open a new page and look up the final node in Connections. Check which rules refer to a group before removing it.
 
 ### 18. How do I tell nodes apart behind one exit?
 
-Match new requests to final nodes by time. Measure failover and return separately.
+Both nodes can share one exit. Open a fresh page and match its time and domain to the final node in the client log. The IP alone cannot identify the node.
 
 ### 19. Video froze after switching?
 
-The old connection may still be waiting. Send a fresh request and time video recovery separately.
+The video may still be waiting on its old connection. Open a new page and see whether it uses the backup. Time the page and the video separately to measure what the switch felt like.
 
 ### 20. Should probes run as fast as possible?
 
-Test rejection and silence first. Frequent probes cost data and battery and may react to brief fluctuations.
+For a weekly trend, try five-minute checks first. Shorten the interval for brief stalls. Even one-minute checks can miss an interruption that lasts seconds.
 
 <a id="maintain"></a>
 ## Maintenance and help
@@ -128,7 +128,7 @@ Check clocks, validity, names and the served certificate. Verify any new pin ove
 
 ### 22. Broken after reboot?
 
-Check startup, listeners, persistent firewall rules and clock sync. Reconnect externally.
+Check the boot time in the provider console. If SSH works but one node fails, check that service started at boot and still listens on its original port. If the console itself is unavailable, contact the provider.
 
 ### 23. Can upstream failure expose direct egress?
 
@@ -136,7 +136,7 @@ It depends on routing. Simulate loss in an isolated copy. If a fixed exit is req
 
 ### 24. What can I share safely?
 
-Share redacted versions, network type, times, error class and minimal steps. Revoke and rotate exposed credentials or subscriptions.
+For example, “Tuesday at 8 pm after a profile update, both devices used the same Wi-Fi. The computer loaded the page. The phone timed out but worked on mobile data.” Keep the error wording and remove addresses, account details and subscription links. Revoke and replace any exposed credentials.
 
 See the [two-host records](cases.en.md) and [community sources](community-notes.en.md). Copy this redacted format when asking for help.
 

@@ -1,5 +1,5 @@
 import { fields } from './route.mjs'
-import { journey, compare, publicLink, audit, metrics, labels } from './journey.mjs'
+import { journey, compare, audit, outcomes, usesPhone, metrics, labels } from './journey.mjs'
 import { evidenceText, serverText, manualText } from './evidence.mjs'
 import { origin, base, repo } from './catalog.mjs'
 export function link(id, en) {
@@ -11,8 +11,8 @@ export function detail(s, en) {
     buy: [
       '网页 · 选购向导',
       'Browser · shopping guide',
-      '能说清预算、用途和常用网络。',
-      'You know the budget, intended use and usual network.',
+      '看懂了两年的总价和流量限制。',
+      'You know the two-year total and the data limit.',
     ],
     'buy#ask': [
       '商家网页',
@@ -62,6 +62,7 @@ export function detail(s, en) {
       '服务正常，客户端真实请求通过目标入口。',
       'Service is active and a new request uses the intended entry.',
     ],
+    plan: ['路线页','Plan', '用户确认用途和设备。','User confirms goal and devices.'],
     'first-vps': [
       'VPS 和客户端',
       'VPS and client',
@@ -96,36 +97,23 @@ export function brief(p, en) {
   if (p.kind === 'buy')
     return [
       t('购前候选，禁止用于实机验收', 'Pre-purchase only. Exclude from server acceptance.'),
-      [
-        b.city,
-        b.carrier,
-        b.region,
-        b.usage,
-        b.people + t(' 人', ' users'),
-        b.budget + ' ' + b.currency,
-        b.gb + ' GB',
-      ].join(' · '),
       t(
-        '0 表示未知。请核对商家原文、日期和退款条款。比较两年费用，分开说明价格和线路表现。',
-        'Zero means unknown. Verify dated terms and refunds. Compare two-year prices separately from network performance.',
+        '直接读公开报价，核对续费、流量和退款条件。分别说明两年费用和线路实测。',
+        'Read public offers. Check renewal, data caps and refunds. Separate two-year cost from route measurements.',
       ),
       ...compare(p, en)
-        .filter((x) => x.o.url || x.o.price || x.o.renew || x.o.quota || x.m.runs.length)
-        .map(({ id, o, notes, total }) =>
-          [
-            id,
-            publicLink(o.url),
-            t('首年 ', 'First year ') + (o.price || '—'),
-            t('次年 ', 'Renewal ') + (o.renew || '—'),
-            t('两年合计 ', 'Two years ') + (total === null ? '—' : total + ' ' + b.currency),
-            t('每月 ', 'Monthly ') + (o.quota || '—') + ' GB',
-            ...notes,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        ),
-      t('已选编号 ', 'Selected ') + (b.chosen || '—'),
+        .filter(x => x.total !== null)
+        .map(({ id, total }) => id + t(' · 旧报价两年合计 ', ' · Previous two-year quote ') + total + ' ' + b.currency),
+      ...(p.data?.runs[0]?.rows || []).map(({ target }) => target + ' · TCP ' +
+        metrics(p, target).windows.map(w => w.ok + '/' + w.n).join(' · ')),
     ].join('\n')
+  if (!p.confirmed) return [
+    ...(p.paidUntil ? [t('退款期限 ', 'Refund deadline ') + [p.paidUntil,p.refundTime,p.refundZone].filter(Boolean).join(' ')] : []),
+    t('设备与用途待确认。不要假设操作系统、协议、网络或端口。', 'Device and goal unconfirmed. Do not assume an OS, transport, network or port.'),
+    t('先确认用户希望哪些设备在哪些网络下可用。', 'Ask which devices should work on which networks.'),
+    ...outcomes(p, en).map(row => row.join(' · ')),
+    serverText(p.server,en),
+  ].join('\n')
   const v = audit(p, en)
   return [
     v.title,
@@ -134,9 +122,12 @@ export function brief(p, en) {
     ...fields
       .filter(([k]) => k !== 'exit' || p.a.goal !== 'lan')
       .map(([k, x, y, opts]) => t(x, y) + ' · ' + opts.find((o) => o[0] === p.a[k])[en ? 2 : 1]),
-    p.transport.toUpperCase() + ' ' + p.port + ' · ' + p.network,
+    ...(usesPhone(p) ? [p.cellular === 'wifi' ? t('只用 Wi-Fi', 'Wi-Fi only') :
+      p.cellular === 'required' ? t('要求移动数据可用', 'Mobile data required') : t('确认是否需要移动数据', 'Confirm mobile data needs')] : []),
+    ...(p.status.ports === 'pass' ? [t('用户填报的服务监听 ', 'Reported listener ') + p.transport.toUpperCase() + ' ' + p.port] : []),
+    ...outcomes(p, en).map(row => row.join(' · ')),
     t('退款期限 / 续费日 ', 'Refund deadline / renewal ') +
-      (p.paidUntil || '—') +
+      [p.paidUntil || '—',p.refundTime,p.refundZone].filter(Boolean).join(' ') +
       ' / ' +
       (p.renew || '—'),
     t('本机时段起点 ', 'Local period starts ') + p.hours.join(' / '),
@@ -162,7 +153,7 @@ export function brief(p, en) {
 export function report(p, en) {
   const q = journey(p, en)
   return [
-    '# VPS Field Guide 4.1 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
+    '# VPS Field Guide 5.0 · ' + (p.kind === 'buy' ? q.title : audit(p, en).title),
     new Date().toISOString(),
     p.savedAt ? (en ? 'Archived on ' : '历史记录日期 ') + p.savedAt : '',
     en
@@ -173,7 +164,7 @@ export function report(p, en) {
       : '',
     brief(p, en),
     evidenceText(p.data, en),
-    ...q.steps.map(
+    ...(p.kind === 'host' && !p.confirmed ? [] : q.steps).map(
       (s, i) => i + 1 + '. [' + s.title + '](' + origin + base + link(s.page, en) + ') ' + s.body,
     ),
   ].join('\n\n')
@@ -194,7 +185,9 @@ export function askAsNeeded(en) {
 export function handoff(p, en) {
   const t = (a, b) => (en ? b : a),
     plan = journey(p, en),
-    s = plan.steps[p.cursor],
+    s = p.kind === 'host' && !p.confirmed && p.cursor > 1
+      ? {title:t('确认设备和用途','Confirm your devices and goal'),page:'plan',body:t('先问实际使用需求。','Ask what needs to work first.')}
+      : plan.steps[p.cursor],
     u = detail(s, en)
   return [
     readGuide(en),

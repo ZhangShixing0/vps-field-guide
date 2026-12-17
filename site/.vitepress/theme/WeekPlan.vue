@@ -26,7 +26,7 @@ async function copy() {
 <template>
   <section class="week-plan" @change="status = ''">
     <div class="week-links">
-      <a class="win-week" :href="windowsBuild ? withBase('/field-windows.zip') : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v4.1.0/field-windows.zip'" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
+      <a class="win-week" :href="windowsBuild ? withBase('/field-windows.zip') : 'https://github.com/ZhangShixing0/vps-field-guide/releases/download/v5.0.0/field-windows.zip'" download>{{ t('下载 Windows 版', 'Download for Windows') }} ↓</a>
       <a v-if="!windowsBuild" href="https://github.com/ZhangShixing0/vps-field-guide/tree/main/tools/windows">{{ t('Windows 源码与构建', 'Windows source and build') }} ↗</a>
       <a :href="withBase(t('/assistant.html?stage=week','/en/assistant.html?stage=week'))">{{ t('让 AI 带我测', 'Check with AI') }} →</a>
     </div>
@@ -41,7 +41,7 @@ async function copy() {
       <img :src="withBase(t('/windows-week.png','/windows-week.en.png'))" loading="lazy" width="858" height="587" :alt="t('首周观察的目标、天数、采样间隔和时区选项','First-week target, duration, sampling interval and time zone')" />
     </details>
     <details class="week-python">
-    <summary>{{ t('macOS、Linux 或 Python 命令行', 'macOS, Linux or Python terminal') }}</summary>
+    <summary>{{ t('生成定时监测命令 · macOS、Linux 或 Windows', 'Generate a monitoring command for macOS, Linux or Windows') }}</summary>
     <a :href="withBase('/field-tools.zip')" download>{{ t('下载 Python 工具包', 'Get Python tools') }} ↓</a>
     <div class="week-options">
       <label>{{ t('电脑', 'Computer') }}

@@ -4,33 +4,39 @@
 
 [简体中文](README.md) · **[English](README.en.md)**
 
-[![When you browse through your VPS, traffic goes from your phone or computer to the server and then to the website.](docs/figures/guide/route.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html)
+[![VPS Field Guide 5.0. Set up a VPN on your own VPS.](docs/figures/guide/cover.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/)
 
-**Run a self-hosted VPN on your first VPS and monitor it from your computer.**<br>
-New to Linux? Follow the guide with your AI assistant, test your evening connection and save a report.
+**A beginner’s guide to a self-hosted VPN, from choosing a VPS to checking your public IP.**<br>
+Follow the illustrated steps or ask AI to guide you. Add monitoring when you need it.
 
-[![Guide](docs/figures/guide/guide.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html) [![AI setup](docs/figures/guide/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new) [![Get help](docs/figures/guide/help.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
+[![Guide](docs/figures/guide/guide.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html) [![AI setup](docs/figures/guide/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick) [![Get help](docs/figures/guide/help.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 
 </div>
 
+**For AI assistants**　Read [AI-START-HERE.md](AI-START-HERE.md) first. Ask where the reader is in the process and wait for one observation at a time.
+
 ## Quick start
 
-You’ll need a Linux VPS you control and a phone or computer. The guides use Ubuntu. [Still shopping? Compare plans first.](https://zhangshixing0.github.io/vps-field-guide/en/buy.html)
+**Prefer an AI walkthrough?** Open [AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=quick), choose where you are, select **Copy prompt** and paste it into your assistant. The prompt asks it to read the guide, give you one step and explain what success looks like. If it can’t open links, attach the [English text guide](https://zhangshixing0.github.io/vps-field-guide/field-guide.en.txt).
 
-**Set up with an AI assistant**
+**Setting it up yourself?** The examples use an Ubuntu server you control. If you already have one, start at step 2.
 
-Open [AI setup](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new), select **Copy prompt** and paste it into your assistant. It asks the assistant to read this project, recommend a setup for your network and guide you through each step.
+1. **[Choose a VPS](https://zhangshixing0.github.io/vps-field-guide/en/buy.html)**. Check renewal prices and the refund deadline. If the provider offers a test endpoint, compare daytime and evening performance from home.
+2. **[Sign in and check the server](https://zhangshixing0.github.io/vps-field-guide/en/unbox.html)**. Try the provider’s web console, then verify SSH key access in a second window. [Test your own server](https://zhangshixing0.github.io/vps-field-guide/en/measure.html) before the refund window closes.
+3. **[Connect one device](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html#build)**. For a device-wide VPN on a network that supports UDP, try [WireGuard](https://zhangshixing0.github.io/vps-field-guide/en/first-vps.html). To check web traffic first, use the FlClash proxy walkthrough for Windows or Android.
+4. **[Verify the connection](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html#verify)**. Open a familiar site and check your public IP. A request that exits directly from the VPS should show its public address. Save the results in a [report](https://zhangshixing0.github.io/vps-field-guide/en/report.html).
+5. **[Add monitoring if you need it](https://zhangshixing0.github.io/vps-field-guide/en/monitor.html)**. If evenings seem slow, record a few days of connections before deciding whether to keep alerts on.
 
-**Follow the guide yourself**
+Keep passwords, private keys and setup QR codes private. Remove addresses and credentials from error messages before sharing them.
 
-- For a device-wide VPN, [set up WireGuard](https://zhangshixing0.github.io/vps-field-guide/en/first-vps.html). Your network must support UDP.
-- Already using FlClash? [Set up a proxy on your VPS and import the profile](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html#access) on Windows or Android.
+<details>
+<summary>Which IP address does a website see?</summary>
 
-Keep passwords, private keys and configuration QR codes private.
+![Your device connects to the VPS. The VPS connects to the website, which sees the server’s public address.](docs/figures/guide/route.en.png)
 
-**Check the connection**
+With split routing, only requests that follow this path use this address. Loading one site tells you nothing about the route another app takes.
 
-Open a familiar site, then [check your public IP](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html#verify). If the test goes through your VPN and exits directly from the VPS, the address should match the VPS’s public IP.
+</details>
 
 ## Personal dashboard
 
@@ -76,9 +82,13 @@ Pick a problem and select what you observed. The guide gives you the next check 
 
 [All FAQs](https://zhangshixing0.github.io/vps-field-guide/en/faq.html) · [Glossary](https://zhangshixing0.github.io/vps-field-guide/en/glossary.html)
 
+Stuck? Choose **Stuck on this step?** at the end of a chapter for a suggestion or a question to copy into your AI chat. You can also [tell us what was unclear](https://github.com/ZhangShixing0/vps-field-guide/issues/new?template=guide-help.md). Feedback is public. Omit addresses and credentials.
+
 ## Tools and resources
 
-[Downloads · v4.1.0](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v4.1.0) · [First-week checks](https://zhangshixing0.github.io/vps-field-guide/en/week.html) · [AI instructions](https://github.com/ZhangShixing0/vps-field-guide/blob/main/AI-START-HERE.md)
+[Downloads · v5.0.0](https://github.com/ZhangShixing0/vps-field-guide/releases/tag/v5.0.0) · [First-week checks](https://zhangshixing0.github.io/vps-field-guide/en/week.html) · [AI instructions](https://github.com/ZhangShixing0/vps-field-guide/blob/main/AI-START-HERE.md)
+
+The Windows apps are unsigned. If your system blocks one, keep protection on and use the Python source instead.
 
 <details>
 <summary>Advanced checks and project resources</summary>

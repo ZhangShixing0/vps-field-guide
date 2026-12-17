@@ -69,7 +69,7 @@ export function drawSummary(canvas, data, en) {
   box(0, 0, 1200, 760, ink)
   for (let i = 0; i < 3; i++) box(60 + i * 13, 64 - i * 8, 8, 10 + i * 8, green)
   text('VPS FIELD GUIDE', 113, 75, 28, green, 700)
-  text(t('线路实测  /  4.1', 'LINE CHECK  /  4.1'), 1140, 75, 26, dim, 600, 420, 'right')
+  text(t('线路实测  /  5.0', 'LINE CHECK  /  5.0'), 1140, 75, 26, dim, 600, 420, 'right')
   const peak = data.windows[2]
   const rate = peak.n ? Math.floor((peak.ok * 1000) / peak.n) / 10 + '%' : '—'
   text(t('晚高峰 TCP 连接成功率', 'Evening TCP success'), 60, 146, 32, white, 600)

@@ -2,6 +2,20 @@
 const paths = [
   {
     id: 'all-timeout',
+    example: {
+      title: [
+        "一排红字，为什么网页还能用？",
+        "Why can every test fail while pages load?",
+      ],
+      situation: [
+        "假设三个节点同时变红，两个常用网站却都能打开。打开客户端的「连接」，刷新其中一个网页，按域名找到刚才那条请求。如果它确实走了所选节点，先保留配置，看看三个节点是否共用一个失效的测速网址。",
+        "Suppose three tests turn red together, but two familiar websites still load. Open Connections in the app, refresh one site and find its domain. If the new request used the selected node, keep the profile and check whether all three tests rely on the same unavailable URL.",
+      ],
+      check: [
+        "如果记录显示 DIRECT，这次网页是直连的。换一个按你的规则应该走代理的网站再试。",
+        "If the entry says DIRECT, the page bypassed the proxy. Try a site your rules normally send through it.",
+      ],
+    },
     icon: 'M3 12h5l3-8 3 16 3-8h4',
     title: ['所有节点都显示 Timeout', 'All connections time out'],
     heading: ['所有节点都超时，怎么判断哪里出了问题？', 'Why do all my connections time out?'],
@@ -48,6 +62,20 @@ const paths = [
   },
   {
     id: 'one-timeout',
+    example: {
+      title: [
+        "换节点后能打开，问题就出在服务器吗？",
+        "If switching helps, is the server at fault?",
+      ],
+      situation: [
+        "例如手机连家里 Wi-Fi 时，A 能打开网页，B 超时。先留着 A。手机切到移动数据后，只重试 B 和同一个网页。如果 B 能用，把这两次结果放在一起看，先查家庭网络下的差异。",
+        "For example, profile A works on home Wi-Fi and B times out. Keep A. On the same phone, switch to mobile data and retry B with the same page. If it works, focus on the difference between those two networks.",
+      ],
+      check: [
+        "两种网络下 B 都失败，就核对 B 当前使用的地址、端口和协议。A 用 TCP、B 用 UDP 时，即使端口号相同，A 的结果也代替不了 B。",
+        "If B fails on both networks, check its active address, port and protocol. TCP and UDP can share a port number and still behave differently.",
+      ],
+    },
     icon: 'M4 5h16v5H4zM4 14h10v5H4zM7 7.5h1M7 16.5h1m9-2 4 4m0-4-4 4',
     title: ['只有一个节点超时', 'One connection times out'],
     heading: ['一个节点显示 Timeout，还能用吗？', 'Can I still use a node that says “Timeout”?'],
@@ -106,6 +134,20 @@ const paths = [
   },
   {
     id: 'connected-no-internet',
+    example: {
+      title: [
+        "浏览器报的哪一句话最有用？",
+        "Which browser message matters?",
+      ],
+      situation: [
+        "如果两个网站都提示「找不到服务器 IP 地址」，先看客户端能否解析这两个域名。只有一个域名报错，先核对拼写，换同一网站的首页再试。保留原来的 DNS 设置，记下错误原文。",
+        "If both sites say “Server IP address could not be found”, check whether the client can resolve their names. For one failing domain, check the spelling and try that site’s home page. Save the exact error before changing DNS settings.",
+      ],
+      check: [
+        "看到 403 则已有网站或中间服务返回了拒绝访问的响应。先核对网址和登录状态。遇到证书警告就停下，别跳过验证。",
+        "With HTTP 403 a site or intermediary returned a refusal. Check the URL and sign-in state. Stop at a certificate warning and keep verification enabled.",
+      ],
+    },
     icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',
     title: ['显示已连接，网页打不开', 'Connected but no internet'],
     heading: ['VPN 已连接，为什么打不开网页？', 'Why can’t I load pages when my VPN is connected?'],
@@ -152,6 +194,20 @@ const paths = [
   },
   {
     id: 'unexpected-ip',
+    example: {
+      title: [
+        "网页显示海外，DNS 一栏却在本地",
+        "The page sees the VPS but DNS looks local",
+      ],
+      situation: [
+        "假设你只给浏览器设置了代理。普通网页看到 VPS，DNS 一栏显示当地运营商，这两件事可以同时发生。前者记录网页请求从哪里来，后者记录谁替你查询域名。",
+        "Suppose only the browser uses a proxy. A page can see your VPS while the DNS test names a local provider. The first result describes the web request. The second shows who looked up the domain.",
+      ],
+      check: [
+        "如果你希望连域名查询也走指定路径，打开新的 DNS 测试，核对浏览器的安全 DNS 和客户端的解析设置。只需记下哪些符合预期，别把整张截图发出去。",
+        "If name lookups should follow a specific path too, run a fresh DNS test and compare it with the browser’s secure DNS and client settings. Record which results matched without sharing the screenshot.",
+      ],
+    },
     icon: 'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     title: ['全局模式仍显示本地 IP', 'Global mode shows a local IP'],
     heading: [
@@ -201,6 +257,20 @@ const paths = [
   },
   {
     id: 'phone-desktop',
+    example: {
+      title: [
+        "手机和电脑，究竟差在哪里？",
+        "What differs between the two devices?",
+      ],
+      situation: [
+        "例如同一个 Wi-Fi 下，手机能用，电脑不行。先看两端当前生效的配置名称和更新时间。下载了新文件、应用仍选着旧文件，就会出现这种情况。",
+        "For example, the phone works on the same Wi-Fi where the computer fails. Compare the active profile names and update times. The computer may still be using the old file even after a new download.",
+      ],
+      check: [
+        "如果是 WireGuard，核对两台设备各有自己的配置。两台共用一份时，可能刚连上手机，电脑就掉了。不要用手机的私钥覆盖电脑。",
+        "With WireGuard, check that each device has its own profile. Sharing a key can make one device lose connectivity when the other starts sending. Keep the phone’s private key off the computer.",
+      ],
+    },
     icon: 'M3 4h16v5M3 4v13h8m-6 3h6m3-9h7v10h-7zM17 18h1',
     title: ['电脑和手机只有一个能用', 'Only one device works'],
     heading: ['手机和电脑只有一个能用，怎么找原因？', 'Why does the VPN work on just one device?'],
@@ -221,8 +291,8 @@ const paths = [
         'pc',
         ['只有电脑能打开', 'Only the computer works'],
         [
-          '先确认手机是否使用同一份当前配置，然后只在手机上切换 Wi-Fi 和移动数据做对照。',
-          'Check the active phone profile matches, then compare Wi-Fi and mobile data on that phone.',
+          '确认手机连接同一服务。WireGuard 每台设备单独配置。只在手机上切换 Wi-Fi 和移动数据做对照。',
+          'Check the phone uses the same service, with its own profile for WireGuard. Compare Wi-Fi and mobile data on that phone.',
         ],
       ],
       [
@@ -247,6 +317,20 @@ const paths = [
   },
   {
     id: 'evening-slow',
+    example: {
+      title: [
+        "晚上八点卡了十分钟，怎么读记录？",
+        "How do I read a ten-minute evening slowdown?",
+      ],
+      situation: [
+        "举个例子。下午 30 次连接全成功，晚上 30 次里有 3 次失败。晚上失败的是 3 次 TCP 建连，另外 27 次有各自的耗时。把失败次数和成功时的等待时间分开看。",
+        "For example, all 30 afternoon attempts worked. Three of 30 evening TCP connections failed, leaving 27 timings. Count the failures separately from the time successful connections took.",
+      ],
+      check: [
+        "对照卡顿时间。如果同一分钟连家里的路由器也异常，先靠近路由器或用网线复测。如果本地一直平稳，第二晚再测同一台 VPS，看看是不是总在这个时段变慢。",
+        "Compare the times with your router checks. If the router also struggled, try again nearby or over Ethernet. If local checks stayed steady, repeat on the same VPS the next evening to see whether the slowdown returns.",
+      ],
+    },
     icon: 'M2 18h20M4 13l5-5 4 5 7-9m-6 0h6v6',
     title: ['白天很快，晚上很慢', 'Slow only in the evening'],
     heading: ['VPS 只有晚高峰变慢，怎么复测？', 'How can I check evening slowdowns on a VPS?'],
@@ -293,6 +377,20 @@ const paths = [
   },
   {
     id: 'ssh-login',
+    example: {
+      title: [
+        "窗口里出现 password，应该输入哪一个？",
+        "Which password is the terminal asking for?",
+      ],
+      situation: [
+        "看到 Enter passphrase for key，电脑正在解锁你选的私钥。看到 user@host’s password，远端在问该系统账号的密码。这两处都用不到购买 VPS 时登录商家网站的密码。",
+        "“Enter passphrase for key” unlocks the selected key on your computer. “user@host’s password” asks for the remote account password. Keep your billing account password out of both prompts.",
+      ],
+      check: [
+        "如果目标是只用密钥登录，第二种提示就是暂停的信号。先从仍能用的窗口核对账户、公钥和认证设置。出现主机身份变化警告时，通过商家控制台核实指纹再继续。",
+        "For a key-only test, pause at the second prompt. Use your working session to check the account, public key and authentication settings. Verify any changed host fingerprint through a trusted provider console before continuing.",
+      ],
+    },
     icon: 'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',
     title: ['SSH 突然登录不上', 'SSH sign-in stopped working'],
     heading: ['VPS 的 SSH 登录失败，先检查什么？', 'What should I check when SSH sign-in fails?'],
@@ -339,6 +437,20 @@ const paths = [
   },
   {
     id: 'after-ip-change',
+    example: {
+      title: [
+        "新地址已经保存，为什么还在连旧地址？",
+        "Why does the client still use the old address?",
+      ],
+      situation: [
+        "比如电脑已恢复，手机却仍在连接旧地址。打开手机正在使用的配置，核对节点里的服务器地址，再看刚发起的那条连接。订阅更新后旧地址又回来，就先查订阅源里的值。",
+        "Suppose the computer works again but the phone still contacts the old address. Check the server in the phone’s active profile against a fresh connection. If refreshing the subscription restores the old address, check its source.",
+      ],
+      check: [
+        "如果节点里写的是域名，先核对它现在解析到哪里。保留原来用于验证证书的名称。入口换了，网站看到的固定上游出口仍然可能不变。",
+        "For a hostname, check where it currently resolves. Preserve the name used for certificate checks. The website may still see the same upstream exit after an entry change.",
+      ],
+    },
     icon: 'M21 5v6h-6m-12 8v-6h6M4 8a9 9 0 0 1 16-1l1 4M3 13l1 4a9 9 0 0 0 16-1',
     title: ['换了 IP 还是连不上', 'Still offline after an IP change'],
     heading: ['VPS 换了 IP，为什么还是连不上？', 'Why am I still offline after a VPS IP change?'],
@@ -386,11 +498,12 @@ const paths = [
 ]
 
 export const routes = paths.map(
-  ({ id, title, heading, icon, intro, first, choices, limit, verify, read, evidence }) => ({
+  ({ id, title, heading, icon, example, intro, first, choices, limit, verify, read, evidence }) => ({
     id,
     title,
     heading,
     icon,
+    example,
     intro: intro ?? first,
     first,
     limit,

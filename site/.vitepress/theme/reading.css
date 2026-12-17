@@ -1,5 +1,5 @@
 /* A light reading surface alongside the original dark measurement panel. */
-:root:has(.lesson:not(.night)) {
+:root:has(.lesson:not(.night), .board:not(.night)) {
   --vp-c-bg: #fff;
   --vp-nav-bg-color: #fff;
   --vp-c-bg-alt: #f5f7f6;
@@ -245,8 +245,7 @@
 .read-main {
   overflow-wrap: anywhere;
 }
-.lesson :is(button, a, input, select, summary, textarea):focus-visible,
-.board .start-path a:focus-visible {
+.lesson :is(button, a, input, select, summary, textarea):focus-visible {
   outline: 3px solid #279977;
   outline-offset: 3px;
 }
@@ -286,8 +285,7 @@
 }
 .lesson .vp-doc > h2:first-child,
 .lesson .vp-doc > a[id]:first-child + h2,
-.lesson .vp-doc > p:first-child:has(> a[id]:only-child) + h2,
-.lesson .buy-flow h2 {
+.lesson .vp-doc > p:first-child:has(> a[id]:only-child) + h2 {
   border: 0;
   padding: 0;
   margin: 0 0 16px;
@@ -365,9 +363,8 @@
   margin: 0;
 }
 .read-after {
-  margin: 44px 0 0;
+  margin: 0;
   padding: 22px 0;
-  border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -486,11 +483,6 @@
 .lesson .guide .stepfocus {
   scroll-margin-top: 140px;
 }
-.lesson .guide .buy-flow h2 {
-  margin: 0 0 16px;
-  padding: 0;
-}
-
 .lesson .guide input[type='file'] {
   display: block;
   margin: 7px 0;
@@ -507,46 +499,6 @@
 .lesson .guide .task > strong {
   display: block;
 }
-.skip-to {
-  display: flex;
-  gap: 22px;
-  flex-wrap: wrap;
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
-.skip-to a {
-  display: inline-flex;
-  align-items: center;
-  color: var(--pine);
-  font-size: 15px;
-  font-weight: 600;
-  min-height: 44px;
-}
-.skip-to a:hover {
-  text-decoration: underline;
-}
-.lesson .step-result {
-  padding: 12px 16px;
-  background: var(--wash);
-  border-radius: 8px;
-}
-.lesson .step-result p {
-  font-size: 0.95em;
-  line-height: 1.7;
-  margin: 0;
-}
-.lesson .step-result strong {
-  color: var(--pine);
-}
-.lesson .step-result + p {
-  margin: 12px 0 4px;
-}
-.lesson .step-result + p a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 650;
-}
 .step-depth > summary {
   color: var(--sub);
   font-size: 1em;
@@ -558,7 +510,7 @@
 .step-depth > summary:hover {
   color: var(--pine);
 }
-.lesson .vp-doc > .step-depth + p:has(> a[id]) + h2 {
+.lesson .vp-doc > .step-depth + h2 {
   margin-top: 28px;
   padding-top: 26px;
 }
@@ -693,40 +645,6 @@
   height: 22px;
   width: 22px;
 }
-.lesson .guide .personalize summary {
-  color: var(--sub);
-  font-weight: 550;
-  font-size: 16px;
-}
-.personalize small {
-  font-weight: 400;
-  margin-left: 8px;
-}
-.buy-next {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-.lesson .buy-next a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-}
-.lesson .buy-next a:first-child {
-  background: #07604a;
-  border-radius: 8px;
-  color: white;
-  padding: 0 16px;
-}
-.lesson .buy-next a:hover {
-  text-decoration: underline;
-}
 .lesson .guide .sample,
 .lesson .guide .win {
   color: var(--sub);
@@ -735,89 +653,8 @@
   min-height: 44px;
   overflow-wrap: anywhere;
 }
-.lesson .guide .inputs label {
-  font-size: 16px;
-}
 .lesson :is(a, button, summary) {
   touch-action: manipulation;
-}
-.board .start-path {
-  background: #fff;
-  color: #152922;
-  padding: 54px 0 62px;
-}
-.board .path-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-.board .path-head h2 {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.4;
-  font-size: clamp(25px, 2.2vw, 35px);
-}
-.board .path-head a {
-  color: #06634e;
-  font-weight: 600;
-  min-height: 44px;
-}
-.board .start-path ol {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.board .start-path li {
-  position: relative;
-}
-.board .start-path li:not(:last-child):before {
-  content: '';
-  position: absolute;
-  left: 34px;
-  top: 17px;
-  width: calc(100% - 34px);
-  height: 1px;
-  background: #c4d8cd;
-}
-.board .start-path li a {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 13px;
-  padding-right: 16px;
-  font-size: 18px;
-  font-weight: 680;
-  line-height: 1.5;
-}
-.board .start-path li b {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #e4f4ea;
-  color: #04624d;
-  font-size: 16px;
-}
-.board .start-path li a:hover b {
-  background: #075b46;
-  color: white;
-}
-.board .start-path li a:hover span {
-  color: #04624d;
-}
-.board .start-path li small {
-  display: block;
-  font-weight: 400;
-  font-size: 15px;
-  color: #56665f;
-  line-height: 1.5;
-  margin-top: 4px;
 }
 .board .study .caption p {
   font-size: 16px;
@@ -888,33 +725,6 @@
   .read-width {
     width: min(740px, 100% - var(--gutter) * 2);
   }
-  .board .start-path ol {
-    grid-template-columns: 1fr;
-  }
-  .board .start-path li a {
-    flex-direction: row;
-    gap: 18px;
-    padding: 0 0 23px;
-  }
-  .board .start-path li:last-child a {
-    padding-bottom: 0;
-  }
-  .board .start-path li:not(:last-child):before {
-    left: 16px;
-    top: 34px;
-    width: 1px;
-    height: calc(100% - 34px);
-  }
-  .board .start-path li b {
-    flex-shrink: 0;
-  }
-  .board .start-path {
-    padding: 35px 0;
-  }
-  .board .path-head {
-    margin-bottom: 20px;
-    gap: 2px;
-  }
 }
 @media (max-width: 620px) {
   .lesson {
@@ -973,21 +783,8 @@
   .lesson .guide .notice {
     padding: 12px 14px;
   }
-  .lesson .buy-next {
-    gap: 6px 14px;
-    margin-top: 12px;
-  }
-  .lesson .buy-next a {
-    font-size: 14px;
-  }
-  .lesson .buy-next a:first-child {
-    padding: 0 12px;
-  }
   .lesson .guide .filebar > summary {
     font-size: 13px;
-  }
-  .lesson .guide .inputs {
-    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1010,4 +807,39 @@
   .read-width {
     width: 100%;
   }
+}
+
+/* Two short quotes fit together even on a narrow phone. */
+.lesson .vp-doc .buy-pick ~ table {
+  display: table;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 1em;
+}
+.lesson .vp-doc .buy-pick ~ table :is(td,th) {
+  min-width: 0;
+  vertical-align: middle;
+  padding: .65em .9em;
+}
+.lesson .vp-doc .buy-pick ~ table td:last-child {font-weight: 700}
+.lesson .vp-doc .buy-pick ~ table tr:last-child td:last-child {
+  color: var(--pine);
+  background: var(--wash);
+}
+.lesson .guide .record-tool .check-count {
+  font-variant-numeric: tabular-nums;
+  padding: 10px 14px;
+  border-radius: 7px;
+  background: var(--wash);
+  color: var(--pine);
+  font-weight: 600;
+}
+@media (max-width: 680px) {
+  .lesson .vp-doc .buy-pick ~ table {font-size: 15px; margin: 16px 0}
+  .lesson .vp-doc .buy-pick ~ table :is(th,td) {padding: .7em .4em}
+  .lesson .vp-doc .buy-pick ~ table th {font-size: 14px; line-height: 1.4}
+  .lesson .guide label.checkline {display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch}
+  .lesson .guide label.checkline select {box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0}
+  .lesson .guide .preferences fieldset {display: flex; flex-wrap: wrap; gap: 8px}
+  .lesson .guide .preferences fieldset label {width: auto; flex: auto; margin: 0}
 }

@@ -20,48 +20,31 @@ const requested = ref(false)
 </script>
 
 <template>
-  <main class="monitor-page">
-    <section class="showcase">
-      <div class="frame hero">
-        <div>
-          <div class="wordmark">
-            <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28">
-              <path fill="currentColor" d="M1 9 16 1l15 8-15 8zM1 16l4-2 11 6 11-6 4 2-15 8zM1 23l4-2 11 6 11-6 4 2-15 8z"/>
-            </svg>Field Monitor
-          </div>
-          <div class="message">
-            <slot name="heading" />
-          </div>
-          <p class="lead">{{ t('测电脑到 VPS 的连接只需 IP 和一个已开放的端口，无需服务器密码。', 'For the first check, enter your VPS IP and an open port in the app. No server password required.') }}</p>
-          <div class="actions">
-            <a class="solid" href="#start">{{ t('接入我的 VPS', 'Connect my VPS') }} ↓</a>
-            <a class="outline demo" :href="demo" target="_blank" rel="noopener noreferrer">{{ t('打开示例面板', 'Try the demo') }} ↗</a>
-          </div>
-        </div>
-        <figure>
-          <a :href="demo" target="_blank" rel="noopener noreferrer">
-            <picture>
-              <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" :srcset="t(zhStill, enStill)">
-              <source media="(prefers-reduced-motion: reduce)" :srcset="t(zhFull, enFull)">
-              <source media="(max-width: 560px)" :srcset="t(zhPhone, enPhone)">
-              <img :src="t(zhPanel, enPanel)" :alt="t('查看 Field Monitor 示例面板，比较本机连接和主备出口', 'Open the Field Monitor demo to compare local connections and exit IPs')" fetchpriority="high">
-            </picture>
-          </a>
-          <figcaption>{{ t('示例数据 · 本页不会连接你的 VPS', 'Sample data · This page never contacts your VPS') }}</figcaption>
-        </figure>
+  <div class="monitor-page">
+    <div class="actions">
+      <a class="solid" href="#start">{{ t('下载和使用方法', 'Download and setup') }} ↓</a>
+      <a class="outline demo" :href="demo" target="_blank" rel="noopener noreferrer">{{ t('打开示例面板', 'Try the demo') }} ↗</a>
+    </div>
+    <figure>
+      <a :href="demo" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" :srcset="t(zhStill, enStill)">
+          <source media="(prefers-reduced-motion: reduce)" :srcset="t(zhFull, enFull)">
+          <source media="(max-width: 560px)" :srcset="t(zhPhone, enPhone)">
+          <img :src="t(zhPanel, enPanel)" :alt="t('查看 Field Monitor 示例面板，比较本机连接和主备出口', 'Open the Field Monitor demo to compare local connections and exit IPs')" fetchpriority="high">
+        </picture>
+      </a>
+      <figcaption>{{ t('示例数据 · 本页不会连接你的 VPS', 'Sample data · This page never contacts your VPS') }}</figcaption>
+    </figure>
+    <section id="start">
+      <h2 id="install">{{ t('在电脑上开始监测', 'Start on your computer') }}</h2>
+      <p>{{ t('在电脑上下载并解压。手机可以看示例，实际监测时电脑需要保持运行。', 'Download and extract the app on your computer. You can explore the demo on a phone. Live checks need a computer that stays awake.') }}</p>
+      <div class="actions">
+        <a v-if="windows" class="solid" :href="withBase('/field-monitor-windows.zip')" download @click="requested = true">{{ t('下载 Windows 版', 'Windows app') }} ↓</a>
+        <a class="outline" :href="withBase('/field-monitor.zip')" download @click="requested = true">{{ t('Python 源码版', 'Python source') }} ↓</a>
       </div>
-    </section>
-    <section class="frame install" id="start">
-      <div>
-        <h2>{{ t('在电脑上开始监测', 'Start on your computer') }}</h2>
-        <p>{{ t('任选一个版本，下载后解压。手机可以看示例，实际监测需要电脑保持运行。', 'Download and extract one version. You can explore the demo on a phone. Live checks need a computer that stays awake.') }}</p>
-        <div class="actions">
-          <a v-if="windows" class="solid" :href="withBase('/field-monitor-windows.zip')" download @click="requested = true">{{ t('下载 Windows 版', 'Windows app') }} ↓</a>
-          <a class="outline" :href="withBase('/field-monitor.zip')" download @click="requested = true">{{ t('Python 源码版', 'Python source') }} ↓</a>
-        </div>
-        <StarLink v-if="requested" context="monitor" />
-        <p class="caution" v-if="windows">{{ t('Windows 版未签名。遇到安全拦截请勿绕过，可改用源码版。', 'The Windows app is unsigned. If blocked, use the source version. Keep security checks on.') }}</p>
-      </div>
+      <StarLink v-if="requested" context="monitor" />
+      <p class="caution" v-if="windows">{{ t('Windows 版未签名。遇到安全拦截请勿绕过，可改用源码版。', 'The Windows app is unsigned. If blocked, use the source version. Keep security checks on.') }}</p>
       <ol>
         <li>
           <h3>{{ t('启动本机面板', 'Open the local dashboard') }}</h3>
@@ -77,12 +60,12 @@ const requested = ref(false)
         </li>
         <li>
           <h3>{{ t('等第一轮结果', 'Read the first check') }}</h3>
-          <p>{{ t('查看「我的电脑 → VPS」。保留启动窗口，电脑休眠时会暂停测线和提醒。启动链接含临时凭证，请勿分享。', 'Look for the PC to VPS chart. Leave the launcher open. Checks and alerts pause during sleep. Keep the launch link private as it contains a temporary credential.') }}</p>
+          <p>{{ t('先看「我的电脑 → VPS」有没有第一条记录。其他卡片还空着也正常。启动窗口可以最小化，电脑休眠会暂停采集。启动链接含临时凭证，请勿分享。', 'Check for one PC-to-VPS result. Other cards can stay blank. Minimize the launcher and keep your PC awake. The launch link contains a temporary credential. Keep it private.') }}</p>
         </li>
       </ol>
     </section>
-    <section class="frame learn">
-      <h2>{{ t('晚上变慢了，先看哪里？', 'Where does the evening slowdown start?') }}</h2>
+    <section>
+      <h2 id="evening">{{ t('晚上变慢了，先看哪里？', 'Where does the evening slowdown start?') }}</h2>
       <div class="notes">
         <div>
           <h3>{{ t('电脑到 VPS', 'Computer to VPS') }}</h3>
@@ -90,7 +73,7 @@ const requested = ref(false)
         </div>
         <div>
           <h3>{{ t('VPS 到三网', 'VPS to carrier networks') }}</h3>
-          <p>{{ t('选配 SSH 后可看服务器负载，再添加获准使用的联通、电信和移动测点。这里的延迟从服务器测起。', 'Optionally configure SSH for server load and add authorized targets on China Unicom, Telecom and Mobile. These checks start at the VPS.') }}</p>
+          <p>{{ t('选配 SSH 后再填获准使用的三网测点。起点是 VPS。海外机器测官网只要 1 毫秒？先核对测到的是不是附近的缓存服务器。', 'After SSH setup, add approved carrier targets. Tests start at the VPS. A 1 ms reply from an overseas site might come from a nearby cache. Check the actual destination.') }}</p>
         </div>
         <div>
           <h3>{{ t('主备出口与提醒', 'Exit checks and alerts') }}</h3>
@@ -98,63 +81,25 @@ const requested = ref(false)
         </div>
       </div>
       <a class="setup-link" :href="withBase(t('/komari.html','/en/komari.html'))">{{ t('跟着图文教程或 AI 设置监控和提醒', 'Set up monitoring and alerts with the guide or AI') }} →</a>
+      <h2 id="when-to-stop">{{ t('看到空白或红块怎么办？','What if a sample is missing or red?') }}</h2>
+      <p>{{ t('先对时间。合上电脑后空了两小时，这段没有记录。电脑醒着时连续失败，先用原来的设备打开常用网页，再试一次同一端口。网页能打开，就先检查测点和端口是否选对。', 'Match the gap to the clock. Two hours with the lid closed may mean no samples. For repeated failures while awake, load a familiar page and retry the same port. If the page also fails, check the connection you use every day.') }}</p>
+      <p>{{ t('想结束这次测试，回到启动窗口，输入 Q 退出。分享记录前，遮住服务器地址、出口和启动链接。','Enter Q in the launcher to end the run. Remove server and exit addresses and launch links before sharing results.') }}</p>
       <p class="credit">{{ t('界面设计参考了 ', 'Design inspired by ') }}<a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari</a>{{ t('。本机面板可独立运行。', '. Field Monitor runs independently on your computer.') }}</p>
     </section>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-.monitor-page { --mint:#69edca; --line:#284251; --ink:#f0f7ff; background:#0a121e; color:var(--ink); font-size:16px; line-height:1.75; overflow-wrap:anywhere }
-.frame { width:min(1200px, 89%); margin:auto }
-.showcase { background:radial-gradient(ellipse at 8% 0%, #10373b, transparent 61%), radial-gradient(ellipse at 97% 10%, #142f4c, transparent 55%), #0b1622; border-bottom:1px solid var(--line) }
-.hero,.install { display:grid; grid-template-columns: 40fr 56fr; gap:6%; align-items:center; padding:clamp(40px,5vw,80px) 0 }
-.wordmark { color:var(--mint); display:flex; align-items:center; gap:10px; font-size:20px; font-weight:670; letter-spacing:-.03em; margin-bottom:24px }
-.message :deep(h1) { line-height:1.14; font-size:clamp(34px,3.95vw,56px); letter-spacing:-.038em; font-weight:730; color:var(--ink); margin:0 0 20px; text-wrap:balance }
-.message :deep(.header-anchor) { display:none }
-.monitor-page p,.message :deep(p) { color:#bdd0df; margin:10px 0 0 }
-.message :deep(p) { font-size:18px; line-height:1.72; color:#e4f3ff }
-.monitor-page p.lead { margin-top:16px }
-.actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px }
-.actions a { display:flex; align-items:center; justify-content:center; padding:12px 19px; border-radius:9px; font-size:16px; font-weight:650; line-height:1.5 }
-.solid { color:#062822; background:var(--mint) }
-.outline { color:#f1fffa; background:#142536; box-shadow:inset 0 0 0 1px #426171 }
-.actions a:hover { background:white; color:#0b2230 }
-.monitor-page :is(a,summary):focus-visible { outline:3px solid #ffcb85; outline-offset:4px }
-figure { margin:0; min-width:0 }
-figure a,figure img { width:100%; display:block; border-radius:14px }
-figure img { border:1px solid #33505e; box-shadow:0 18px 60px #040a1280 }
-figcaption { color:#abc4d4; font-size:14px; text-align:center; margin-top:14px }
-.install { align-items:start; scroll-margin-top:60px }
-h2 { font-size:clamp(25px,2.25vw,33px); letter-spacing:-.025em; line-height:1.32; font-weight:670; margin-bottom:16px; text-wrap:balance }
-h3 { font-size:19px; font-weight:630; line-height:1.45 }
-.monitor-page p.caution,.monitor-page p.credit { font-size:14px; color:#a4bbce; margin-top:20px }
-ol { list-style:none; padding:0; margin:0; counter-reset:step }
-li { position:relative; padding-left:54px; counter-increment:step }
-li + li { margin-top:26px }
-li::before { content:counter(step,decimal-leading-zero); font:600 16px/1.6 var(--vp-font-family-mono); position:absolute; top:0; left:0; color:var(--mint); border-top:2px solid; width:34px }
-code { color:#fff; font-size:.94em; overflow-wrap:anywhere }
-summary,.setup-link,.credit a { color:var(--mint); text-underline-offset:4px; text-decoration:underline; cursor:pointer }
-summary,.setup-link { display:list-item; padding:10px 0; min-height:44px }
-.setup-link { display:inline-block; margin-top:22px; font-weight:620 }
-.learn { border-top:1px solid var(--line); padding:56px 0 }
-.notes { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; margin-top:32px }
-.notes h3 { color:#9ddaff }
-@media(max-width:950px) {
-  .hero,.install,.notes { grid-template-columns:100%; gap:30px }
-  .frame { max-width:690px }
-  .hero { padding:38px 0 30px }
-  .wordmark { margin-bottom:16px }
-  .actions { margin-top:20px }
-  .actions a { flex:auto; padding:12px; font-size:15px }
-  .message :deep(p) { font-size:17px }
-  .learn { padding:36px 0 }
-  .notes { gap:22px; margin-top:24px }
-}
-@media(max-width:560px) {
-  .message :deep(h1) { font-size:clamp(26px,7.5vw,36px) }
-  .actions { gap:9px }
-  .actions a { padding:12px 7px }
-  li { padding-left:38px }
-  li::before { width:25px }
-}
+.monitor-page .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin:18px 0 }
+.monitor-page .actions a { display:inline-flex; align-items:center; min-height:44px; font-size:16px; font-weight:600 }
+.monitor-page .actions .solid { border-radius:8px; padding:8px 16px; background:var(--pine); color:var(--paper); text-decoration:none }
+.monitor-page .actions .solid:hover { opacity:.88 }
+.monitor-page figure { margin:20px 0 28px }
+.monitor-page figure img { display:block; width:100%; border-radius:12px }
+.monitor-page :is(figcaption,p.caution,p.credit) { margin-top:10px; font-size:14px; color:var(--sub); line-height:1.7 }
+.monitor-page figcaption { text-align:center }
+.monitor-page h2 { font-size:clamp(22px,1.76vw,28px); line-height:1.45; margin:32px 0 14px; letter-spacing:-.02em }
+.monitor-page h3 { margin:18px 0 6px; line-height:1.55; font-size:18px }
+.monitor-page h3 + p { margin-top:4px }
+.monitor-page summary { color:var(--pine); cursor:pointer; min-height:44px; line-height:1.6; padding-block:8px }
 </style>
