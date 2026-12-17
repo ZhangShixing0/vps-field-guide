@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="12" x2="48" y1="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1b3b65"/><stop offset="1" stop-color="#06132c"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="12" y1="17" x2="31" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76ffdc"/><stop offset="1" stop-color="#00c6d4"/>
+    </linearGradient>
+    <linearGradient id="flight" x1="48" y1="12" x2="29" y2="53" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#53ffde"/><stop offset=".52" stop-color="#23c8ff"/><stop offset="1" stop-color="#3771ff"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="url(#tile)" stroke="#497aa3" stroke-opacity=".45"/>
+  <path fill="url(#wing)" d="M8 17h12c2 0 3.4.9 4.4 2.6L38 44l-3.2 5.8a4.7 4.7 0 0 1-8.2 0z"/>
+  <path fill="#0876af" d="M21.5 40.8l9.2-10.1L38 44l-3.2 5.8a4.7 4.7 0 0 1-8.2 0z"/>
+  <path fill="url(#flight)" d="M22.2 42 39 16c1.3-2 3-3 5.6-3H57L34.8 49.8a4.7 4.7 0 0 1-8.2 0z"/>
+  <path fill="#befffa" fill-opacity=".63" d="M22.2 42 39 16c1.3-2 3-3 5.6-3H57L42 16.6z"/>
+</svg>
