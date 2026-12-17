@@ -6,8 +6,8 @@
 
 [![When you browse through your VPS, traffic goes from your phone or computer to the server and then to the website.](docs/figures/guide/route.en.png)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html)
 
-**Run your own VPN on a single VPS**<br>
-Illustrated guides, AI setup prompts, a personal dashboard and connection reports.
+**Set up a VPN on your first VPS and monitor it from your computer.**<br>
+New to Linux? Follow the guide with your AI assistant, test your evening connection and save a report.
 
 [![Guide](docs/figures/guide/guide.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/beginner-walkthrough.html) [![AI setup](docs/figures/guide/ai.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/assistant.html?stage=new) [![Get help](docs/figures/guide/help.en.svg)](https://zhangshixing0.github.io/vps-field-guide/en/diagnose.html)
 
@@ -34,9 +34,9 @@ Open a familiar site, then [check your public IP](https://zhangshixing0.github.i
 
 ## Personal dashboard
 
-**Field Monitor** checks the connection from your computer to the VPS. You can also track server load, compare latency from the VPS to three carriers, check the primary and backup exit IPs, and get alerts.
+**[Field Monitor](https://zhangshixing0.github.io/vps-field-guide/en/monitor.html)** checks the connection from your computer to the VPS. You can also track server load, compare latency from the VPS to three carriers, check the primary and backup exit IPs, and get alerts.
 
-**[Set up my dashboard](https://zhangshixing0.github.io/vps-field-guide/en/komari.html)** · [Try the demo with sample data](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en)
+**[Download Field Monitor](https://zhangshixing0.github.io/vps-field-guide/en/monitor.html#start)** · [Setup guide](https://zhangshixing0.github.io/vps-field-guide/en/komari.html) · [Try the demo with sample data](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en)
 
 <p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=en"><picture>

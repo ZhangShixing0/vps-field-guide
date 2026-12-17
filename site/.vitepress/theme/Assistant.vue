@@ -1,4 +1,5 @@
 <script setup>
+import StarLink from './StarLink.vue'
 import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { resolveIssue } from '../../../knowledge/routes.mjs'
@@ -337,6 +338,7 @@ onMounted(async () => {
                   >{{ t('手册文本', 'guide text') }}</a
                 >{{ en ? '.' : '。' }}</span
               >
+              <StarLink context="prompt" />
             </div>
           </div>
           <div v-if="manual" class="ac-manual">

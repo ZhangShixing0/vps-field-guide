@@ -1,4 +1,5 @@
 <script setup>
+import StarLink from './StarLink.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { fields, states } from '../../route.mjs'
@@ -36,6 +37,7 @@ const url = (id) => withBase('/' + link(id, en.value))
 const key = 'vfg.21',
   files = ref([fresh(props.mode === 'buy' ? 'buy' : 'host')]),
   idx = ref(0),
+  exported = ref(false),
   ready = ref(false),
   notice = ref(''),
   fallback = ref(''),
@@ -129,6 +131,7 @@ onMounted(() => {
   }
 })
 watch([files, idx], save, { deep: true, flush: 'sync' })
+watch(p, () => { exported.value = false }, { deep: true })
 watch(idx, () => {
   notice.value = ''
   fallback.value = ''
@@ -336,9 +339,11 @@ function calendar(day, what) {
 }
 function visualReport(x) {
   download('vps-report-' + (idx.value + 1) + '.html', renderReport(reportTemplate, reportModel(x, en.value)), 'text/html;charset=utf-8')
+  exported.value = true
 }
 function exportReport(x) {
   download('vps-report-' + (idx.value + 1) + '.md', report(x, en.value))
+  if (x === p.value) exported.value = true
 }
 function startGuide() {
   p.value.planned = true
@@ -865,7 +870,8 @@ function reviewReport() {
           {{ buy ? t('下载对比图表', 'Download comparison') : t('下载验收报告', 'Download report') }} · HTML ↓
         </button>
         <button class="markdown-report" @click="exportReport(p)">{{ t('文字版', 'Text version') }} · Markdown ↓</button>
-        <p class="quiet">{{ t('双击 HTML 文件可离线阅读、切换语言或打印为 PDF。报告包含检测时间和端口，请私下保存。','Open the HTML file offline to change language or print to PDF. Keep it private. It includes test times and ports.') }}</p></template
+        <p class="quiet">{{ t('双击 HTML 文件可离线阅读、切换语言或打印为 PDF。报告包含检测时间和端口，请私下保存。','Open the HTML file offline to change language or print to PDF. Keep it private. It includes test times and ports.') }}</p>
+        <StarLink v-if="exported && !buy" context="report" /></template
       >
       <p v-if="mode === 'buy' && lastServer >= 0">
         <button @click="resumeServer">
