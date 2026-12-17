@@ -1,4 +1,5 @@
 <script setup>
+import StarLink from './StarLink.vue'
 import { useData, withBase } from 'vitepress'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { assessExit, monitorPlan } from '../../follow-up.mjs'
@@ -11,6 +12,7 @@ const t=(zh,english)=>en.value?english:zh
 const ip=reactive({same:'unknown',first:'unknown',second:'unknown'})
 const goal=ref('home')
 const panel = computed(() => monitorPlan('panel', en.value))
+const requested = ref(false)
 const windowsMonitor = import.meta.env.VITE_MONITOR_WINDOWS === '1'
 const prompt=computed(()=>monitorPlan(goal.value,en.value))
 const advice=computed(()=>({
@@ -58,13 +60,14 @@ async function copy(source = 'plan'){
   </section>
   <template v-else>
   <section class="follow monitor-kit">
-    <strong>Field Monitor · 4.1</strong>
+    <strong><a :href="withBase(en ? '/en/monitor.html' : '/monitor.html')">Field Monitor · 4.1 ↗</a></strong>
     <div>{{ t('在本机看服务器资源、三网延迟和主备出口。先打开示例，无需填地址。','See VPS resources, carrier latency and node exits on your computer. Try the example without entering any addresses.') }}</div>
     <div class="monitor-links">
       <a :href="withBase('/monitor-preview.html') + (en ? '?lang=en' : '?lang=zh')" target="_blank" rel="noopener noreferrer">{{ t('打开示例面板', 'Open demo') }} ↗</a>
-      <a v-if="windowsMonitor" :href="withBase('/field-monitor-windows.zip')" download>{{ t('下载 Windows 版', 'Windows app') }} ↓</a>
-      <a :href="withBase('/field-monitor.zip')" download>{{ t('Python 源码版', 'Python version') }} ↓</a>
+      <a v-if="windowsMonitor" :href="withBase('/field-monitor-windows.zip')" download @click="requested=true">{{ t('下载 Windows 版', 'Windows app') }} ↓</a>
+      <a :href="withBase('/field-monitor.zip')" download @click="requested=true">{{ t('Python 源码版', 'Python version') }} ↓</a>
     </div>
+    <StarLink v-if="requested" context="monitor" />
     <details>
       <summary>{{ t('让 AI 一步步带我搭建', 'Walk me through setup with AI') }}</summary>
       <div class="instruction">{{ panel }}</div>
@@ -93,6 +96,7 @@ async function copy(source = 'plan'){
 </template>
 <style scoped>
 .monitor-kit.follow{background:linear-gradient(120deg,#102c30,#101b2c);color:#d9e6f4;margin:0 0 18px;border-color:#32455a}
+.monitor-kit strong a{color:inherit;text-underline-offset:4px}
 .monitor-kit strong{color:#65e4bd;font-size:20px}
 .monitor-kit.follow small,.monitor-kit.follow summary{color:#bce6dc}
 .monitor-kit.follow summary:hover{color:#fff}

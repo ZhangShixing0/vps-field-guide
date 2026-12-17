@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path("tools").resolve()))
 from monitor_build import FILES, pack
 
 out = Path("site/.vitepress/dist")
+for image in ("monitor.png", "monitor.en.png"):
+    (out / image).write_bytes((Path("docs/figures") / image).read_bytes())
 skill = Path("skills/deploy-personal-vps")
 toolkit_docs = tuple(
     name + suffix + ".md"

@@ -8,7 +8,7 @@ import { pages, repo } from './catalog.mjs'
 function write(p, s) {
   const id = p.split('/').pop().slice(0, -3)
   const en = p.startsWith('en/')
-  if (!['index', 'assistant', 'glossary'].includes(id)) {
+  if (!['index', 'assistant', 'glossary', 'monitor'].includes(id)) {
     const { title, intro } = lesson(id, en)
     let body = s.replace(/^# .+\n/, '').trim()
     // The site has a dedicated chapter menu. Keep the repository's own nav in Markdown.
@@ -75,6 +75,17 @@ for (const en of [false, true]) {
       '\n---\n\n<Atlas />',
   )
   for (const [slug, cn, eng] of pages) {
+    if (slug === 'monitor') {
+      const { title, intro } = lesson(slug, en)
+      write(pre + 'monitor.md', [
+        '---', 'layout: page', 'sidebar: false', 'aside: false',
+        'title: ' + JSON.stringify(title), 'description: ' + JSON.stringify(intro), '---',
+        '', '<MonitorPage>', '<template #heading>', '', '# ' + (en ? 'How stable is your VPS at peak hours?' : '到了晚高峰，VPS 还稳吗？'), '',
+        en ? 'Compare afternoon and evening latency in Field Monitor. See failed connections and check both exit IPs.' : '用 Field Monitor 监控面板对比下午和晚上的延迟，查看失败的连接，核对主备节点的出口 IP。',
+        '', '</template>', '</MonitorPage>',
+      ].join('\n'))
+      continue
+    }
     if (slug === 'glossary') {
       const { title, intro } = lesson(slug, en)
       // Keep definitions in the generated Markdown so site search and direct links

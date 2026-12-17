@@ -21,6 +21,6 @@ export default defineConfig({
  themeConfig:{socialLinks:[{icon:'github',link:repo}],search:{provider:'local',options:{locales:{root:{translations:{button:{buttonText:'搜索手册',buttonAriaLabel:'搜索手册'},modal:{noResultsText:'没有找到相关内容',resetButtonTitle:'清空',footer:{selectText:'选择',navigateText:'移动',closeText:'关闭'}}}}},miniSearch:{options:{tokenize:s=>s.toLowerCase().match(/[\u3400-\u9fff]|[a-z0-9]+/g)||[]},searchOptions:{prefix:true,boost:{title:5,titles:3}}}}}},
  transformPageData(p){if(p.relativePath==='404.md')return
  const path=p.relativePath.replace(/^en\//,'').replace(/index\.md$/,'').replace(/\.md$/,'.html'),url=origin+base,canonical=url+(p.relativePath.startsWith('en/')?'en/':'')+path
- p.frontmatter.head=[['link',{rel:'canonical',href:canonical}],...['zh-CN','en','x-default'].map(l=>['link',{rel:'alternate',hreflang:l,href:url+(l==='en'?'en/':'')+path}]),['meta',{property:'og:image',content:url+(p.relativePath.startsWith('en/')?'guide.en.png':'guide.png')}],['meta',{property:'og:title',content:p.title+' · VPS Field Guide'}]]
+ p.frontmatter.head=[['link',{rel:'canonical',href:canonical}],...['zh-CN','en','x-default'].map(l=>['link',{rel:'alternate',hreflang:l,href:url+(l==='en'?'en/':'')+path}]),['meta',{property:'og:image',content:url+(path==='monitor.html'?'monitor':'guide')+(p.relativePath.startsWith('en/')?'.en.png':'.png')}],['meta',{property:'og:title',content:p.title+' · VPS Field Guide'}]]
  }
 })

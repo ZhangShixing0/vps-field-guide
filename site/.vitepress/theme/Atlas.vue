@@ -331,6 +331,7 @@ const trials = computed(() => [
           ['measure', '定时测线', 'Schedule tests'],
           ['report', '验收报告', 'Report'],
           ['week', '首周观察', 'First week'],
+          ['monitor', '监控面板', 'Field Monitor'],
           ['diagnose', '故障排查', 'Troubleshooting'],
           ['faq', '常见问题', 'FAQ'],
           ['glossary', 'VPS 小词典', 'VPS Glossary'],

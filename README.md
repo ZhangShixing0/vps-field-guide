@@ -6,8 +6,8 @@
 
 [![用自己的 VPS 访问网站时，手机或电脑先连到 VPS，再由 VPS 访问网站。](docs/figures/guide/route.png)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html)
 
-**用一台 VPS 自建个人 VPN**<br>
-图文教程、AI 部署指令、监控面板和验收报告。
+**从第一台 VPS 开始，搭建自己的 VPN 和监控面板。**<br>
+没用过 Linux？让 AI 带你一步步搭建，测晚高峰稳不稳，再生成验收报告。
 
 [![在线阅读](docs/figures/guide/guide.svg)](https://zhangshixing0.github.io/vps-field-guide/beginner-walkthrough.html) [![AI 部署](docs/figures/guide/ai.svg)](https://zhangshixing0.github.io/vps-field-guide/assistant.html?stage=new) [![故障排查](docs/figures/guide/help.svg)](https://zhangshixing0.github.io/vps-field-guide/diagnose.html)
 
@@ -34,9 +34,9 @@
 
 ## 个人监控面板
 
-用 **Field Monitor** 查看电脑到 VPS 的连接是否稳定。还可以按需开启服务器负载监控、三网延迟测试、主备节点出口检查和异常提醒。
+用 **[Field Monitor](https://zhangshixing0.github.io/vps-field-guide/monitor.html)** 查看电脑到 VPS 的连接是否稳定。还可以按需开启服务器负载监控、三网延迟测试、主备节点出口检查和异常提醒。
 
-**[搭建自己的监控面板](https://zhangshixing0.github.io/vps-field-guide/komari.html)** · [在线演示（示例数据）](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)
+**[下载监控面板](https://zhangshixing0.github.io/vps-field-guide/monitor.html#start)** · [接入自己的 VPS](https://zhangshixing0.github.io/vps-field-guide/komari.html) · [在线演示（示例数据）](https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh)
 
 <p>
 <a href="https://zhangshixing0.github.io/vps-field-guide/monitor-preview.html?lang=zh"><picture>

@@ -1,4 +1,5 @@
 import ReadingMode from './ReadingMode.vue'
+import MonitorPage from './MonitorPage.vue'
 import AssistantPage from './AssistantPage.vue'
 import GlossaryPage from './GlossaryPage.vue'
 import DefaultTheme from 'vitepress/theme'
@@ -104,6 +105,7 @@ export default {
       }
     app.component('FieldReader', FieldReader)
     app.component('GlossaryPage', GlossaryPage)
+    app.component('MonitorPage', MonitorPage)
     app.component('AssistantPage', AssistantPage)
     app.component('Guide', Guide)
     app.component('BuyIntro', BuyIntro)

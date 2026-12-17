@@ -7,7 +7,7 @@ export const chapters = [
     'Start here',
     ['beginner-walkthrough', 'buy', 'unbox', 'measure', 'plan', 'assistant', 'first-vps'],
   ],
-  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'ip-check', 'week', 'komari', 'worksheet', 'field']],
+  ['验收与恢复', 'Verify and recover', ['acceptance', 'report', 'ip-check', 'week', 'monitor', 'komari', 'worksheet', 'field']],
   [
     '遇到问题',
     'Troubleshooting',
@@ -113,6 +113,14 @@ const entries = {
     'week',
     ['IP', '出口', 'IPv6'],
   ],
+  monitor: [
+    'Field Monitor · VPS 监控面板',
+    'Field Monitor · VPS monitoring dashboard',
+    '在自己的电脑上测晚高峰，检查三网延迟和主备节点出口，收到异常提醒。可直接查看示例或下载使用。',
+    'Check evening connections from your computer, compare three carrier routes, verify exit IPs and get alerts. Try the demo or download the local dashboard.',
+    'komari',
+    ['VPS', 'TCP', '出口'],
+  ],
   komari: [
     '怎么看 VPS 有没有在正常工作？',
     'How do I monitor my VPS?',
@@ -126,7 +134,7 @@ const entries = {
     'Will it work through the evening?',
     '先试一次。确认测对了机器，再让电脑记录下午和晚高峰的差别。退款快到期时，先看今晚的结果。',
     'Try one check, then compare afternoons and evenings from your computer. Review tonight’s results if the refund deadline is close.',
-    'komari',
+    'monitor',
     ['测线', 'TCP', 'P95', '流量', '备用'],
   ],
   worksheet: [
